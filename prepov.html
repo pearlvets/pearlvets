@@ -1,0 +1,411 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Prescriptions & Refills | Pearlvets</title>
+    
+    <!-- Tailwind CSS for styling -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Font Awesome for icons -->
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f8fafc;
+        }
+
+        /* Colors matching design system */
+        .text-brand-teal {
+            color: #8f1eae; /* Deep purple accent */
+        }
+        
+        .bg-brand-teal {
+            background-color: #8f1eae;
+        }
+        
+        .bg-brand-tealhover:hover {
+            background-color: #781893; /* Darker purple for hover state */
+        }
+
+        .bg-brand-mint {
+            background-color: #fbf2fc; /* Light purple for active card accents */
+        }
+
+        .border-brand-teal {
+            border-color: #8f1eae;
+        }
+
+        .custom-card {
+            background: #ffffff;
+            border-radius: 1.25rem;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.03);
+            border: 1px solid rgba(0, 0, 0, 0.02);
+        }
+
+        .input-field {
+            width: 100%;
+            padding: 0.75rem 1rem;
+            border-radius: 0.75rem;
+            border: 1px solid #e2e8f0;
+            outline: none;
+            transition: all 0.2s ease;
+        }
+        .input-field:focus {
+            border-color: #8f1eae;
+            box-shadow: 0 0 0 3px rgba(143, 30, 174, 0.1);
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col text-slate-800">
+
+    <!-- Light Navigation Header -->
+    <nav class="bg-white sticky top-0 z-40 shadow-sm border-b border-slate-100 relative">
+        <div class="max-w-[90rem] mx-auto px-4 sm:px-6 py-2 flex justify-between items-center gap-4">
+            
+            <!-- Logo (Fixed height 72px) -->
+            <a href="index.html" class="flex items-center shrink-0"> 
+                <img src="images/logo.png" alt="Pearlvets Logo" class="h-[72px] w-auto object-contain"> 
+            </a>
+
+            <!-- Header Action Items: User Avatar & Universal Hamburger Button -->
+            <div class="flex items-center space-x-2.5 sm:space-x-3 shrink-0">
+                <!-- User Profile Avatar -->
+                <div class="w-10 h-10 rounded-full bg-slate-100 text-slate-500 flex items-center justify-center cursor-pointer hover:bg-slate-200 transition shrink-0" title="My Account">
+                    <i class="fa-solid fa-user text-base"></i>
+                </div>
+
+                <!-- Hamburger Menu Button -->
+                <button id="mobile-menu-btn" aria-label="Toggle Navigation Menu" class="p-2.5 rounded-xl text-slate-700 bg-slate-100 hover:bg-slate-200 hover:text-brand-teal focus:outline-none transition flex items-center justify-center shrink-0">
+                    <i class="fa-solid fa-bars text-xl sm:text-2xl"></i>
+                </button>
+            </div>
+        </div>
+
+        <!-- Universal Collapsible Centered & Scrollable Menu Dropdown -->
+        <div id="mobile-menu" class="hidden bg-white border-t border-slate-100 px-4 sm:px-8 py-6 absolute top-full left-0 w-full shadow-2xl z-50 max-h-[calc(100vh-90px)] overflow-y-auto">
+            <div class="max-w-3xl mx-auto space-y-6 text-center flex flex-col items-center pb-12">
+                
+                <!-- 24/7 Hotline Call CTA -->
+                <div class="pb-4 border-b border-slate-100 w-full flex flex-col items-center justify-center gap-2 text-center">
+                    <a href="virtcpov.html" class="bg-rose-600 hover:bg-rose-700 text-white px-6 py-3 rounded-xl transition font-semibold text-sm shadow-sm flex items-center justify-center space-x-2 w-full sm:w-auto">
+                        <i class="fa-solid fa-phone-volume"></i>
+                        <span>24/7 Hotline Consultation</span>
+                    </a>
+                    <span class="text-xs text-slate-400">Pearlvets Quick Navigation</span>
+                </div>
+
+                <!-- Navigation Links Grid -->
+                <div class="w-full grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-2 text-slate-600 text-sm font-medium text-center">
+                    <a href="index.html" class="hover:text-brand-teal transition p-3 rounded-xl hover:bg-slate-50 block text-center">Home</a>
+                    <a href="about.html" class="hover:text-brand-teal transition p-3 rounded-xl hover:bg-slate-50 block text-center">About</a>
+                    <a href="services.html" class="hover:text-brand-teal transition p-3 rounded-xl hover:bg-slate-50 block text-center">Services</a>
+                    <a href="virthosp.html" class="hover:text-brand-teal transition p-3 rounded-xl hover:bg-slate-50 block text-center">Virtual Hospital</a>
+
+                    <!-- Highlighted Active Page Link: Prescriptions (Placed right after Virtual Hospital) -->
+                    <a href="prepov.html" class="text-brand-teal font-semibold transition p-3 rounded-xl bg-brand-mint flex items-center justify-center space-x-2 text-center">
+                        <span class="w-2 h-2 rounded-full bg-brand-teal"></span>
+                        <span>Prescriptions</span>
+                    </a>
+
+                    <a href="medrpov.html" class="hover:text-brand-teal transition p-3 rounded-xl hover:bg-slate-50 block text-center">Medical Records</a>
+                    <a href="virtcpov.html" class="hover:text-brand-teal transition p-3 rounded-xl hover:bg-slate-50 block text-center">Virtual Consultations</a>
+                    <a href="bookpov.html" class="hover:text-brand-teal transition p-3 rounded-xl hover:bg-slate-50 block text-center">Book Appointments</a>
+                    <a href="petpov.html" class="hover:text-brand-teal transition p-3 rounded-xl hover:bg-slate-50 block text-center">Pet Profile</a>
+                    <a href="lapov.html" class="hover:text-brand-teal transition p-3 rounded-xl hover:bg-slate-50 block text-center">Lab Results</a>
+                    <a href="vapov.html" class="hover:text-brand-teal transition p-3 rounded-xl hover:bg-slate-50 block text-center">Vaccinations</a>
+                    <a href="repov.html" class="hover:text-brand-teal transition p-3 rounded-xl hover:bg-slate-50 block text-center">Reminders</a>
+                    <a href="empov.html" class="text-rose-600 hover:text-rose-700 transition p-3 rounded-xl hover:bg-rose-50 flex items-center justify-center space-x-2 font-semibold text-center">
+                        <i class="fa-solid fa-triangle-exclamation text-xs"></i>
+                        <span>Emergency Help</span>
+                    </a>
+                    <a href="bipov.html" class="hover:text-brand-teal transition p-3 rounded-xl hover:bg-slate-50 block text-center">Payments</a>
+                    <a href="contact.html" class="hover:text-brand-teal transition p-3 rounded-xl hover:bg-slate-50 block text-center">Contact</a>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content Container -->
+    <main class="flex-grow p-6">
+        <div class="max-w-5xl mx-auto space-y-6">
+            
+            <!-- Page Header -->
+            <div class="mt-4 flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+                <div class="flex items-center space-x-4">
+                    <div class="w-12 h-12 rounded-xl bg-brand-mint flex items-center justify-center shrink-0">
+                        <i class="fa-solid fa-pills text-brand-teal text-xl"></i>
+                    </div>
+                    <div>
+                        <h1 class="text-2xl font-bold text-slate-800">Pet Prescriptions & Refills</h1>
+                        <p class="text-slate-500 text-sm">Manage active medications, view dosage instructions, and request refills</p>
+                    </div>
+                </div>
+
+                <!-- Prescription Actions -->
+                <div class="flex items-center space-x-3">
+                    <button class="bg-white border border-slate-200 text-slate-700 hover:bg-slate-50 font-medium text-sm px-4 py-2.5 rounded-xl transition shadow-sm flex items-center space-x-2">
+                        <i class="fa-solid fa-clock-rotate-left text-slate-500"></i>
+                        <span>Refill History</span>
+                    </button>
+                    <button class="bg-brand-teal bg-brand-tealhover text-white font-medium text-sm px-4 py-2.5 rounded-xl transition shadow-sm flex items-center space-x-2">
+                        <i class="fa-solid fa-plus text-xs"></i>
+                        <span>Request New Refill</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Pet Selector & Quick Summary Stats -->
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                
+                <!-- Pet Selector Card (Left Sidebar) -->
+                <div class="custom-card p-5 space-y-4">
+                    <h2 class="text-xs font-semibold uppercase tracking-wider text-slate-400">Select Pet Profile</h2>
+                    <div class="space-y-3">
+                        <!-- Pet 1 (Active) -->
+                        <div class="p-3.5 rounded-xl border-2 border-brand-teal bg-brand-mint flex items-center justify-between cursor-pointer transition">
+                            <div class="flex items-center space-x-3">
+                                <div class="w-10 h-10 rounded-full bg-white flex items-center justify-center shadow-sm text-brand-teal font-bold">
+                                    <i class="fa-solid fa-dog text-lg"></i>
+                                </div>
+                                <div>
+                                    <p class="font-semibold text-slate-900 text-sm">Buddy</p>
+                                    <p class="text-xs text-slate-500">Golden Retriever • 3 yrs</p>
+                                </div>
+                            </div>
+                            <span class="w-2.5 h-2.5 rounded-full bg-brand-teal"></span>
+                        </div>
+
+                        <!-- Pet 2 -->
+                        <div class="p-3.5 rounded-xl border border-slate-200 hover:border-slate-300 bg-white flex items-center justify-between cursor-pointer transition">
+                            <div class="flex items-center space-x-3">
+                                <div class="w-10 h-10 rounded-full bg-slate-100 flex items-center justify-center text-slate-400 font-bold">
+                                    <i class="fa-solid fa-cat text-lg"></i>
+                                </div>
+                                <div>
+                                    <p class="font-semibold text-slate-800 text-sm">Luna</p>
+                                    <p class="text-xs text-slate-500">Siamese • 2 yrs</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Pet Info Quick Details -->
+                    <div class="pt-4 border-t border-slate-100 text-xs space-y-2 text-slate-600">
+                        <div class="flex justify-between">
+                            <span class="text-slate-400">Microchip ID:</span>
+                            <span class="font-mono font-medium text-slate-700">9851410029381</span>
+                        </div>
+                        <div class="flex justify-between">
+                            <span class="text-slate-400">Known Allergies:</span>
+                            <span class="font-medium text-amber-600 bg-amber-50 px-2 py-0.5 rounded">Penicillin</span>
+                        </div>
+                        <div class="flex justify-between">
+                            <span class="text-slate-400">Primary Vet:</span>
+                            <span class="font-medium text-slate-700">Dr. Chris</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Active Prescriptions Overview Cards (Right Span 2) -->
+                <div class="lg:col-span-2 grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <!-- Refills Needed Card -->
+                    <div class="custom-card p-5 flex flex-col justify-between">
+                        <div>
+                            <div class="flex justify-between items-start mb-2">
+                                <span class="text-xs font-semibold text-amber-700 bg-amber-50 px-2.5 py-1 rounded-full border border-amber-200">Refill Due Soon</span>
+                                <i class="fa-solid fa-triangle-exclamation text-amber-500 text-lg"></i>
+                            </div>
+                            <h3 class="font-semibold text-slate-800 text-base">Apoquel 16mg</h3>
+                            <p class="text-xs text-slate-500 mt-1">Daily allergy treatment. 5 days remaining in current dose pack.</p>
+                        </div>
+                        <div class="mt-4 pt-3 border-t border-slate-100 text-xs text-slate-500 flex justify-between items-center">
+                            <span>Refills Left: <strong>2 Remaining</strong></span>
+                            <a href="#" class="text-brand-teal font-semibold hover:underline">Reorder Now</a>
+                        </div>
+                    </div>
+
+                    <!-- Preferred Pharmacy Card -->
+                    <div class="custom-card p-5 flex flex-col justify-between">
+                        <div>
+                            <div class="flex justify-between items-start mb-2">
+                                <span class="text-xs font-semibold text-purple-700 bg-purple-50 px-2.5 py-1 rounded-full border border-purple-200">Home Delivery</span>
+                                <i class="fa-solid fa-truck-fast text-brand-teal text-lg"></i>
+                            </div>
+                            <h3 class="font-semibold text-slate-800 text-base">Pearlvets Pharmacy</h3>
+                            <p class="text-xs text-slate-500 mt-1">Default delivery address: 742 Evergreen Terrace, Springfield.</p>
+                        </div>
+                        <div class="mt-4 pt-3 border-t border-slate-100 text-xs text-slate-500 flex justify-between items-center">
+                            <span>Shipping Method: <strong>Standard (2-3 days)</strong></span>
+                            <a href="#" class="text-brand-teal font-medium hover:underline">Edit Pharmacy</a>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- Prescriptions Main Section -->
+            <div class="custom-card p-6">
+                
+                <!-- Filter Tabs & Search -->
+                <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-6 border-b border-slate-100">
+                    <!-- Filter Tabs -->
+                    <div class="flex items-center space-x-2 overflow-x-auto pb-2 md:pb-0">
+                        <button class="bg-brand-teal text-white px-4 py-2 rounded-xl text-xs font-semibold transition shadow-sm whitespace-nowrap">All Prescriptions</button>
+                        <button class="bg-slate-100 hover:bg-slate-200 text-slate-600 px-4 py-2 rounded-xl text-xs font-medium transition whitespace-nowrap">Active (2)</button>
+                        <button class="bg-slate-100 hover:bg-slate-200 text-slate-600 px-4 py-2 rounded-xl text-xs font-medium transition whitespace-nowrap">Pending Approval (1)</button>
+                        <button class="bg-slate-100 hover:bg-slate-200 text-slate-600 px-4 py-2 rounded-xl text-xs font-medium transition whitespace-nowrap">Past / Completed (1)</button>
+                    </div>
+
+                    <!-- Search Input -->
+                    <div class="relative min-w-[220px]">
+                        <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-3 text-slate-400 text-xs"></i>
+                        <input type="text" placeholder="Search medication..." class="input-field pl-9 py-2 text-xs bg-slate-50">
+                    </div>
+                </div>
+
+                <!-- Prescriptions List -->
+                <div class="divide-y divide-slate-100">
+                    
+                    <!-- Prescription Item 1 (Active - Needs Refill) -->
+                    <div class="py-5 flex flex-col md:flex-row md:items-center justify-between gap-4 hover:bg-slate-50/60 transition -mx-6 px-6 rounded-lg">
+                        <div class="flex items-start space-x-4">
+                            <div class="w-11 h-11 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center shrink-0 mt-0.5 border border-amber-100">
+                                <i class="fa-solid fa-tablets text-lg"></i>
+                            </div>
+                            <div>
+                                <div class="flex items-center space-x-2 flex-wrap gap-y-1">
+                                    <h4 class="font-semibold text-slate-900 text-base">Apoquel (Oclacitinib) 16mg</h4>
+                                    <span class="text-[10px] bg-purple-50 text-purple-700 px-2 py-0.5 rounded-full font-semibold border border-purple-200">Active</span>
+                                    <span class="text-[10px] bg-amber-50 text-amber-700 px-2 py-0.5 rounded-full font-semibold border border-amber-200">2 Refills Remaining</span>
+                                </div>
+                                <p class="text-xs text-slate-600 mt-1"><strong>Dosage:</strong> Give 1 tablet orally once daily with or without food.</p>
+                                <p class="text-xs text-slate-400 mt-1">Prescribed by Dr. Chris • Issued: Jul 22, 2026 • Rx #RX-88204</p>
+                            </div>
+                        </div>
+                        <div class="flex items-center justify-between md:justify-end space-x-3 shrink-0">
+                            <button class="bg-white border border-slate-200 text-slate-700 hover:bg-slate-50 px-3.5 py-2 rounded-xl transition text-xs font-medium flex items-center space-x-1.5 shadow-sm">
+                                <i class="fa-solid fa-file-pdf text-slate-400"></i>
+                                <span>Rx PDF</span>
+                            </button>
+                            <button class="bg-brand-teal bg-brand-tealhover text-white px-4 py-2 rounded-xl transition text-xs font-semibold flex items-center space-x-1.5 shadow-sm">
+                                <i class="fa-solid fa-rotate-right"></i>
+                                <span>Request Refill</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Prescription Item 2 (Active) -->
+                    <div class="py-5 flex flex-col md:flex-row md:items-center justify-between gap-4 hover:bg-slate-50/60 transition -mx-6 px-6 rounded-lg">
+                        <div class="flex items-start space-x-4">
+                            <div class="w-11 h-11 rounded-xl bg-purple-50 text-brand-teal flex items-center justify-center shrink-0 mt-0.5 border border-purple-100">
+                                <i class="fa-solid fa-capsules text-lg"></i>
+                            </div>
+                            <div>
+                                <div class="flex items-center space-x-2 flex-wrap gap-y-1">
+                                    <h4 class="font-semibold text-slate-900 text-base">Simparica Trio Chewable (44-88 lbs)</h4>
+                                    <span class="text-[10px] bg-purple-50 text-purple-700 px-2 py-0.5 rounded-full font-semibold border border-purple-200">Active</span>
+                                    <span class="text-[10px] bg-slate-100 text-slate-600 px-2 py-0.5 rounded-full font-medium">5 Refills Remaining</span>
+                                </div>
+                                <p class="text-xs text-slate-600 mt-1"><strong>Dosage:</strong> Give 1 chewable tablet monthly for flea, tick, & heartworm prevention.</p>
+                                <p class="text-xs text-slate-400 mt-1">Prescribed by Dr. Chris • Issued: May 10, 2026 • Rx #RX-74920</p>
+                            </div>
+                        </div>
+                        <div class="flex items-center justify-between md:justify-end space-x-3 shrink-0">
+                            <button class="bg-white border border-slate-200 text-slate-700 hover:bg-slate-50 px-3.5 py-2 rounded-xl transition text-xs font-medium flex items-center space-x-1.5 shadow-sm">
+                                <i class="fa-solid fa-file-pdf text-slate-400"></i>
+                                <span>Rx PDF</span>
+                            </button>
+                            <button class="bg-brand-teal bg-brand-tealhover text-white px-4 py-2 rounded-xl transition text-xs font-semibold flex items-center space-x-1.5 shadow-sm">
+                                <i class="fa-solid fa-rotate-right"></i>
+                                <span>Request Refill</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Prescription Item 3 (Pending Vet Approval) -->
+                    <div class="py-5 flex flex-col md:flex-row md:items-center justify-between gap-4 hover:bg-slate-50/60 transition -mx-6 px-6 rounded-lg">
+                        <div class="flex items-start space-x-4">
+                            <div class="w-11 h-11 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center shrink-0 mt-0.5 border border-blue-100">
+                                <i class="fa-solid fa-prescription-bottle text-lg"></i>
+                            </div>
+                            <div>
+                                <div class="flex items-center space-x-2 flex-wrap gap-y-1">
+                                    <h4 class="font-semibold text-slate-900 text-base">Otomax Otic Ointment (15g)</h4>
+                                    <span class="text-[10px] bg-blue-50 text-blue-700 px-2 py-0.5 rounded-full font-semibold border border-blue-200">Refill Requested</span>
+                                </div>
+                                <p class="text-xs text-slate-600 mt-1"><strong>Dosage:</strong> Apply 4 drops into affected ear twice daily for 7 days.</p>
+                                <p class="text-xs text-slate-400 mt-1">Requested on Sep 02, 2026 • Pending Dr. Chris review</p>
+                            </div>
+                        </div>
+                        <div class="flex items-center justify-between md:justify-end space-x-3 shrink-0">
+                            <button class="bg-slate-100 text-slate-600 cursor-default px-4 py-2 rounded-xl text-xs font-medium flex items-center space-x-1.5">
+                                <i class="fa-solid fa-spinner animate-spin text-slate-400"></i>
+                                <span>Review Pending</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Prescription Item 4 (Completed / Expired) -->
+                    <div class="py-5 flex flex-col md:flex-row md:items-center justify-between gap-4 hover:bg-slate-50/60 transition -mx-6 px-6 rounded-lg opacity-75 hover:opacity-100">
+                        <div class="flex items-start space-x-4">
+                            <div class="w-11 h-11 rounded-xl bg-slate-100 text-slate-500 flex items-center justify-center shrink-0 mt-0.5">
+                                <i class="fa-solid fa-file-medical text-lg"></i>
+                            </div>
+                            <div>
+                                <div class="flex items-center space-x-2 flex-wrap gap-y-1">
+                                    <h4 class="font-semibold text-slate-800 text-base">Amoxicillin / Clavulanate 250mg</h4>
+                                    <span class="text-[10px] bg-slate-100 text-slate-600 px-2 py-0.5 rounded-full font-medium">Completed</span>
+                                    <span class="text-[10px] bg-slate-100 text-slate-400 px-2 py-0.5 rounded-full font-medium">0 Refills Left</span>
+                                </div>
+                                <p class="text-xs text-slate-500 mt-1"><strong>Dosage:</strong> Give 1 tablet twice daily for 10 days following dental procedure.</p>
+                                <p class="text-xs text-slate-400 mt-1">Prescribed by Dr. Chris • Completed Jan 28, 2026</p>
+                            </div>
+                        </div>
+                        <div class="flex items-center justify-between md:justify-end space-x-3 shrink-0">
+                            <button class="text-slate-500 hover:text-brand-teal hover:bg-brand-mint p-2 rounded-lg transition text-xs font-semibold flex items-center space-x-1">
+                                <i class="fa-solid fa-eye"></i>
+                                <span>View Details</span>
+                            </button>
+                        </div>
+                    </div>
+
+                </div>
+
+                <!-- Footer Pagination -->
+                <div class="pt-6 border-t border-slate-100 flex items-center justify-between text-xs text-slate-500">
+                    <span>Showing 4 of 4 total prescriptions</span>
+                    <div class="flex space-x-2">
+                        <button class="px-3 py-1.5 rounded-lg border border-slate-200 text-slate-400 cursor-not-allowed">Previous</button>
+                        <button class="px-3 py-1.5 rounded-lg border border-slate-200 text-slate-400 cursor-not-allowed">Next</button>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </main>
+
+    <!-- Mobile Menu Toggle Script -->
+    <script>
+        const btn = document.getElementById('mobile-menu-btn');
+        const menu = document.getElementById('mobile-menu');
+        const icon = btn.querySelector('i');
+
+        btn.addEventListener('click', () => {
+            menu.classList.toggle('hidden');
+            if (menu.classList.contains('hidden')) {
+                icon.classList.remove('fa-xmark');
+                icon.classList.add('fa-bars');
+            } else {
+                icon.classList.remove('fa-bars');
+                icon.classList.add('fa-xmark');
+            }
+        });
+    </script>
+</body>
+</html>
