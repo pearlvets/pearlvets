@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Contact Us | PearlVets</title>
+    
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        brand: {
+                            teal: '#8f1eae',
+                            tealDark: '#6f1488',
+                            tealLight: '#f5e8ff',
+                            bgLight: '#f8fafc',
+                            cardBg: '#ffffff',
+                            textDark: '#0f172a',
+                            textMuted: '#64748b'
+                        }
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background-color: #f8fafc;
+            color: #0f172a;
+        }
+        .bg-brand-mint {
+            background-color: #fbf2fc;
+        }
+        /* Custom scrollbars for app preview horizontal scroll */
+        .hide-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .hide-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+    </style>
+</head>
+<body class="font-sans antialiased selection:bg-brand-teal selection:text-white">
+
+    <!-- Light Navigation Header -->
+    <nav class="bg-white sticky top-0 z-40 shadow-sm border-b border-slate-100 relative">
+        <div class="max-w-[90rem] mx-auto px-4 sm:px-6 py-2 flex justify-between items-center gap-4">
+            
+            <!-- Logo (Fixed height 72px) -->
+            <a href="index.html" class="flex items-center shrink-0"> 
+                <img src="images/logo.png" alt="Pearlvets Logo" class="h-[72px] w-auto object-contain"> 
+            </a>
+
+            <!-- Header Action Items: User Avatar & Universal Hamburger Button -->
+            <div class="flex items-center space-x-2.5 sm:space-x-3 shrink-0">
+                <!-- User Profile Avatar (Links to Virtual Hospital) -->
+                <a href="virthosp.html" class="relative w-10 h-10 rounded-full bg-slate-100 text-slate-600 flex items-center justify-center cursor-pointer hover:bg-brand-tealLight hover:text-brand-teal transition shrink-0 focus:outline-none focus:ring-2 focus:ring-brand-teal" title="Virtual Hospital">
+                    <i class="fa-solid fa-user text-base"></i>
+                </a>
+
+                <!-- Hamburger Menu Button (Visible across ALL screen sizes) -->
+                <button id="mobile-menu-btn" type="button" aria-label="Toggle Navigation Menu" class="p-2.5 rounded-xl text-slate-700 bg-slate-100 hover:bg-slate-200 hover:text-brand-teal focus:outline-none transition flex items-center justify-center shrink-0">
+                    <i class="fa-solid fa-bars text-xl sm:text-2xl"></i>
+                </button>
+            </div>
+        </div>
+
+        <!-- Universal Collapsible Centered & Scrollable Menu Dropdown -->
+        <div id="mobile-menu" class="hidden bg-white border-t border-slate-100 px-4 sm:px-8 py-6 absolute top-full left-0 w-full shadow-2xl z-50 max-h-[calc(100vh-90px)] overflow-y-auto">
+            <div class="max-w-3xl mx-auto space-y-6 text-center flex flex-col items-center pb-12">
+                
+                <!-- 24/7 Hotline Call CTA inside menu dropdown -->
+                <div class="pb-4 border-b border-slate-100 w-full flex flex-col items-center justify-center gap-2 text-center">
+                    <a href="virtconsul.html" class="bg-rose-600 hover:bg-rose-700 text-white px-6 py-3 rounded-xl transition font-semibold text-sm shadow-sm flex items-center justify-center space-x-2 w-full sm:w-auto">
+                        <i class="fa-solid fa-phone-volume"></i>
+                        <span>24/7 Hotline Consultation</span>
+                    </a>
+                    <span class="text-xs text-slate-400">Pearlvets Quick Navigation</span>
+                </div>
+
+                <!-- Navigation Links Grid (Centered Content) -->
+                <div class="w-full grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-2 text-slate-600 text-sm font-medium text-center">
+                    <a href="index.html" class="hover:text-brand-teal transition p-3 rounded-xl hover:bg-slate-50 block text-center">Home</a>
+                    <a href="about.html" class="hover:text-brand-teal transition p-3 rounded-xl hover:bg-slate-50 block text-center">About</a>
+                    <a href="services.html" class="hover:text-brand-teal transition p-3 rounded-xl hover:bg-slate-50 block text-center">Services</a>
+                    <a href="virthosp.html" class="hover:text-brand-teal transition p-3 rounded-xl hover:bg-slate-50 block text-center">Virtual Hospital</a>
+                    <a href="bookpov.html" class="hover:text-brand-teal transition p-3 rounded-xl hover:bg-slate-50 block text-center">Book Appointments</a>
+                    <a href="medrpov.html" class="hover:text-brand-teal transition p-3 rounded-xl hover:bg-slate-50 block text-center">Medical Records</a>
+                    <a href="virtcpov.html" class="hover:text-brand-teal transition p-3 rounded-xl hover:bg-slate-50 block text-center">Virtual Consultations</a>
+
+                    <a href="petpov.html" class="hover:text-brand-teal transition p-3 rounded-xl hover:bg-slate-50 block text-center">Pet Profile</a>
+                    <a href="prepov.html" class="hover:text-brand-teal transition p-3 rounded-xl hover:bg-slate-50 block text-center">Prescriptions</a>
+                    <a href="lapov.html" class="hover:text-brand-teal transition p-3 rounded-xl hover:bg-slate-50 block text-center">Lab Results</a>
+                    <a href="vapov.html" class="hover:text-brand-teal transition p-3 rounded-xl hover:bg-slate-50 block text-center">Vaccinations</a>
+                    <a href="repov.html" class="hover:text-brand-teal transition p-3 rounded-xl hover:bg-slate-50 block text-center">Reminders</a>
+                    <a href="empov.html" class="text-rose-600 hover:text-rose-700 transition p-3 rounded-xl hover:bg-rose-50 flex items-center justify-center space-x-2 font-semibold text-center">
+                        <i class="fa-solid fa-triangle-exclamation text-xs"></i>
+                        <span>Emergency Help</span>
+                    </a>
+                    <a href="bipov.html" class="hover:text-brand-teal transition p-3 rounded-xl hover:bg-slate-50 block text-center">Payments</a>
+                    <!-- Highlighted active page link for Contact -->
+                    <a href="contact.html" class="text-brand-teal font-semibold transition p-3 rounded-xl bg-brand-mint flex items-center justify-center space-x-2 text-center">
+                        <span class="w-2 h-2 rounded-full bg-brand-teal"></span>
+                        <span>Contact</span>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 lg:py-16 space-y-12">
+        
+        <!-- Intro -->
+        <section class="max-w-3xl space-y-4">
+            <h1 class="text-3xl sm:text-4xl lg:text-5xl font-extrabold text-brand-textDark leading-tight tracking-tight">
+                Contact PearlVets
+            </h1>
+            <p class="text-brand-textMuted text-sm sm:text-base leading-relaxed">
+                Have a question about our mobile veterinary services or want to schedule a house visit in Nairobi? Reach out to our team directly.
+            </p>
+        </section>
+
+        <!-- Contact Grid -->
+        <section class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+            
+            <!-- Direct Contact Cards -->
+            <div class="lg:col-span-5 space-y-4">
+                <a href="tel:0714802661" class="bg-white p-5 rounded-2xl shadow-sm border border-gray-100 hover:shadow-md transition flex items-start gap-4 group">
+                    <div class="w-11 h-11 rounded-xl bg-purple-50 text-brand-teal flex items-center justify-center shrink-0 group-hover:scale-105 transition">
+                        <i class="fa-solid fa-phone text-lg"></i>
+                    </div>
+                    <div>
+                        <h2 class="text-sm font-bold text-slate-900">Phone</h2>
+                        <p class="text-base font-semibold text-brand-teal mt-0.5">0714802661</p>
+                        <p class="text-xs text-brand-textMuted mt-1">Call us for appointments, enquiries, or urgent pet care guidance.</p>
+                    </div>
+                </a>
+
+                <a href="mailto:pearlvets@gmail.com" class="bg-white p-5 rounded-2xl shadow-sm border border-gray-100 hover:shadow-md transition flex items-start gap-4 group">
+                    <div class="w-11 h-11 rounded-xl bg-purple-50 text-brand-teal flex items-center justify-center shrink-0 group-hover:scale-105 transition">
+                        <i class="fa-solid fa-envelope text-lg"></i>
+                    </div>
+                    <div>
+                        <h2 class="text-sm font-bold text-slate-900">Email</h2>
+                        <p class="text-base font-semibold text-brand-teal mt-0.5">pearlvets@gmail.com</p>
+                        <p class="text-xs text-brand-textMuted mt-1">Send us details about your pet and how we can help.</p>
+                    </div>
+                </a>
+
+                <div class="bg-white p-5 rounded-2xl shadow-sm border border-gray-100 flex items-start gap-4">
+                    <div class="w-11 h-11 rounded-xl bg-purple-50 text-brand-teal flex items-center justify-center shrink-0">
+                        <i class="fa-solid fa-location-dot text-lg"></i>
+                    </div>
+                    <div>
+                        <h2 class="text-sm font-bold text-slate-900">Service Area</h2>
+                        <p class="text-base font-semibold text-slate-800 mt-0.5">Nairobi &amp; Surrounding Areas</p>
+                        <p class="text-xs text-brand-textMuted mt-1">Mobile veterinary clinic — we bring care directly to your doorstep.</p>
+                    </div>
+                </div>
+
+                <!-- Quick Links -->
+                <div class="bg-brand-mint rounded-2xl p-5 border border-purple-100 space-y-3">
+                    <h2 class="text-sm font-bold text-brand-textDark">Quick Actions</h2>
+                    <div class="flex flex-wrap gap-2.5">
+                        <a href="bookpov.html" class="px-4 py-2 rounded-xl bg-brand-teal hover:bg-brand-tealDark text-white text-xs font-semibold shadow-sm transition">Book Appointment</a>
+                        <a href="empov.html" class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-semibold shadow-sm transition">Emergency Help</a>
+                        <a href="virthosp.html" class="px-4 py-2 rounded-xl bg-white hover:bg-slate-50 text-brand-teal border border-purple-200 text-xs font-semibold transition">Virtual Hospital</a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Message Form -->
+            <div class="lg:col-span-7 bg-white rounded-3xl p-6 sm:p-8 shadow-sm border border-slate-100">
+                <div class="space-y-1 mb-6">
+                    <h2 class="text-xl sm:text-2xl font-bold text-brand-textDark">Send Us a Message</h2>
+                    <p class="text-xs sm:text-sm text-brand-textMuted">Fill in the details below to draft an email directly to <span class="font-semibold text-slate-700">pearlvets@gmail.com</span>.</p>
+                </div>
+
+                <form id="contact-form" class="space-y-4">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div>
+                            <label for="contact-name" class="block text-xs font-semibold text-slate-700 mb-1">Full Name *</label>
+                            <input id="contact-name" name="name" type="text" required placeholder="Your full name" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-brand-teal">
+                        </div>
+                        <div>
+                            <label for="contact-phone" class="block text-xs font-semibold text-slate-700 mb-1">Phone Number *</label>
+                            <input id="contact-phone" name="phone" type="tel" required placeholder="07XX XXX XXX" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-brand-teal">
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div>
+                            <label for="contact-email" class="block text-xs font-semibold text-slate-700 mb-1">Email Address</label>
+                            <input id="contact-email" name="email" type="email" placeholder="you@example.com" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-brand-teal">
+                        </div>
+                        <div>
+                            <label for="contact-subject" class="block text-xs font-semibold text-slate-700 mb-1">Topic *</label>
+                            <select id="contact-subject" name="subject" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-brand-teal">
+                                <option value="General Enquiry">General Enquiry</option>
+                                <option value="House Visit / Appointment">House Visit / Appointment</option>
+                                <option value="Vaccinations & Deworming">Vaccinations &amp; Deworming</option>
+                                <option value="Microchipping">Microchipping</option>
+                                <option value="Dental Care & Grooming">Dental Care &amp; Grooming</option>
+                                <option value="Spaying & Neutering">Spaying &amp; Neutering</option>
+                                <option value="Emergency Care">Emergency Care</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div>
+                        <label for="contact-message" class="block text-xs font-semibold text-slate-700 mb-1">Message *</label>
+                        <textarea id="contact-message" name="message" rows="5" required placeholder="Tell us about your pet, location in Nairobi, and how we can help..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-brand-teal resize-y"></textarea>
+                    </div>
+
+                    <div id="contact-status" class="hidden rounded-xl p-3 text-xs font-medium bg-emerald-50 text-emerald-700 border border-emerald-200"></div>
+
+                    <button type="submit" class="w-full sm:w-auto px-6 py-3 rounded-xl bg-brand-teal hover:bg-brand-tealDark text-white text-sm font-semibold shadow-sm transition flex items-center justify-center gap-2 cursor-pointer">
+                        <i class="fa-solid fa-paper-plane text-xs"></i>
+                        <span>Send Message</span>
+                    </button>
+                </form>
+            </div>
+
+        </section>
+
+    </main>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            // Navigation Toggle Script
+            const btn = document.getElementById('mobile-menu-btn');
+            const menu = document.getElementById('mobile-menu');
+            const icon = btn.querySelector('i');
+
+            btn.addEventListener('click', () => {
+                menu.classList.toggle('hidden');
+                if (menu.classList.contains('hidden')) {
+                    icon.classList.remove('fa-xmark');
+                    icon.classList.add('fa-bars');
+                } else {
+                    icon.classList.remove('fa-bars');
+                    icon.classList.add('fa-xmark');
+                }
+            });
+
+            // Contact Form (mailto handoff for static hosting)
+            const form = document.getElementById('contact-form');
+            const statusEl = document.getElementById('contact-status');
+
+            form.addEventListener('submit', (e) => {
+                e.preventDefault();
+                const name = document.getElementById('contact-name').value.trim();
+                const phone = document.getElementById('contact-phone').value.trim();
+                const email = document.getElementById('contact-email').value.trim();
+                const subject = document.getElementById('contact-subject').value;
+                const message = document.getElementById('contact-message').value.trim();
+
+                const bodyLines = [
+                    `Name: ${name}`,
+                    `Phone: ${phone}`,
+                    email ? `Email: ${email}` : null,
+                    `Topic: ${subject}`,
+                    '',
+                    message
+                ].filter(Boolean).join('\n');
+
+                const mailtoUrl = `mailto:pearlvets@gmail.com?subject=${encodeURIComponent(`PearlVets Enquiry: ${subject}`)}&body=${encodeURIComponent(bodyLines)}`;
+                window.location.href = mailtoUrl;
+
+                statusEl.textContent = 'Opening your email app to send your message to pearlvets@gmail.com. You can also call us directly on 0714802661.';
+                statusEl.classList.remove('hidden');
+            });
+        });
+    </script>
+</body>
+</html>
