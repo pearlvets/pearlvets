@@ -1,0 +1,60 @@
+/* ==========================================================================
+   Global Floating Book Appointment Button System - PearlVets
+   ========================================================================== */
+.global-floating-book-btn {
+    position: fixed;
+    top: 108px; /* Suspends cleanly below the PearlVets sticky header */
+    right: 24px;
+    background-color: #0097b2;
+    color: #ffffff !important;
+    padding: 12px 24px;
+    font-family: 'Inter', sans-serif;
+    font-weight: 600;
+    font-size: 0.95rem;
+    text-decoration: none !important;
+    border-radius: 50px;
+    border: 2px solid rgba(255, 255, 255, 0.25);
+    box-shadow: 0 4px 15px rgba(0, 151, 178, 0.35);
+    z-index: 35; /* Floats above page content, stays below open nav dropdown (z-50) */
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    transition: transform 0.25s cubic-bezier(0.175, 0.885, 0.32, 1.275), background-color 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+}
+
+.global-floating-book-btn:hover {
+    background-color: #8f1eae;
+    border-color: #f5e8ff;
+    transform: scale(1.05);
+    box-shadow: 0 6px 22px rgba(143, 30, 174, 0.45);
+}
+
+.global-floating-book-btn i {
+    font-size: 0.95rem;
+}
+
+/* Responsive Adaptive Offsets for Global Displays */
+@media (max-width: 1024px) {
+    .global-floating-book-btn {
+        top: 102px;
+        right: 16px;
+    }
+}
+
+@media (max-width: 768px) {
+    .global-floating-book-btn {
+        top: 98px;
+        right: 16px;
+        padding: 10px 18px;
+        font-size: 0.88rem;
+    }
+}
+
+@media (max-width: 480px) {
+    .global-floating-book-btn {
+        top: 94px;
+        right: 12px;
+        padding: 9px 16px;
+        font-size: 0.85rem;
+    }
+}
