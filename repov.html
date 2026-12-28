@@ -5,53 +5,58 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Reminders & Care Schedule | Pearlvets</title>
 
-    <!-- Tailwind CSS for styling -->
-    <script src="https://cdn.tailwindcss.com"></script>
-
-    <!-- Font Awesome for icons -->
-    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
-
-    <!-- Google Fonts -->
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link rel="stylesheet" href="style.css">
+
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        brand: {
+                            teal: '#8f1eae',
+                            tealDark: '#6f1488',
+                            tealLight: '#f5e8ff',
+                            bgLight: '#f8fafc',
+                            cardBg: '#ffffff',
+                            textDark: '#0f172a',
+                            textMuted: '#64748b'
+                        }
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
 
     <style>
         body {
             font-family: 'Inter', sans-serif;
             background-color: #f8fafc;
+            color: #0f172a;
         }
-
-        /* Design system color definitions */
-        .text-brand-teal {
-            color: #8f1eae; /* Accent purple color */
-        }
-
-        .bg-brand-teal {
-            background-color: #8f1eae;
-        }
-
-        .bg-brand-tealhover:hover {
-            background-color: #781893;
-        }
-
-        .bg-brand-mint {
-            background-color: #f8f0fc; /* Light purple card accent */
-        }
-
-        .border-brand-teal {
-            border-color: #8f1eae;
-        }
+        .text-brand-teal { color: #8f1eae; }
+        .bg-brand-teal { background-color: #8f1eae; }
+        .bg-brand-tealhover:hover { background-color: #6f1488; }
+        .bg-brand-mint { background-color: #fbf2fc; }
+        .border-brand-teal { border-color: #8f1eae; }
 
         .custom-card {
             background: #ffffff;
             border-radius: 1.25rem;
             box-shadow: 0 4px 15px rgba(0, 0, 0, 0.03);
-            border: 1px solid rgba(0, 0, 0, 0.03);
+            border: 1px solid rgba(15, 23, 42, 0.06);
         }
 
         .input-field {
             width: 100%;
-            padding: 0.75rem 1rem;
+            padding: 0.7rem 0.95rem;
             border-radius: 0.75rem;
             border: 1px solid #e2e8f0;
             outline: none;
@@ -59,351 +64,1194 @@
         }
         .input-field:focus {
             border-color: #8f1eae;
-            box-shadow: 0 0 0 3px rgba(143, 30, 174, 0.1);
+            box-shadow: 0 0 0 3px rgba(143, 30, 174, 0.12);
         }
+
+        /* Locked state when viewing repov.html without an active login session */
+        body.auth-locked #protected-page-shell {
+            filter: blur(8px);
+            pointer-events: none;
+            user-select: none;
+        }
+
+        .hide-scrollbar::-webkit-scrollbar { display: none; }
+        .hide-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
     </style>
 </head>
-<body class="min-h-screen flex flex-col text-slate-800">
+<body class="auth-locked min-h-screen flex flex-col font-sans antialiased selection:bg-brand-teal selection:text-white">
 
-    <!-- Light Navigation Header -->
-    <nav class="bg-white sticky top-0 z-40 shadow-sm border-b border-slate-100 relative">
-        <div class="max-w-[90rem] mx-auto px-4 sm:px-6 py-2 flex justify-between items-center gap-4">
-            
-            <!-- Logo (Fixed height 72px) -->
-            <a href="index.html" class="flex items-center shrink-0"> 
-                <img src="images/logo.png" alt="Pearlvets Logo" class="h-[72px] w-auto object-contain"> 
-            </a>
+    <!-- Protected Page Shell (Blurred & locked while unauthenticated) -->
+    <div id="protected-page-shell" class="flex-1 flex flex-col">
 
-            <!-- Header Action Items: User Avatar & Universal Hamburger Button -->
-            <div class="flex items-center space-x-2.5 sm:space-x-3 shrink-0">
-                <!-- User Profile Avatar -->
-                <div class="w-10 h-10 rounded-full bg-slate-100 text-slate-500 flex items-center justify-center cursor-pointer hover:bg-slate-200 transition shrink-0" title="My Account">
-                    <i class="fa-solid fa-user text-base"></i>
+        <!-- Universal Light Navigation Header -->
+        <nav class="bg-white sticky top-0 z-40 shadow-sm border-b border-slate-100 relative">
+            <div class="max-w-[90rem] mx-auto px-4 sm:px-6 py-2 flex justify-between items-center gap-4">
+
+                <!-- Logo (Fixed height 72px) -->
+                <a href="index.html" class="flex items-center shrink-0">
+                    <img src="images/logo.png" alt="Pearlvets Logo" class="h-[72px] w-auto object-contain">
+                </a>
+
+                <!-- Header Action Items: User Avatar & Universal Hamburger Button -->
+                <div class="flex items-center space-x-2.5 sm:space-x-3 shrink-0">
+                    <button id="auth-modal-trigger" type="button" class="relative w-10 h-10 rounded-full bg-slate-100 text-slate-600 flex items-center justify-center cursor-pointer hover:bg-brand-tealLight hover:text-brand-teal transition shrink-0 focus:outline-none focus:ring-2 focus:ring-brand-teal" title="Sign In or Account">
+                        <i class="fa-solid fa-user text-base"></i>
+                        <span id="auth-status-dot" class="hidden absolute top-0.5 right-0.5 w-2.5 h-2.5 rounded-full bg-emerald-500 ring-2 ring-white"></span>
+                    </button>
+
+                    <button id="mobile-menu-btn" type="button" aria-label="Toggle Navigation Menu" class="p-2.5 rounded-xl text-slate-700 bg-slate-100 hover:bg-slate-200 hover:text-brand-teal focus:outline-none transition flex items-center justify-center shrink-0">
+                        <i class="fa-solid fa-bars text-xl sm:text-2xl"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Universal Collapsible Centered & Scrollable Menu Dropdown -->
+            <div id="mobile-menu" class="hidden bg-white border-t border-slate-100 px-4 sm:px-8 py-6 absolute top-full left-0 w-full shadow-2xl z-50 max-h-[calc(100vh-90px)] overflow-y-auto">
+                <div class="max-w-3xl mx-auto space-y-6 text-center flex flex-col items-center pb-12">
+
+                    <div class="pb-4 border-b border-slate-100 w-full flex flex-col items-center justify-center gap-2 text-center">
+                        <a href="virtcpov.html" class="bg-rose-600 hover:bg-rose-700 text-white px-6 py-3 rounded-xl transition font-semibold text-sm shadow-sm flex items-center justify-center space-x-2 w-full sm:w-auto">
+                            <i class="fa-solid fa-phone-volume"></i>
+                            <span>24/7 Hotline Consultation</span>
+                        </a>
+                        <span class="text-xs text-slate-400">Pearlvets Quick Navigation</span>
+                    </div>
+
+                    <div class="w-full grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-2 text-slate-600 text-sm font-medium text-center">
+                        <a href="index.html" class="hover:text-brand-teal transition p-3 rounded-xl hover:bg-slate-50 block text-center">Home</a>
+                        <a href="about.html" class="hover:text-brand-teal transition p-3 rounded-xl hover:bg-slate-50 block text-center">About</a>
+                        <a href="services.html" class="hover:text-brand-teal transition p-3 rounded-xl hover:bg-slate-50 block text-center">Services</a>
+                        <a href="virthosp.html" class="hover:text-brand-teal transition p-3 rounded-xl hover:bg-slate-50 block text-center">Virtual Hospital</a>
+                        <!-- Active page link -->
+                        <a href="repov.html" class="text-brand-teal font-semibold transition p-3 rounded-xl bg-brand-mint flex items-center justify-center space-x-2 text-center">
+                            <span class="w-2 h-2 rounded-full bg-brand-teal"></span>
+                            <span>Reminders</span>
+                        </a>
+                        <a href="medrpov.html" class="hover:text-brand-teal transition p-3 rounded-xl hover:bg-slate-50 block text-center">Medical Records</a>
+                        <a href="virtcpov.html" class="hover:text-brand-teal transition p-3 rounded-xl hover:bg-slate-50 block text-center">Virtual Consultations</a>
+                        <a href="bookpov.html" class="hover:text-brand-teal transition p-3 rounded-xl hover:bg-slate-50 block text-center">Book Appointments</a>
+                        <a href="petpov.html" class="hover:text-brand-teal transition p-3 rounded-xl hover:bg-slate-50 block text-center">Pet Profile</a>
+                        <a href="prepov.html" class="hover:text-brand-teal transition p-3 rounded-xl hover:bg-slate-50 block text-center">Prescriptions</a>
+                        <a href="lapov.html" class="hover:text-brand-teal transition p-3 rounded-xl hover:bg-slate-50 block text-center">Lab Results</a>
+                        <a href="vapov.html" class="hover:text-brand-teal transition p-3 rounded-xl hover:bg-slate-50 block text-center">Vaccinations</a>
+                        <a href="empov.html" class="text-rose-600 hover:text-rose-700 transition p-3 rounded-xl hover:bg-rose-50 flex items-center justify-center space-x-2 font-semibold text-center">
+                            <i class="fa-solid fa-triangle-exclamation text-xs"></i>
+                            <span>Emergency Help</span>
+                        </a>
+                        <a href="bipov.html" class="hover:text-brand-teal transition p-3 rounded-xl hover:bg-slate-50 block text-center">Payments</a>
+                        <a href="contact.html" class="hover:text-brand-teal transition p-3 rounded-xl hover:bg-slate-50 block text-center">Contact</a>
+                    </div>
+                </div>
+            </div>
+        </nav>
+
+        <!-- Global Floating Book Appointment Button -->
+        <a href="bookpov.html" class="global-floating-book-btn" aria-label="Book an Appointment with PearlVets">
+            <i class="fa-regular fa-calendar-check"></i> Book Appointment
+        </a>
+
+        <!-- Main Content Container -->
+        <main class="flex-grow px-4 sm:px-6 py-6 sm:py-8">
+            <div class="max-w-5xl mx-auto space-y-6">
+
+                <!-- Page Header -->
+                <div class="mt-2 flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+                    <div class="flex items-center space-x-4">
+                        <div class="w-12 h-12 rounded-xl bg-brand-mint flex items-center justify-center shrink-0 border border-purple-100">
+                            <i class="fa-solid fa-bell text-brand-teal text-xl"></i>
+                        </div>
+                        <div>
+                            <h1 class="text-2xl font-bold text-slate-900">Reminders & Care Schedule</h1>
+                            <p class="text-slate-500 text-sm">Track upcoming vaccinations, medication doses, vet appointments, and preventive care</p>
+                        </div>
+                    </div>
+
+                    <div class="flex flex-wrap items-center gap-2.5">
+                        <button id="open-prefs-btn" type="button" class="bg-white border border-slate-200 text-slate-700 hover:bg-slate-50 font-medium text-sm px-4 py-2.5 rounded-xl transition shadow-sm flex items-center space-x-2 cursor-pointer">
+                            <i class="fa-solid fa-sliders text-slate-500"></i>
+                            <span>Alert Preferences</span>
+                        </button>
+                        <button id="open-add-modal-btn" type="button" class="bg-brand-teal hover:bg-brand-tealhover text-white font-semibold text-sm px-4 py-2.5 rounded-xl transition shadow-sm flex items-center space-x-2 cursor-pointer">
+                            <i class="fa-solid fa-plus text-xs"></i>
+                            <span>Add Custom Reminder</span>
+                        </button>
+                    </div>
                 </div>
 
-                <!-- Hamburger Menu Button (Visible across ALL screen sizes) -->
-                <button id="mobile-menu-btn" aria-label="Toggle Navigation Menu" class="p-2.5 rounded-xl text-slate-700 bg-slate-100 hover:bg-slate-200 hover:text-brand-teal focus:outline-none transition flex items-center justify-center shrink-0">
-                    <i class="fa-solid fa-bars text-xl sm:text-2xl"></i>
+                <!-- Sample Preview & Sync Notice -->
+                <div class="rounded-2xl bg-purple-50/80 border border-purple-200 px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs text-purple-900">
+                    <div class="flex items-start sm:items-center gap-2.5">
+                        <i class="fa-solid fa-circle-info text-brand-teal mt-0.5 sm:mt-0 shrink-0"></i>
+                        <span><strong>Sample preview:</strong> Changes to reminder statuses stay active for this tab session. You can also send any custom reminder to our clinic team or save it straight to <strong>Google Calendar</strong> for phone alerts.</span>
+                    </div>
+                    <span id="signed-in-pill" class="hidden inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white text-emerald-700 border border-emerald-200 font-semibold whitespace-nowrap shrink-0">
+                        <i class="fa-solid fa-circle-check"></i>
+                        <span id="signed-in-text">@user</span>
+                    </span>
+                </div>
+
+                <!-- Overview Stat Cards -->
+                <div id="overview-cards" class="grid grid-cols-1 md:grid-cols-3 gap-5"></div>
+
+                <!-- Main Reminders & Health Schedule Section -->
+                <div class="custom-card p-5 sm:p-6">
+
+                    <!-- Filter Tabs & Search -->
+                    <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-5 border-b border-slate-100">
+                        <div id="filter-tabs" class="flex items-center space-x-2 overflow-x-auto hide-scrollbar pb-1 md:pb-0"></div>
+
+                        <div class="relative min-w-[220px]">
+                            <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-3 text-slate-400 text-xs"></i>
+                            <input id="rem-search-input" type="text" placeholder="Search care reminders..." class="input-field pl-9 py-2 text-xs bg-slate-50">
+                        </div>
+                    </div>
+
+                    <!-- Schedule & Reminders List -->
+                    <div id="reminders-list" class="divide-y divide-slate-100"></div>
+
+                    <!-- Footer Contact Strip -->
+                    <div class="pt-5 border-t border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs text-slate-500">
+                        <span id="rem-count-label">Showing 0 care reminders</span>
+                        <div class="flex flex-wrap items-center gap-3">
+                            <a href="tel:+254714802661" class="inline-flex items-center gap-1.5 text-slate-600 hover:text-brand-teal font-medium">
+                                <i class="fa-solid fa-phone text-[11px]"></i>
+                                <span>0714802661</span>
+                            </a>
+                            <a href="https://wa.me/254714802661" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 text-emerald-700 hover:underline font-medium">
+                                <i class="fa-brands fa-whatsapp text-sm"></i>
+                                <span>WhatsApp Clinic</span>
+                            </a>
+                            <a href="mailto:pearlvets@gmail.com" class="inline-flex items-center gap-1.5 text-slate-600 hover:text-brand-teal font-medium">
+                                <i class="fa-regular fa-envelope text-[11px]"></i>
+                                <span>pearlvets@gmail.com</span>
+                            </a>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </main>
+
+    </div><!-- /#protected-page-shell -->
+
+    <!-- Add Custom Reminder Modal -->
+    <div id="add-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden opacity-0 transition-opacity duration-300 flex items-center justify-center p-4">
+        <div id="add-modal-panel" class="bg-white rounded-3xl border border-slate-100 shadow-2xl max-w-xl w-full max-h-[90vh] overflow-y-auto p-6 sm:p-8 transform scale-95 transition-transform duration-300">
+
+            <div class="flex items-center justify-between pb-4 border-b border-slate-100">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-xl bg-brand-tealLight text-brand-teal flex items-center justify-center">
+                        <i class="fa-solid fa-bell text-lg"></i>
+                    </div>
+                    <div>
+                        <h3 class="text-lg font-bold text-slate-900">Add Custom Reminder</h3>
+                        <p class="text-xs text-slate-500">Save to your schedule and optionally alert the clinic</p>
+                    </div>
+                </div>
+                <button id="add-modal-close" type="button" aria-label="Close modal" class="w-9 h-9 rounded-xl bg-slate-50 text-slate-500 hover:text-slate-800 border border-slate-200 flex items-center justify-center transition cursor-pointer">
+                    <i class="fa-solid fa-xmark"></i>
                 </button>
             </div>
-        </div>
 
-        <!-- Universal Collapsible Centered & Scrollable Menu Dropdown -->
-        <div id="mobile-menu" class="hidden bg-white border-t border-slate-100 px-4 sm:px-8 py-6 absolute top-full left-0 w-full shadow-2xl z-50 max-h-[calc(100vh-90px)] overflow-y-auto">
-            <div class="max-w-3xl mx-auto space-y-6 text-center flex flex-col items-center pb-12">
-                
-                <!-- 24/7 Hotline Call CTA inside menu dropdown -->
-                <div class="pb-4 border-b border-slate-100 w-full flex flex-col items-center justify-center gap-2 text-center">
-                    <a href="virtcpov.html" class="bg-rose-600 hover:bg-rose-700 text-white px-6 py-3 rounded-xl transition font-semibold text-sm shadow-sm flex items-center justify-center space-x-2 w-full sm:w-auto">
-                        <i class="fa-solid fa-phone-volume"></i>
-                        <span>24/7 Hotline Consultation</span>
-                    </a>
-                    <span class="text-xs text-slate-400">Pearlvets Quick Navigation</span>
+            <form id="add-rem-form" class="mt-5 space-y-4">
+                <div>
+                    <label for="rem-title" class="block text-xs font-semibold text-slate-700 mb-1">Reminder Title *</label>
+                    <input id="rem-title" name="title" type="text" required placeholder="e.g., Deworming Dose or Tick Treatment" class="input-field text-sm">
                 </div>
 
-                <!-- Navigation Links Grid (Centered Content) -->
-                <div class="w-full grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-2 text-slate-600 text-sm font-medium text-center">
-                    <a href="index.html" class="hover:text-brand-teal transition p-3 rounded-xl hover:bg-slate-50 block text-center">Home</a>
-                    <a href="about.html" class="hover:text-brand-teal transition p-3 rounded-xl hover:bg-slate-50 block text-center">About</a>
-                    <a href="services.html" class="hover:text-brand-teal transition p-3 rounded-xl hover:bg-slate-50 block text-center">Services</a>
-                    <a href="virthosp.html" class="hover:text-brand-teal transition p-3 rounded-xl hover:bg-slate-50 block text-center">Virtual Hospital</a>
-                    
-                    <!-- Highlighted active page link for Reminders -->
-                    <a href="repov.html" class="text-brand-teal font-semibold transition p-3 rounded-xl bg-brand-mint flex items-center justify-center space-x-2 text-center">
-                        <span class="w-2 h-2 rounded-full bg-brand-teal"></span>
-                        <span>Reminders</span>
-                    </a>
-
-                    <a href="medrpov.html" class="hover:text-brand-teal transition p-3 rounded-xl hover:bg-slate-50 block text-center">Medical Records</a>
-                    <a href="virtcpov.html" class="hover:text-brand-teal transition p-3 rounded-xl hover:bg-slate-50 block text-center">Virtual Consultations</a>
-                    <a href="bookpov.html" class="hover:text-brand-teal transition p-3 rounded-xl hover:bg-slate-50 block text-center">Book Appointments</a>
-                    <a href="petpov.html" class="hover:text-brand-teal transition p-3 rounded-xl hover:bg-slate-50 block text-center">Pet Profile</a>
-                    <a href="prepov.html" class="hover:text-brand-teal transition p-3 rounded-xl hover:bg-slate-50 block text-center">Prescriptions</a>
-                    <a href="lapov.html" class="hover:text-brand-teal transition p-3 rounded-xl hover:bg-slate-50 block text-center">Lab Results</a>
-                    <a href="vapov.html" class="hover:text-brand-teal transition p-3 rounded-xl hover:bg-slate-50 block text-center">Vaccinations</a>
-                    <a href="empov.html" class="text-rose-600 hover:text-rose-700 transition p-3 rounded-xl hover:bg-rose-50 flex items-center justify-center space-x-2 font-semibold text-center">
-                        <i class="fa-solid fa-triangle-exclamation text-xs"></i>
-                        <span>Emergency Help</span>
-                    </a>
-                    <a href="bipov.html" class="hover:text-brand-teal transition p-3 rounded-xl hover:bg-slate-50 block text-center">Payments</a>
-                    <a href="contact.html" class="hover:text-brand-teal transition p-3 rounded-xl hover:bg-slate-50 block text-center">Contact</a>
-                </div>
-            </div>
-        </div>
-    </nav>
-    <!-- Global Floating Book Appointment Button -->
-<a href="bookpov.html" class="global-floating-book-btn" aria-label="Book an Appointment with PearlVets">
-    <i class="fa-regular fa-calendar-check"></i> Book Appointment
-</a>
-
-    <!-- Main Content Container -->
-    <main class="flex-grow p-6">
-        <div class="max-w-5xl mx-auto space-y-6">
-            
-            <!-- Page Header -->
-            <div class="mt-4 flex flex-col md:flex-row md:items-center md:justify-between gap-4">
-                <div class="flex items-center space-x-4">
-                    <div class="w-12 h-12 rounded-xl bg-brand-mint flex items-center justify-center shrink-0">
-                        <i class="fa-solid fa-bell text-brand-teal text-xl"></i>
+                <div class="grid sm:grid-cols-2 gap-3.5">
+                    <div>
+                        <label for="rem-pet" class="block text-xs font-semibold text-slate-700 mb-1">Pet Name *</label>
+                        <input id="rem-pet" name="pet" type="text" required placeholder="e.g., Buddy" class="input-field text-sm">
                     </div>
                     <div>
-                        <h1 class="text-2xl font-bold text-slate-800">Reminders & Care Schedule</h1>
-                        <p class="text-slate-500 text-sm">Track upcoming vaccinations, medication doses, vet appointments, and preventive care</p>
+                        <label for="rem-category" class="block text-xs font-semibold text-slate-700 mb-1">Category</label>
+                        <select id="rem-category" name="category" class="input-field text-sm bg-white">
+                            <option value="Medication">Medication / Dose</option>
+                            <option value="Vaccination">Vaccination Booster</option>
+                            <option value="Checkup">Wellness Checkup</option>
+                            <option value="Preventive">Flea / Tick / Deworming</option>
+                            <option value="Grooming">Grooming / Hygiene</option>
+                        </select>
                     </div>
                 </div>
 
-                <!-- Page Actions -->
-                <div class="flex items-center space-x-3">
-                    <button class="bg-white border border-slate-200 text-slate-700 hover:bg-slate-50 font-medium text-sm px-4 py-2.5 rounded-xl transition shadow-sm flex items-center space-x-2">
-                        <i class="fa-solid fa-sliders text-slate-500"></i>
-                        <span>Alert Preferences</span>
+                <div class="grid sm:grid-cols-2 gap-3.5">
+                    <div>
+                        <label for="rem-due" class="block text-xs font-semibold text-slate-700 mb-1">Due Date *</label>
+                        <input id="rem-due" name="dueDate" type="date" required class="input-field text-sm">
+                    </div>
+                    <div>
+                        <label for="rem-repeat" class="block text-xs font-semibold text-slate-700 mb-1">Recurrence</label>
+                        <select id="rem-repeat" name="recurrence" class="input-field text-sm bg-white">
+                            <option value="One-time">One-time</option>
+                            <option value="Monthly">Monthly</option>
+                            <option value="Every 3 Months">Every 3 Months</option>
+                            <option value="Every 6 Months">Every 6 Months</option>
+                            <option value="Annual">Annual</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div>
+                    <label for="rem-notes" class="block text-xs font-semibold text-slate-700 mb-1">Notes / Dosage</label>
+                    <textarea id="rem-notes" name="notes" rows="2" placeholder="Optional instructions or clinic questions..." class="input-field text-sm resize-none"></textarea>
+                </div>
+
+                <label class="flex items-start gap-2.5 p-3 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-700 cursor-pointer">
+                    <input id="rem-notify-clinic" type="checkbox" checked class="mt-0.5 accent-[#8f1eae]">
+                    <span><strong>Also notify Pearlvets team</strong> via our portal so we can send you a follow-up email or help book this visit.</span>
+                </label>
+
+                <div id="add-rem-status" class="hidden rounded-xl p-3.5 text-xs font-medium"></div>
+
+                <div class="flex flex-col sm:flex-row gap-2.5 pt-1">
+                    <button id="add-rem-submit-btn" type="submit" class="flex-1 py-3 px-4 rounded-xl bg-brand-teal hover:bg-brand-tealDark text-white text-sm font-semibold shadow-md transition flex items-center justify-center gap-2 cursor-pointer">
+                        <i class="fa-solid fa-plus"></i>
+                        <span>Save Reminder</span>
                     </button>
-                    <button class="bg-brand-teal bg-brand-tealhover text-white font-medium text-sm px-4 py-2.5 rounded-xl transition shadow-sm flex items-center space-x-2">
-                        <i class="fa-solid fa-plus text-xs"></i>
-                        <span>Add Custom Reminder</span>
-                    </button>
+                    <a id="add-rem-cal-btn" href="#" target="_blank" rel="noopener noreferrer" class="hidden py-3 px-4 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold shadow-sm transition flex items-center justify-center gap-2">
+                        <i class="fa-regular fa-calendar-plus"></i>
+                        <span>Google Calendar</span>
+                    </a>
                 </div>
-            </div>
-
-            <!-- Overview Stat Cards -->
-            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
-                
-                <!-- Overdue Action Card -->
-                <div class="custom-card p-5 flex flex-col justify-between border-l-4 border-l-rose-500">
-                    <div>
-                        <div class="flex justify-between items-start mb-2">
-                            <span class="text-xs font-semibold text-rose-700 bg-rose-50 px-2.5 py-1 rounded-full border border-rose-200">Action Needed</span>
-                            <i class="fa-solid fa-triangle-exclamation text-rose-500 text-lg"></i>
-                        </div>
-                        <p class="text-xs text-slate-400 font-medium uppercase tracking-wider">Overdue Reminders</p>
-                        <h3 class="font-bold text-slate-900 text-3xl mt-1">1 Item</h3>
-                    </div>
-                    <div class="mt-4 pt-3 border-t border-slate-100 text-xs text-slate-500 flex justify-between items-center">
-                        <span>Pet: <strong>Luna (Annual Exam)</strong></span>
-                        <a href="#" class="text-brand-teal font-semibold hover:underline">Book Visit</a>
-                    </div>
-                </div>
-
-                <!-- Due Soon Card -->
-                <div class="custom-card p-5 flex flex-col justify-between border-l-4 border-l-amber-500">
-                    <div>
-                        <div class="flex justify-between items-start mb-2">
-                            <span class="text-xs font-semibold text-amber-700 bg-amber-50 px-2.5 py-1 rounded-full border border-amber-200">Next 7 Days</span>
-                            <i class="fa-solid fa-clock text-amber-500 text-lg"></i>
-                        </div>
-                        <p class="text-xs text-slate-400 font-medium uppercase tracking-wider">Due This Week</p>
-                        <h3 class="font-bold text-slate-900 text-3xl mt-1">2 Tasks</h3>
-                    </div>
-                    <div class="mt-4 pt-3 border-t border-slate-100 text-xs text-slate-500 flex justify-between items-center">
-                        <span>Next: <strong>Heartgard (Sep 12)</strong></span>
-                        <a href="#" class="text-brand-teal font-semibold hover:underline">View All</a>
-                    </div>
-                </div>
-
-                <!-- Notification Preferences Card -->
-                <div class="custom-card p-5 flex flex-col justify-between">
-                    <div>
-                        <div class="flex justify-between items-start mb-2">
-                            <span class="text-xs font-semibold text-purple-700 bg-purple-50 px-2.5 py-1 rounded-full border border-purple-200">Active</span>
-                            <i class="fa-solid fa-envelope-circle-check text-brand-teal text-lg"></i>
-                        </div>
-                        <p class="text-xs text-slate-400 font-medium uppercase tracking-wider">Alert Channels</p>
-                        <h3 class="font-semibold text-slate-800 text-lg mt-1">SMS & Email Alerts</h3>
-                        <p class="text-xs text-slate-500 mt-0.5">Alerts sent 3 days before due date</p>
-                    </div>
-                    <div class="mt-4 pt-3 border-t border-slate-100 text-xs text-slate-500 flex justify-between items-center">
-                        <span>Status: <strong class="text-purple-600">Syncing</strong></span>
-                        <a href="#" class="text-brand-teal font-semibold hover:underline">Configure</a>
-                    </div>
-                </div>
-
-            </div>
-
-            <!-- Main Reminders & Health Schedule Section -->
-            <div class="custom-card p-6">
-                
-                <!-- Filter Tabs & Search -->
-                <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-6 border-b border-slate-100">
-                    <!-- Filter Tabs -->
-                    <div class="flex items-center space-x-2 overflow-x-auto pb-2 md:pb-0">
-                        <button class="bg-brand-teal text-white px-4 py-2 rounded-xl text-xs font-semibold transition shadow-sm whitespace-nowrap">All Reminders (4)</button>
-                        <button class="bg-slate-100 hover:bg-slate-200 text-slate-600 px-4 py-2 rounded-xl text-xs font-medium transition whitespace-nowrap">Overdue (1)</button>
-                        <button class="bg-slate-100 hover:bg-slate-200 text-slate-600 px-4 py-2 rounded-xl text-xs font-medium transition whitespace-nowrap">Due Soon (1)</button>
-                        <button class="bg-slate-100 hover:bg-slate-200 text-slate-600 px-4 py-2 rounded-xl text-xs font-medium transition whitespace-nowrap">Vaccines & Meds</button>
-                    </div>
-
-                    <!-- Search Input -->
-                    <div class="relative min-w-[220px]">
-                        <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-3 text-slate-400 text-xs"></i>
-                        <input type="text" placeholder="Search care reminders..." class="input-field pl-9 py-2 text-xs bg-slate-50">
-                    </div>
-                </div>
-
-                <!-- Schedule & Reminders List -->
-                <div class="divide-y divide-slate-100">
-                    
-                    <!-- Item 1: Overdue Health Checkup -->
-                    <div class="py-5 flex flex-col md:flex-row md:items-center justify-between gap-4 hover:bg-slate-50/60 transition -mx-6 px-6 rounded-lg">
-                        <div class="flex items-start space-x-4">
-                            <div class="w-11 h-11 rounded-xl bg-rose-50 text-rose-600 flex items-center justify-center shrink-0 mt-0.5 border border-rose-100">
-                                <i class="fa-solid fa-user-doctor text-lg"></i>
-                            </div>
-                            <div>
-                                <div class="flex items-center space-x-2 flex-wrap gap-y-1">
-                                    <h4 class="font-semibold text-slate-900 text-base">Annual Wellness Examination</h4>
-                                    <span class="text-[10px] bg-rose-50 text-rose-700 px-2 py-0.5 rounded-full font-semibold border border-rose-200">Overdue by 5 Days</span>
-                                    <span class="text-[10px] bg-slate-100 text-slate-600 px-2 py-0.5 rounded-full font-semibold">Luna</span>
-                                </div>
-                                <p class="text-xs text-slate-600 mt-1"><strong>Category:</strong> Routine Health & Physical Checkup</p>
-                                <p class="text-xs text-slate-400 mt-1">Due Date: Sep 05, 2026 • Recommended Interval: Every 12 months</p>
-                            </div>
-                        </div>
-                        <div class="flex items-center justify-between md:justify-end space-x-4 shrink-0">
-                            <div class="text-right hidden sm:block">
-                                <p class="text-sm font-bold text-rose-600">Past Due</p>
-                                <p class="text-[11px] text-slate-400 font-medium">Dr. Sarah Jenkins</p>
-                            </div>
-                            <div class="flex items-center space-x-2">
-                                <button class="bg-white border border-slate-200 text-slate-700 hover:bg-slate-50 px-3 py-2 rounded-xl transition text-xs font-medium shadow-sm">
-                                    <i class="fa-solid fa-bell-slash text-slate-400 mr-1"></i> Snooze
-                                </button>
-                                <button class="bg-brand-teal bg-brand-tealhover text-white px-4 py-2 rounded-xl transition text-xs font-semibold shadow-sm">
-                                    Book Exam Now
-                                </button>
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- Item 2: Due Soon Medication -->
-                    <div class="py-5 flex flex-col md:flex-row md:items-center justify-between gap-4 hover:bg-slate-50/60 transition -mx-6 px-6 rounded-lg">
-                        <div class="flex items-start space-x-4">
-                            <div class="w-11 h-11 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center shrink-0 mt-0.5 border border-amber-100">
-                                <i class="fa-solid fa-pills text-lg"></i>
-                            </div>
-                            <div>
-                                <div class="flex items-center space-x-2 flex-wrap gap-y-1">
-                                    <h4 class="font-semibold text-slate-900 text-base">Heartgard Plus Monthly Dose</h4>
-                                    <span class="text-[10px] bg-amber-50 text-amber-700 px-2 py-0.5 rounded-full font-semibold border border-amber-200">Due in 2 Days</span>
-                                    <span class="text-[10px] bg-slate-100 text-slate-600 px-2 py-0.5 rounded-full font-semibold">Buddy</span>
-                                </div>
-                                <p class="text-xs text-slate-600 mt-1"><strong>Dosage:</strong> 1 Chewable Tablet (Oral administration with meal)</p>
-                                <p class="text-xs text-slate-400 mt-1">Due Date: Sep 12, 2026 • Recurrence: Monthly on 12th</p>
-                            </div>
-                        </div>
-                        <div class="flex items-center justify-between md:justify-end space-x-4 shrink-0">
-                            <div class="text-right hidden sm:block">
-                                <p class="text-sm font-bold text-amber-600">Sep 12, 2026</p>
-                                <p class="text-[11px] text-slate-400 font-medium">In Stock (3 Left)</p>
-                            </div>
-                            <div class="flex items-center space-x-2">
-                                <button class="bg-white border border-slate-200 text-slate-700 hover:bg-slate-50 px-3 py-2 rounded-xl transition text-xs font-medium shadow-sm">
-                                    <i class="fa-solid fa-rotate-right text-slate-400 mr-1"></i> Refill
-                                </button>
-                                <button class="bg-brand-teal bg-brand-tealhover text-white px-4 py-2 rounded-xl transition text-xs font-semibold shadow-sm flex items-center space-x-1">
-                                    <i class="fa-solid fa-check text-xs"></i>
-                                    <span>Mark Taken</span>
-                                </button>
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- Item 3: Upcoming Vaccine Booster -->
-                    <div class="py-5 flex flex-col md:flex-row md:items-center justify-between gap-4 hover:bg-slate-50/60 transition -mx-6 px-6 rounded-lg">
-                        <div class="flex items-start space-x-4">
-                            <div class="w-11 h-11 rounded-xl bg-purple-50 text-brand-teal flex items-center justify-center shrink-0 mt-0.5 border border-purple-100">
-                                <i class="fa-solid fa-syringe text-lg"></i>
-                            </div>
-                            <div>
-                                <div class="flex items-center space-x-2 flex-wrap gap-y-1">
-                                    <h4 class="font-semibold text-slate-900 text-base">Rabies Vaccine Booster (3-Year)</h4>
-                                    <span class="text-[10px] bg-purple-50 text-purple-700 px-2 py-0.5 rounded-full font-semibold border border-purple-200">Scheduled</span>
-                                    <span class="text-[10px] bg-slate-100 text-slate-600 px-2 py-0.5 rounded-full font-semibold">Buddy</span>
-                                </div>
-                                <p class="text-xs text-slate-600 mt-1"><strong>Category:</strong> Core Vaccination Booster</p>
-                                <p class="text-xs text-slate-400 mt-1">Due Date: Sep 28, 2026 • Provider: Pearlvets</p>
-                            </div>
-                        </div>
-                        <div class="flex items-center justify-between md:justify-end space-x-4 shrink-0">
-                            <div class="text-right hidden sm:block">
-                                <p class="text-sm font-bold text-slate-800">Sep 28, 2026</p>
-                                <p class="text-[11px] text-purple-600 font-medium">18 Days Remaining</p>
-                            </div>
-                            <div class="flex items-center space-x-2">
-                                <button class="bg-white border border-slate-200 text-slate-700 hover:bg-slate-50 px-3.5 py-2 rounded-xl transition text-xs font-medium flex items-center space-x-1.5 shadow-sm">
-                                    <i class="fa-solid fa-calendar-plus text-slate-400"></i>
-                                    <span>Schedule Visit</span>
-                                </button>
-                                <button class="bg-slate-100 hover:bg-slate-200 text-slate-700 px-3.5 py-2 rounded-xl transition text-xs font-semibold flex items-center space-x-1">
-                                    <i class="fa-solid fa-circle-info text-slate-500"></i>
-                                    <span>Details</span>
-                                </button>
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- Item 4: Upcoming Topical Treatment -->
-                    <div class="py-5 flex flex-col md:flex-row md:items-center justify-between gap-4 hover:bg-slate-50/60 transition -mx-6 px-6 rounded-lg">
-                        <div class="flex items-start space-x-4">
-                            <div class="w-11 h-11 rounded-xl bg-purple-50 text-brand-teal flex items-center justify-center shrink-0 mt-0.5 border border-purple-100">
-                                <i class="fa-solid fa-pills text-lg"></i>
-                            </div>
-                            <div>
-                                <div class="flex items-center space-x-2 flex-wrap gap-y-1">
-                                    <h4 class="font-semibold text-slate-900 text-base">Bravecto Flea & Tick Topical</h4>
-                                    <span class="text-[10px] bg-slate-100 text-slate-700 px-2 py-0.5 rounded-full font-semibold border border-slate-200">Scheduled</span>
-                                    <span class="text-[10px] bg-slate-100 text-slate-600 px-2 py-0.5 rounded-full font-semibold">Luna</span>
-                                </div>
-                                <p class="text-xs text-slate-600 mt-1"><strong>Application:</strong> Topical Spot-On Treatment (3-Month Duration)</p>
-                                <p class="text-xs text-slate-400 mt-1">Due Date: Oct 05, 2026 • Recurrence: Every 12 Weeks</p>
-                            </div>
-                        </div>
-                        <div class="flex items-center justify-between md:justify-end space-x-4 shrink-0">
-                            <div class="text-right hidden sm:block">
-                                <p class="text-sm font-bold text-slate-800">Oct 05, 2026</p>
-                                <p class="text-[11px] text-slate-400 font-medium">Upcoming</p>
-                            </div>
-                            <div class="flex items-center space-x-2">
-                                <button class="bg-white border border-slate-200 text-slate-700 hover:bg-slate-50 px-3.5 py-2 rounded-xl transition text-xs font-medium flex items-center space-x-1.5 shadow-sm">
-                                    <i class="fa-solid fa-check text-purple-600"></i>
-                                    <span>Mark Done</span>
-                                </button>
-                                <button class="bg-slate-100 hover:bg-slate-200 text-slate-700 px-3.5 py-2 rounded-xl transition text-xs font-semibold flex items-center space-x-1">
-                                    <i class="fa-solid fa-ellipsis text-slate-500"></i>
-                                </button>
-                            </div>
-                        </div>
-                    </div>
-
-                </div>
-
-                <!-- Footer Pagination -->
-                <div class="pt-6 border-t border-slate-100 flex items-center justify-between text-xs text-slate-500">
-                    <span>Showing 4 of 4 care reminders</span>
-                    <div class="flex space-x-2">
-                        <button class="px-3 py-1.5 rounded-lg border border-slate-200 text-slate-400 cursor-not-allowed">Previous</button>
-                        <button class="px-3 py-1.5 rounded-lg border border-slate-200 text-slate-400 cursor-not-allowed">Next</button>
-                    </div>
-                </div>
-
-            </div>
+            </form>
         </div>
-    </main>
+    </div>
 
-    <!-- Mobile Menu Toggle Script -->
+    <!-- Alert Preferences Modal -->
+    <div id="prefs-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden opacity-0 transition-opacity duration-300 flex items-center justify-center p-4">
+        <div id="prefs-modal-panel" class="bg-white rounded-3xl border border-slate-100 shadow-2xl max-w-md w-full p-6 sm:p-8 transform scale-95 transition-transform duration-300">
+            <div class="flex items-center justify-between pb-4 border-b border-slate-100">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-xl bg-brand-tealLight text-brand-teal flex items-center justify-center">
+                        <i class="fa-solid fa-sliders text-lg"></i>
+                    </div>
+                    <div>
+                        <h3 class="text-lg font-bold text-slate-900">Alert Preferences</h3>
+                        <p class="text-xs text-slate-500">Choose how you prefer reminders</p>
+                    </div>
+                </div>
+                <button id="prefs-modal-close" type="button" aria-label="Close preferences" class="w-9 h-9 rounded-xl bg-slate-50 text-slate-500 hover:text-slate-800 border border-slate-200 flex items-center justify-center cursor-pointer">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+
+            <form id="prefs-form" class="mt-5 space-y-4 text-sm">
+                <div>
+                    <label for="pref-channel" class="block text-xs font-semibold text-slate-700 mb-1">Preferred Alert Channel</label>
+                    <select id="pref-channel" class="input-field text-sm bg-white">
+                        <option value="WhatsApp & Email">WhatsApp & Email</option>
+                        <option value="Email Only">Email Only</option>
+                        <option value="SMS / Phone Call">SMS / Phone Call</option>
+                        <option value="Google Calendar">Google Calendar</option>
+                    </select>
+                </div>
+                <div>
+                    <label for="pref-lead" class="block text-xs font-semibold text-slate-700 mb-1">Lead Time</label>
+                    <select id="pref-lead" class="input-field text-sm bg-white">
+                        <option value="3 days before">3 days before due date</option>
+                        <option value="1 week before">1 week before due date</option>
+                        <option value="1 day before">1 day before due date</option>
+                    </select>
+                </div>
+                <div id="prefs-status" class="hidden rounded-xl p-3 text-xs font-medium bg-emerald-50 text-emerald-700 border border-emerald-200"></div>
+                <button type="submit" class="w-full py-3 rounded-xl bg-brand-teal hover:bg-brand-tealDark text-white text-sm font-semibold shadow-sm cursor-pointer">
+                    Save Preferences
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Login & Registration Modal (Case 2: Required to unlock page) -->
+    <div id="auth-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden opacity-0 transition-opacity duration-300 flex items-center justify-center p-4">
+        <div id="auth-modal-panel" class="bg-white rounded-3xl border border-slate-100 shadow-2xl max-w-md w-full max-h-[90vh] overflow-y-auto p-6 sm:p-8 transform scale-95 transition-transform duration-300">
+
+            <div class="flex items-center justify-between pb-4 border-b border-slate-100">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-xl bg-brand-tealLight text-brand-teal flex items-center justify-center">
+                        <i class="fa-solid fa-paw text-lg"></i>
+                    </div>
+                    <div>
+                        <h3 id="auth-modal-title" class="text-lg font-bold text-slate-900">Client Portal Sign In</h3>
+                        <p id="auth-modal-subtitle" class="text-xs text-slate-500">Login required to view Reminders</p>
+                    </div>
+                </div>
+                <button id="auth-modal-close" type="button" aria-label="Close login modal" class="w-9 h-9 rounded-xl bg-slate-50 text-slate-500 hover:text-slate-800 border border-slate-200 flex items-center justify-center transition-colors cursor-pointer">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+
+            <div id="auth-active-banner" class="hidden mt-4 p-3.5 rounded-2xl bg-emerald-50 border border-emerald-200 flex items-center justify-between gap-3">
+                <div class="min-w-0">
+                    <p class="text-xs font-bold text-emerald-800 truncate" id="auth-active-user">Logged in</p>
+                    <p class="text-[11px] text-emerald-600 truncate" id="auth-active-meta">Session active until tab closes</p>
+                </div>
+                <button id="auth-logout-btn" type="button" class="px-3 py-1.5 rounded-xl bg-white text-rose-600 border border-rose-200 text-xs font-semibold hover:bg-rose-50 transition shrink-0 cursor-pointer">
+                    Sign Out
+                </button>
+            </div>
+
+            <div class="grid grid-cols-2 gap-1.5 bg-slate-100 p-1 rounded-2xl mt-5">
+                <button id="tab-login-btn" type="button" class="py-2 px-3 rounded-xl text-xs font-bold bg-white text-brand-teal shadow-sm transition cursor-pointer">
+                    Sign In
+                </button>
+                <button id="tab-register-btn" type="button" class="py-2 px-3 rounded-xl text-xs font-bold text-slate-600 hover:text-slate-900 transition cursor-pointer">
+                    Create Account
+                </button>
+            </div>
+
+            <!-- Login Form -->
+            <form id="login-form" class="mt-5 space-y-4">
+                <div>
+                    <label for="login-username" class="block text-xs font-semibold text-slate-700 mb-1">Username or Email *</label>
+                    <input id="login-username" name="username" type="text" required autocomplete="username" placeholder="Enter your username or email" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-brand-teal">
+                </div>
+
+                <div>
+                    <label for="login-password" class="block text-xs font-semibold text-slate-700 mb-1">Password *</label>
+                    <div class="relative">
+                        <input id="login-password" name="password" type="password" required autocomplete="current-password" placeholder="Enter your password" class="w-full px-3.5 py-2.5 pr-10 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-brand-teal">
+                        <button type="button" data-toggle-pass="login-password" aria-label="Toggle password visibility" class="absolute inset-y-0 right-0 px-3 text-slate-400 hover:text-slate-600 cursor-pointer">
+                            <i class="fa-regular fa-eye text-sm"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <div id="login-status" class="hidden rounded-xl p-3 text-xs font-medium"></div>
+
+                <button id="login-submit-btn" type="submit" class="w-full py-3 px-4 rounded-xl bg-brand-teal hover:bg-brand-tealDark text-white text-sm font-semibold shadow-md transition flex items-center justify-center gap-2 cursor-pointer">
+                    <i class="fa-solid fa-right-to-bracket"></i>
+                    <span>Sign In</span>
+                </button>
+            </form>
+
+            <!-- Registration Form -->
+            <form id="register-form" class="hidden mt-5 space-y-3.5">
+                <div class="grid sm:grid-cols-2 gap-3.5">
+                    <div>
+                        <label for="reg-username" class="block text-xs font-semibold text-slate-700 mb-1">Username *</label>
+                        <input id="reg-username" name="username" type="text" required autocomplete="username" placeholder="Choose username" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-brand-teal">
+                    </div>
+                    <div>
+                        <label for="reg-fullName" class="block text-xs font-semibold text-slate-700 mb-1">Full Name *</label>
+                        <input id="reg-fullName" name="fullName" type="text" required autocomplete="name" placeholder="Your full name" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-brand-teal">
+                    </div>
+                </div>
+
+                <div class="grid sm:grid-cols-2 gap-3.5">
+                    <div>
+                        <label for="reg-email" class="block text-xs font-semibold text-slate-700 mb-1">Email Address *</label>
+                        <input id="reg-email" name="email" type="email" required autocomplete="email" placeholder="you@example.com" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-brand-teal">
+                    </div>
+                    <div>
+                        <label for="reg-phone" class="block text-xs font-semibold text-slate-700 mb-1">Phone Number *</label>
+                        <input id="reg-phone" name="phone" type="tel" required autocomplete="tel" placeholder="+2547..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-brand-teal">
+                    </div>
+                </div>
+
+                <div>
+                    <label for="reg-password" class="block text-xs font-semibold text-slate-700 mb-1">Password *</label>
+                    <div class="relative">
+                        <input id="reg-password" name="password" type="password" required minlength="6" autocomplete="new-password" placeholder="Create password (min. 6 chars)" class="w-full px-3.5 py-2.5 pr-10 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-brand-teal">
+                        <button type="button" data-toggle-pass="reg-password" aria-label="Toggle password visibility" class="absolute inset-y-0 right-0 px-3 text-slate-400 hover:text-slate-600 cursor-pointer">
+                            <i class="fa-regular fa-eye text-sm"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <div id="register-status" class="hidden rounded-xl p-3 text-xs font-medium"></div>
+
+                <button id="register-submit-btn" type="submit" class="w-full py-3 px-4 rounded-xl bg-brand-teal hover:bg-brand-tealDark text-white text-sm font-semibold shadow-md transition flex items-center justify-center gap-2 cursor-pointer">
+                    <i class="fa-solid fa-user-plus"></i>
+                    <span>Create Account & Continue</span>
+                </button>
+            </form>
+
+        </div>
+    </div>
+
     <script>
-        const btn = document.getElementById('mobile-menu-btn');
-        const menu = document.getElementById('mobile-menu');
-        const icon = btn.querySelector('i');
+        const PEARLVETS_CONFIG = {
+            apiUrl: window.PEARLVETS_API_URL || localStorage.getItem('pearlvets_api_url') || 'https://script.google.com/macros/s/AKfycbx3iOIZQsRw_hQEGvYpCjh1RuTkQWPqATYXnaUarp1j_LAealHwhtlgrLfIKZH9YcCxXg/exec',
+            sourcePage: 'repov.html',
+            authSessionKey: 'pearlvets_auth_session_v1',
+            profileKey: 'pearlvets_client_profile',
+            remindersKey: 'pearlvets_reminders_v1',
+            prefsKey: 'pearlvets_alert_prefs_v1',
+            publicPhone: '0714802661',
+            publicWhatsapp: '254714802661',
+            publicEmail: 'pearlvets@gmail.com'
+        };
 
-        btn.addEventListener('click', () => {
-            menu.classList.toggle('hidden');
-            if (menu.classList.contains('hidden')) {
-                icon.classList.remove('fa-xmark');
-                icon.classList.add('fa-bars');
-            } else {
-                icon.classList.remove('fa-bars');
-                icon.classList.add('fa-xmark');
+        async function postToPortAPI(payload) {
+            if (!PEARLVETS_CONFIG.apiUrl || !PEARLVETS_CONFIG.apiUrl.startsWith('https://')) {
+                throw new Error('PortAPI URL is not configured.');
             }
+            const response = await fetch(PEARLVETS_CONFIG.apiUrl, {
+                method: 'POST',
+                headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                body: JSON.stringify(Object.assign({ sourcePage: PEARLVETS_CONFIG.sourcePage }, payload))
+            });
+            const text = await response.text();
+            let result;
+            try {
+                result = JSON.parse(text);
+            } catch (_) {
+                if (!response.ok) throw new Error(`Server returned HTTP ${response.status}`);
+                result = { status: 'error', message: 'Invalid response from server.' };
+            }
+            if (result.status === 'error') throw new Error(result.message || 'Request failed.');
+            return result;
+        }
+
+        const PearlvetsAuth = {
+            getSession() {
+                try {
+                    const raw = sessionStorage.getItem(PEARLVETS_CONFIG.authSessionKey);
+                    if (raw) {
+                        const parsed = JSON.parse(raw);
+                        if (parsed && parsed.username && parsed.authenticated !== false) return parsed;
+                    }
+                    const legacyUser = sessionStorage.getItem('pearlvets_username');
+                    const legacyHash = sessionStorage.getItem('pearlvets_password_hash');
+                    if (legacyUser && legacyUser.trim() !== '') {
+                        return { authenticated: true, username: legacyUser.trim(), passwordHash: legacyHash || '' };
+                    }
+                } catch (_) {}
+                return null;
+            },
+
+            saveSession(sessionData) {
+                const normalized = {
+                    authenticated: true,
+                    username: (sessionData.username || '').trim(),
+                    passwordHash: (sessionData.passwordHash || '').trim(),
+                    fullName: (sessionData.fullName || '').trim(),
+                    email: (sessionData.email || '').trim(),
+                    phone: (sessionData.phone || '').trim(),
+                    role: (sessionData.role || 'client').trim(),
+                    loggedInAt: new Date().toISOString()
+                };
+                try {
+                    sessionStorage.setItem(PEARLVETS_CONFIG.authSessionKey, JSON.stringify(normalized));
+                    sessionStorage.setItem('pearlvets_username', normalized.username);
+                    if (normalized.passwordHash) {
+                        sessionStorage.setItem('pearlvets_password_hash', normalized.passwordHash);
+                    }
+                    localStorage.removeItem(PEARLVETS_CONFIG.authSessionKey);
+                    localStorage.removeItem('pearlvets_username');
+                    localStorage.removeItem('pearlvets_password_hash');
+
+                    const existingProfile = JSON.parse(sessionStorage.getItem(PEARLVETS_CONFIG.profileKey) || '{}');
+                    sessionStorage.setItem(PEARLVETS_CONFIG.profileKey, JSON.stringify(Object.assign({}, existingProfile, {
+                        clientName: normalized.fullName || existingProfile.clientName || '',
+                        email: normalized.email || existingProfile.email || '',
+                        phone: normalized.phone || existingProfile.phone || ''
+                    })));
+                } catch (_) {}
+                return normalized;
+            },
+
+            clearSession() {
+                try {
+                    sessionStorage.removeItem(PEARLVETS_CONFIG.authSessionKey);
+                    sessionStorage.removeItem('pearlvets_username');
+                    sessionStorage.removeItem('pearlvets_password_hash');
+                    sessionStorage.removeItem(PEARLVETS_CONFIG.profileKey);
+                    localStorage.removeItem(PEARLVETS_CONFIG.authSessionKey);
+                    localStorage.removeItem('pearlvets_username');
+                    localStorage.removeItem('pearlvets_password_hash');
+                } catch (_) {}
+            },
+
+            async login(username, password) {
+                const res = await postToPortAPI({
+                    action: 'login',
+                    username: String(username || '').trim(),
+                    password: String(password || '')
+                });
+                if (res && res.authenticated) return this.saveSession(res);
+                throw new Error((res && res.message) || 'Invalid username or password.');
+            },
+
+            async register({ username, password, fullName, email, phone }) {
+                const res = await postToPortAPI({
+                    action: 'register',
+                    username: String(username || '').trim(),
+                    password: String(password || ''),
+                    fullName: String(fullName || '').trim(),
+                    email: String(email || '').trim(),
+                    phone: String(phone || '').trim()
+                });
+                if (res && res.authenticated) return this.saveSession(res);
+                throw new Error((res && res.message) || 'Registration failed.');
+            }
+        };
+        window.PearlvetsAuth = PearlvetsAuth;
+
+        const DEFAULT_REMINDERS = [
+            {
+                id: 'rem-1',
+                title: 'Annual Wellness Examination',
+                pet: 'Luna',
+                category: 'Checkup',
+                status: 'Overdue',
+                dueDate: '2026-09-05',
+                recurrence: 'Every 12 months',
+                notes: 'Routine health & physical checkup with Dr. Christopher Ngumu.',
+                icon: 'fa-user-doctor',
+                actionHref: 'bookpov.html',
+                actionLabel: 'Book Visit'
+            },
+            {
+                id: 'rem-2',
+                title: 'Heartgard Plus Monthly Dose',
+                pet: 'Buddy',
+                category: 'Medication',
+                status: 'Due Soon',
+                dueDate: '2026-09-12',
+                recurrence: 'Monthly on 12th',
+                notes: '1 Chewable Tablet (oral administration with meal).',
+                icon: 'fa-pills',
+                actionHref: 'prepov.html',
+                actionLabel: 'Refill'
+            },
+            {
+                id: 'rem-3',
+                title: 'Rabies Vaccine Booster (3-Year)',
+                pet: 'Buddy',
+                category: 'Vaccination',
+                status: 'Scheduled',
+                dueDate: '2026-09-28',
+                recurrence: 'Every 3 Years',
+                notes: 'Core vaccination booster at Pearlvets.',
+                icon: 'fa-syringe',
+                actionHref: 'vapov.html',
+                actionLabel: 'View Vaccines'
+            },
+            {
+                id: 'rem-4',
+                title: 'Bravecto Flea & Tick Topical',
+                pet: 'Luna',
+                category: 'Preventive',
+                status: 'Scheduled',
+                dueDate: '2026-10-05',
+                recurrence: 'Every 12 Weeks',
+                notes: 'Topical spot-on treatment (3-month duration).',
+                icon: 'fa-shield-cat',
+                actionHref: 'prepov.html',
+                actionLabel: 'Refill'
+            }
+        ];
+
+        function escapeHtml(str) {
+            return String(str || '').replace(/[&<>"']/g, ch => ({
+                '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+            }[ch]));
+        }
+
+        function buildGoogleCalUrl(rem) {
+            const cleanDate = (rem.dueDate || '2026-09-15').replace(/-/g, '');
+            const text = encodeURIComponent(`Pearlvets Reminder: ${rem.title} (${rem.pet})`);
+            const details = encodeURIComponent(`${rem.category} • ${rem.recurrence}\n${rem.notes || ''}\nClinic Hotline: 0714802661`);
+            return `https://calendar.google.com/calendar/render?action=TEMPLATE&text=${text}&dates=${cleanDate}/${cleanDate}&details=${details}&ctz=Africa/Nairobi`;
+        }
+
+        function loadReminders() {
+            try {
+                const raw = sessionStorage.getItem(PEARLVETS_CONFIG.remindersKey);
+                if (raw) {
+                    const parsed = JSON.parse(raw);
+                    if (Array.isArray(parsed)) return parsed;
+                }
+            } catch (_) {}
+            return JSON.parse(JSON.stringify(DEFAULT_REMINDERS));
+        }
+
+        function saveReminders(list) {
+            try {
+                sessionStorage.setItem(PEARLVETS_CONFIG.remindersKey, JSON.stringify(list));
+            } catch (_) {}
+        }
+
+        function loadPrefs() {
+            try {
+                const raw = sessionStorage.getItem(PEARLVETS_CONFIG.prefsKey);
+                if (raw) return JSON.parse(raw);
+            } catch (_) {}
+            return { channel: 'WhatsApp & Email', lead: '3 days before' };
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            let reminders = loadReminders();
+            let activeFilter = 'All';
+            let searchQuery = '';
+
+            // Menu Toggle
+            const menuBtn = document.getElementById('mobile-menu-btn');
+            const menu = document.getElementById('mobile-menu');
+            const menuIcon = menuBtn.querySelector('i');
+            menuBtn.addEventListener('click', () => {
+                if (!PearlvetsAuth.getSession()) {
+                    openAuthModal('login', true);
+                    return;
+                }
+                menu.classList.toggle('hidden');
+                menuIcon.classList.toggle('fa-bars', menu.classList.contains('hidden'));
+                menuIcon.classList.toggle('fa-xmark', !menu.classList.contains('hidden'));
+            });
+
+            function renderOverviewCards() {
+                const container = document.getElementById('overview-cards');
+                const overdue = reminders.filter(r => r.status === 'Overdue');
+                const dueSoon = reminders.filter(r => r.status === 'Due Soon');
+                const prefs = loadPrefs();
+
+                container.innerHTML = `
+                    <div class="custom-card p-5 flex flex-col justify-between border-l-4 border-l-rose-500">
+                        <div>
+                            <div class="flex justify-between items-start mb-2">
+                                <span class="text-xs font-semibold text-rose-700 bg-rose-50 px-2.5 py-1 rounded-full border border-rose-200">${overdue.length > 0 ? 'Action Needed' : 'All Clear'}</span>
+                                <i class="fa-solid fa-triangle-exclamation text-rose-500 text-lg"></i>
+                            </div>
+                            <p class="text-xs text-slate-400 font-medium uppercase tracking-wider">Overdue Reminders</p>
+                            <h3 class="font-bold text-slate-900 text-3xl mt-1">${overdue.length} Item${overdue.length === 1 ? '' : 's'}</h3>
+                        </div>
+                        <div class="mt-4 pt-3 border-t border-slate-100 text-xs text-slate-500 flex justify-between items-center">
+                            <span>${overdue[0] ? `Pet: <strong>${escapeHtml(overdue[0].pet)}</strong>` : 'No overdue tasks'}</span>
+                            <a href="bookpov.html" class="text-brand-teal font-semibold hover:underline">Book Visit</a>
+                        </div>
+                    </div>
+
+                    <div class="custom-card p-5 flex flex-col justify-between border-l-4 border-l-amber-500">
+                        <div>
+                            <div class="flex justify-between items-start mb-2">
+                                <span class="text-xs font-semibold text-amber-700 bg-amber-50 px-2.5 py-1 rounded-full border border-amber-200">Upcoming</span>
+                                <i class="fa-solid fa-clock text-amber-500 text-lg"></i>
+                            </div>
+                            <p class="text-xs text-slate-400 font-medium uppercase tracking-wider">Due Soon</p>
+                            <h3 class="font-bold text-slate-900 text-3xl mt-1">${dueSoon.length} Task${dueSoon.length === 1 ? '' : 's'}</h3>
+                        </div>
+                        <div class="mt-4 pt-3 border-t border-slate-100 text-xs text-slate-500 flex justify-between items-center">
+                            <span>${dueSoon[0] ? `Next: <strong>${escapeHtml(dueSoon[0].dueDate)}</strong>` : 'All caught up'}</span>
+                            <button type="button" id="jump-due-btn" class="text-brand-teal font-semibold hover:underline cursor-pointer">View Due</button>
+                        </div>
+                    </div>
+
+                    <div class="custom-card p-5 flex flex-col justify-between">
+                        <div>
+                            <div class="flex justify-between items-start mb-2">
+                                <span class="text-xs font-semibold text-purple-700 bg-purple-50 px-2.5 py-1 rounded-full border border-purple-200">Active</span>
+                                <i class="fa-solid fa-envelope-circle-check text-brand-teal text-lg"></i>
+                            </div>
+                            <p class="text-xs text-slate-400 font-medium uppercase tracking-wider">Alert Channels</p>
+                            <h3 class="font-semibold text-slate-800 text-lg mt-1">${escapeHtml(prefs.channel)}</h3>
+                            <p class="text-xs text-slate-500 mt-0.5">Lead time: ${escapeHtml(prefs.lead)}</p>
+                        </div>
+                        <div class="mt-4 pt-3 border-t border-slate-100 text-xs text-slate-500 flex justify-between items-center">
+                            <span>Session preferences</span>
+                            <button type="button" id="card-prefs-btn" class="text-brand-teal font-semibold hover:underline cursor-pointer">Configure</button>
+                        </div>
+                    </div>
+                `;
+
+                const jumpDue = document.getElementById('jump-due-btn');
+                if (jumpDue) jumpDue.addEventListener('click', () => { activeFilter = 'Due Soon'; renderAll(); });
+                const cardPrefs = document.getElementById('card-prefs-btn');
+                if (cardPrefs) cardPrefs.addEventListener('click', openPrefsModal);
+            }
+
+            function renderFilterTabs() {
+                const container = document.getElementById('filter-tabs');
+                const counts = {
+                    All: reminders.length,
+                    Overdue: reminders.filter(r => r.status === 'Overdue').length,
+                    'Due Soon': reminders.filter(r => r.status === 'Due Soon').length,
+                    Scheduled: reminders.filter(r => r.status === 'Scheduled').length,
+                    Done: reminders.filter(r => r.status === 'Done').length
+                };
+                const tabs = ['All', 'Overdue', 'Due Soon', 'Scheduled', 'Done'];
+
+                container.innerHTML = tabs.map(tab => {
+                    const isActive = activeFilter === tab;
+                    const label = tab === 'All' ? `All (${counts[tab]})` : `${tab} (${counts[tab]})`;
+                    return `
+                        <button type="button" data-tab="${tab}" class="${isActive ? 'bg-brand-teal text-white font-semibold shadow-sm' : 'bg-slate-100 hover:bg-slate-200 text-slate-600 font-medium'} px-4 py-2 rounded-xl text-xs transition whitespace-nowrap cursor-pointer">
+                            ${label}
+                        </button>
+                    `;
+                }).join('');
+
+                container.querySelectorAll('[data-tab]').forEach(btn => {
+                    btn.addEventListener('click', () => {
+                        activeFilter = btn.getAttribute('data-tab');
+                        renderAll();
+                    });
+                });
+            }
+
+            function statusBadgeClasses(status) {
+                if (status === 'Overdue') return 'bg-rose-50 text-rose-700 border-rose-200';
+                if (status === 'Due Soon') return 'bg-amber-50 text-amber-700 border-amber-200';
+                if (status === 'Done') return 'bg-emerald-50 text-emerald-700 border-emerald-200';
+                return 'bg-purple-50 text-purple-700 border-purple-200';
+            }
+
+            function iconWrapClasses(status) {
+                if (status === 'Overdue') return 'bg-rose-50 text-rose-600 border-rose-100';
+                if (status === 'Due Soon') return 'bg-amber-50 text-amber-600 border-amber-100';
+                if (status === 'Done') return 'bg-emerald-50 text-emerald-600 border-emerald-100';
+                return 'bg-purple-50 text-brand-teal border-purple-100';
+            }
+
+            function renderList() {
+                const container = document.getElementById('reminders-list');
+                const countLabel = document.getElementById('rem-count-label');
+
+                const filtered = reminders.filter(r => {
+                    const matchesTab = activeFilter === 'All' || r.status === activeFilter;
+                    const q = searchQuery.trim().toLowerCase();
+                    const matchesQuery = !q ||
+                        r.title.toLowerCase().includes(q) ||
+                        r.pet.toLowerCase().includes(q) ||
+                        r.category.toLowerCase().includes(q) ||
+                        (r.notes || '').toLowerCase().includes(q);
+                    return matchesTab && matchesQuery;
+                });
+
+                countLabel.textContent = `Showing ${filtered.length} of ${reminders.length} care reminder${reminders.length === 1 ? '' : 's'}`;
+
+                if (filtered.length === 0) {
+                    container.innerHTML = `
+                        <div class="py-12 text-center text-slate-400">
+                            <i class="fa-regular fa-bell-slash text-3xl mb-3 text-slate-300"></i>
+                            <p class="text-sm font-medium text-slate-600">No reminders match this filter.</p>
+                            <p class="text-xs mt-1">Switch tabs or add a custom reminder above.</p>
+                        </div>
+                    `;
+                    return;
+                }
+
+                container.innerHTML = filtered.map(r => `
+                    <div class="py-5 flex flex-col md:flex-row md:items-center justify-between gap-4 hover:bg-slate-50/60 transition -mx-5 sm:-mx-6 px-5 sm:px-6 rounded-lg ${r.status === 'Done' ? 'opacity-70' : ''}">
+                        <div class="flex items-start space-x-4">
+                            <div class="w-11 h-11 rounded-xl ${iconWrapClasses(r.status)} flex items-center justify-center shrink-0 mt-0.5 border">
+                                <i class="fa-solid ${escapeHtml(r.icon || 'fa-bell')} text-lg"></i>
+                            </div>
+                            <div>
+                                <div class="flex items-center flex-wrap gap-1.5">
+                                    <h4 class="font-semibold text-slate-900 text-base ${r.status === 'Done' ? 'line-through' : ''}">${escapeHtml(r.title)}</h4>
+                                    <span class="text-[10px] ${statusBadgeClasses(r.status)} px-2 py-0.5 rounded-full font-semibold border">${escapeHtml(r.status)}</span>
+                                    <span class="text-[10px] bg-slate-100 text-slate-600 px-2 py-0.5 rounded-full font-semibold">${escapeHtml(r.pet)}</span>
+                                    ${r.clinicNotified ? '<span class="text-[10px] bg-blue-50 text-blue-700 border-blue-200 px-2 py-0.5 rounded-full font-semibold border">Sent to Clinic</span>' : ''}
+                                </div>
+                                <p class="text-xs text-slate-600 mt-1"><strong>${escapeHtml(r.category)}:</strong> ${escapeHtml(r.notes || 'Care task scheduled')}</p>
+                                <p class="text-xs text-slate-400 mt-1">Due: ${escapeHtml(r.dueDate)} • Recurrence: ${escapeHtml(r.recurrence)}</p>
+                            </div>
+                        </div>
+                        <div class="flex flex-wrap items-center justify-end gap-2 shrink-0">
+                            <a href="${buildGoogleCalUrl(r)}" target="_blank" rel="noopener noreferrer" class="bg-white border border-slate-200 text-slate-700 hover:bg-slate-50 px-3 py-2 rounded-xl transition text-xs font-medium shadow-sm flex items-center gap-1" title="Add to Google Calendar">
+                                <i class="fa-regular fa-calendar-plus text-blue-500"></i>
+                                <span class="hidden sm:inline">Calendar</span>
+                            </a>
+                            ${r.status !== 'Done' ? `
+                                <button type="button" data-snooze="${escapeHtml(r.id)}" class="bg-white border border-slate-200 text-slate-700 hover:bg-slate-50 px-3 py-2 rounded-xl transition text-xs font-medium shadow-sm cursor-pointer">
+                                    +7d
+                                </button>
+                                <button type="button" data-done="${escapeHtml(r.id)}" class="bg-brand-teal hover:bg-brand-tealhover text-white px-3.5 py-2 rounded-xl transition text-xs font-semibold shadow-sm cursor-pointer flex items-center gap-1">
+                                    <i class="fa-solid fa-check text-[11px]"></i>
+                                    <span>Done</span>
+                                </button>
+                            ` : `
+                                <button type="button" data-reopen="${escapeHtml(r.id)}" class="bg-slate-100 hover:bg-slate-200 text-slate-700 px-3.5 py-2 rounded-xl transition text-xs font-semibold cursor-pointer">
+                                    Reopen
+                                </button>
+                            `}
+                        </div>
+                    </div>
+                `).join('');
+
+                container.querySelectorAll('[data-done]').forEach(btn => {
+                    btn.addEventListener('click', () => {
+                        const target = reminders.find(r => r.id === btn.getAttribute('data-done'));
+                        if (target) { target.status = 'Done'; saveReminders(reminders); renderAll(); }
+                    });
+                });
+                container.querySelectorAll('[data-reopen]').forEach(btn => {
+                    btn.addEventListener('click', () => {
+                        const target = reminders.find(r => r.id === btn.getAttribute('data-reopen'));
+                        if (target) { target.status = 'Scheduled'; saveReminders(reminders); renderAll(); }
+                    });
+                });
+                container.querySelectorAll('[data-snooze]').forEach(btn => {
+                    btn.addEventListener('click', () => {
+                        const target = reminders.find(r => r.id === btn.getAttribute('data-snooze'));
+                        if (target) {
+                            const d = new Date(target.dueDate || Date.now());
+                            if (!isNaN(d.getTime())) {
+                                d.setDate(d.getDate() + 7);
+                                target.dueDate = d.toISOString().split('T')[0];
+                            }
+                            if (target.status === 'Overdue') target.status = 'Due Soon';
+                            saveReminders(reminders);
+                            renderAll();
+                        }
+                    });
+                });
+            }
+
+            function renderAll() {
+                renderOverviewCards();
+                renderFilterTabs();
+                renderList();
+            }
+
+            document.getElementById('rem-search-input').addEventListener('input', (e) => {
+                searchQuery = e.target.value;
+                renderAll();
+            });
+
+            // Add Custom Reminder Modal
+            const addModal = document.getElementById('add-modal');
+            const addPanel = document.getElementById('add-modal-panel');
+            const addForm = document.getElementById('add-rem-form');
+            const addStatus = document.getElementById('add-rem-status');
+            const addSubmitBtn = document.getElementById('add-rem-submit-btn');
+            const addCalBtn = document.getElementById('add-rem-cal-btn');
+
+            function openAddModal() {
+                if (!document.getElementById('rem-due').value) {
+                    const nextWeek = new Date(Date.now() + 7 * 86400000).toISOString().split('T')[0];
+                    document.getElementById('rem-due').value = nextWeek;
+                }
+                addStatus.className = 'hidden rounded-xl p-3.5 text-xs font-medium';
+                addCalBtn.classList.add('hidden');
+                addModal.classList.remove('hidden');
+                setTimeout(() => {
+                    addModal.classList.remove('opacity-0');
+                    addPanel.classList.remove('scale-95');
+                }, 10);
+                document.body.classList.add('overflow-hidden');
+            }
+
+            function closeAddModal() {
+                addPanel.classList.add('scale-95');
+                addModal.classList.add('opacity-0');
+                document.body.classList.remove('overflow-hidden');
+                setTimeout(() => addModal.classList.add('hidden'), 280);
+            }
+
+            document.getElementById('open-add-modal-btn').addEventListener('click', openAddModal);
+            document.getElementById('add-modal-close').addEventListener('click', closeAddModal);
+            addModal.addEventListener('click', (e) => { if (e.target === addModal) closeAddModal(); });
+
+            addForm.addEventListener('submit', async (e) => {
+                e.preventDefault();
+                const session = PearlvetsAuth.getSession();
+                if (!session) { closeAddModal(); openAuthModal('login', true); return; }
+
+                const formData = new FormData(addForm);
+                const title = (formData.get('title') || '').toString().trim();
+                const pet = (formData.get('pet') || '').toString().trim();
+                const category = (formData.get('category') || '').toString().trim();
+                const dueDate = (formData.get('dueDate') || '').toString().trim();
+                const recurrence = (formData.get('recurrence') || '').toString().trim();
+                const notes = (formData.get('notes') || '').toString().trim();
+                const notifyClinic = document.getElementById('rem-notify-clinic').checked;
+
+                const iconMap = {
+                    Medication: 'fa-pills',
+                    Vaccination: 'fa-syringe',
+                    Checkup: 'fa-user-doctor',
+                    Preventive: 'fa-shield-dog',
+                    Grooming: 'fa-scissors'
+                };
+
+                const newRem = {
+                    id: `rem-${Date.now()}`,
+                    title,
+                    pet,
+                    category,
+                    status: 'Scheduled',
+                    dueDate,
+                    recurrence,
+                    notes: notes || `${category} reminder`,
+                    icon: iconMap[category] || 'fa-bell',
+                    clinicNotified: false
+                };
+
+                addSubmitBtn.disabled = true;
+                const prev = addSubmitBtn.innerHTML;
+                addSubmitBtn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i><span>Saving...</span>';
+                addStatus.className = 'hidden rounded-xl p-3.5 text-xs font-medium';
+
+                try {
+                    if (notifyClinic) {
+                        await postToPortAPI({
+                            type: 'inquiry',
+                            sourcePage: 'repov.html',
+                            clientName: session.fullName || session.username || '',
+                            petName: pet,
+                            phone: session.phone || '',
+                            email: session.email || '',
+                            appointmentDate: dueDate,
+                            serviceFocus: 'Care Reminder / Alert Request',
+                            notes: `Reminder: ${title} (${category}) • Recurrence: ${recurrence}${notes ? ` • ${notes}` : ''}`,
+                            username: session.username || '',
+                            passwordHash: session.passwordHash || ''
+                        });
+                        newRem.clinicNotified = true;
+                    }
+
+                    reminders.unshift(newRem);
+                    saveReminders(reminders);
+                    renderAll();
+
+                    addCalBtn.href = buildGoogleCalUrl(newRem);
+                    addCalBtn.classList.remove('hidden');
+
+                    addStatus.textContent = notifyClinic
+                        ? 'Reminder saved and sent to the Pearlvets team! Click Google Calendar to add a phone alert.'
+                        : 'Reminder saved to your schedule for this session! Click Google Calendar to add a phone alert.';
+                    addStatus.className = 'rounded-xl p-3.5 text-xs font-medium bg-emerald-50 text-emerald-800 border border-emerald-200';
+                    addForm.reset();
+                } catch (err) {
+                    reminders.unshift(newRem);
+                    saveReminders(reminders);
+                    renderAll();
+                    addStatus.textContent = `Saved locally, but could not notify clinic (${err.message}).`;
+                    addStatus.className = 'rounded-xl p-3.5 text-xs font-medium bg-amber-50 text-amber-800 border border-amber-200';
+                } finally {
+                    addSubmitBtn.disabled = false;
+                    addSubmitBtn.innerHTML = prev;
+                }
+            });
+
+            // Alert Preferences Modal
+            const prefsModal = document.getElementById('prefs-modal');
+            const prefsPanel = document.getElementById('prefs-modal-panel');
+            const prefsStatus = document.getElementById('prefs-status');
+
+            function openPrefsModal() {
+                const prefs = loadPrefs();
+                document.getElementById('pref-channel').value = prefs.channel;
+                document.getElementById('pref-lead').value = prefs.lead;
+                prefsStatus.classList.add('hidden');
+                prefsModal.classList.remove('hidden');
+                setTimeout(() => {
+                    prefsModal.classList.remove('opacity-0');
+                    prefsPanel.classList.remove('scale-95');
+                }, 10);
+            }
+
+            function closePrefsModal() {
+                prefsPanel.classList.add('scale-95');
+                prefsModal.classList.add('opacity-0');
+                setTimeout(() => prefsModal.classList.add('hidden'), 260);
+            }
+
+            document.getElementById('open-prefs-btn').addEventListener('click', openPrefsModal);
+            document.getElementById('prefs-modal-close').addEventListener('click', closePrefsModal);
+            prefsModal.addEventListener('click', (e) => { if (e.target === prefsModal) closePrefsModal(); });
+            document.getElementById('prefs-form').addEventListener('submit', (e) => {
+                e.preventDefault();
+                const updated = {
+                    channel: document.getElementById('pref-channel').value,
+                    lead: document.getElementById('pref-lead').value
+                };
+                sessionStorage.setItem(PEARLVETS_CONFIG.prefsKey, JSON.stringify(updated));
+                prefsStatus.textContent = 'Preferences updated for this tab session.';
+                prefsStatus.classList.remove('hidden');
+                renderOverviewCards();
+                setTimeout(closePrefsModal, 700);
+            });
+
+            // Auth Modal Logic (Case 2: Login-Required, Tab-Scoped sessionStorage)
+            const authModal = document.getElementById('auth-modal');
+            const authModalPanel = document.getElementById('auth-modal-panel');
+            const authModalClose = document.getElementById('auth-modal-close');
+            const authTrigger = document.getElementById('auth-modal-trigger');
+            const tabLoginBtn = document.getElementById('tab-login-btn');
+            const tabRegisterBtn = document.getElementById('tab-register-btn');
+            const loginForm = document.getElementById('login-form');
+            const registerForm = document.getElementById('register-form');
+            const loginStatus = document.getElementById('login-status');
+            const registerStatus = document.getElementById('register-status');
+            const loginSubmitBtn = document.getElementById('login-submit-btn');
+            const registerSubmitBtn = document.getElementById('register-submit-btn');
+            const activeBanner = document.getElementById('auth-active-banner');
+            const activeUserLabel = document.getElementById('auth-active-user');
+            const activeMetaLabel = document.getElementById('auth-active-meta');
+            const logoutBtn = document.getElementById('auth-logout-btn');
+
+            let forceLoginRequired = false;
+
+            function setAuthMode(mode) {
+                const isRegister = mode === 'register';
+                tabRegisterBtn.className = isRegister
+                    ? 'py-2 px-3 rounded-xl text-xs font-bold bg-white text-brand-teal shadow-sm transition cursor-pointer'
+                    : 'py-2 px-3 rounded-xl text-xs font-bold text-slate-600 hover:text-slate-900 transition cursor-pointer';
+                tabLoginBtn.className = !isRegister
+                    ? 'py-2 px-3 rounded-xl text-xs font-bold bg-white text-brand-teal shadow-sm transition cursor-pointer'
+                    : 'py-2 px-3 rounded-xl text-xs font-bold text-slate-600 hover:text-slate-900 transition cursor-pointer';
+                registerForm.classList.toggle('hidden', !isRegister);
+                loginForm.classList.toggle('hidden', isRegister);
+                document.getElementById('auth-modal-title').textContent = isRegister ? 'Create Client Account' : 'Client Portal Sign In';
+                document.getElementById('auth-modal-subtitle').textContent = isRegister ? 'Register once and use across Pearlvets' : 'Login required to view Reminders';
+            }
+
+            function syncSessionUI() {
+                const session = PearlvetsAuth.getSession();
+                const dot = document.getElementById('auth-status-dot');
+                const pill = document.getElementById('signed-in-pill');
+                const pillText = document.getElementById('signed-in-text');
+
+                if (session && session.username) {
+                    forceLoginRequired = false;
+                    document.body.classList.remove('auth-locked');
+                    authModalClose.classList.remove('hidden');
+                    dot.classList.remove('hidden');
+                    const displayName = session.fullName || session.username;
+                    authTrigger.title = `Signed in as ${displayName} (${session.username})`;
+                    pill.classList.remove('hidden');
+                    pillText.textContent = `@${session.username}`;
+                    activeBanner.classList.remove('hidden');
+                    activeUserLabel.textContent = `${displayName} (@${session.username})`;
+                    activeMetaLabel.textContent = session.email || 'Session active until tab closes';
+                } else {
+                    forceLoginRequired = true;
+                    document.body.classList.add('auth-locked');
+                    authModalClose.classList.add('hidden');
+                    dot.classList.add('hidden');
+                    authTrigger.title = 'Sign In or Register';
+                    pill.classList.add('hidden');
+                    activeBanner.classList.add('hidden');
+                }
+            }
+
+            function openAuthModal(mode = 'login', required = false) {
+                forceLoginRequired = required || !PearlvetsAuth.getSession();
+                authModalClose.classList.toggle('hidden', forceLoginRequired);
+                setAuthMode(mode);
+                loginStatus.className = 'hidden rounded-xl p-3 text-xs font-medium';
+                registerStatus.className = 'hidden rounded-xl p-3 text-xs font-medium';
+                authModal.classList.remove('hidden');
+                setTimeout(() => {
+                    authModal.classList.remove('opacity-0');
+                    authModalPanel.classList.remove('scale-95');
+                }, 10);
+                document.body.classList.add('overflow-hidden');
+            }
+
+            function closeAuthModal() {
+                if (forceLoginRequired && !PearlvetsAuth.getSession()) return;
+                authModalPanel.classList.add('scale-95');
+                authModal.classList.add('opacity-0');
+                document.body.classList.remove('overflow-hidden');
+                setTimeout(() => authModal.classList.add('hidden'), 280);
+            }
+
+            authTrigger.addEventListener('click', () => openAuthModal('login', false));
+            tabLoginBtn.addEventListener('click', () => setAuthMode('login'));
+            tabRegisterBtn.addEventListener('click', () => setAuthMode('register'));
+            authModalClose.addEventListener('click', closeAuthModal);
+            authModal.addEventListener('click', (e) => {
+                if (e.target === authModal && !forceLoginRequired) closeAuthModal();
+            });
+
+            document.querySelectorAll('[data-toggle-pass]').forEach(toggleBtn => {
+                toggleBtn.addEventListener('click', () => {
+                    const input = document.getElementById(toggleBtn.getAttribute('data-toggle-pass'));
+                    const iconEl = toggleBtn.querySelector('i');
+                    if (!input) return;
+                    const show = input.type === 'password';
+                    input.type = show ? 'text' : 'password';
+                    if (iconEl) {
+                        iconEl.classList.toggle('fa-eye', !show);
+                        iconEl.classList.toggle('fa-eye-slash', show);
+                    }
+                });
+            });
+
+            logoutBtn.addEventListener('click', () => {
+                PearlvetsAuth.clearSession();
+                syncSessionUI();
+                openAuthModal('login', true);
+                loginStatus.textContent = 'You have signed out. Please sign in to view Reminders.';
+                loginStatus.className = 'rounded-xl p-3 text-xs font-medium bg-slate-100 text-slate-700';
+            });
+
+            loginForm.addEventListener('submit', async (e) => {
+                e.preventDefault();
+                loginStatus.className = 'hidden rounded-xl p-3 text-xs font-medium';
+                const data = new FormData(loginForm);
+                loginSubmitBtn.disabled = true;
+                const prev = loginSubmitBtn.innerHTML;
+                loginSubmitBtn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i><span>Verifying...</span>';
+                try {
+                    const session = await PearlvetsAuth.login(data.get('username'), data.get('password'));
+                    loginForm.reset();
+                    syncSessionUI();
+                    loginStatus.textContent = `Welcome, ${session.fullName || session.username}!`;
+                    loginStatus.className = 'rounded-xl p-3 text-xs font-medium bg-emerald-50 text-emerald-700 border border-emerald-200';
+                    setTimeout(closeAuthModal, 600);
+                } catch (err) {
+                    loginStatus.textContent = err.message || 'Invalid username or password.';
+                    loginStatus.className = 'rounded-xl p-3 text-xs font-medium bg-rose-50 text-rose-700 border border-rose-200';
+                } finally {
+                    loginSubmitBtn.disabled = false;
+                    loginSubmitBtn.innerHTML = prev;
+                }
+            });
+
+            registerForm.addEventListener('submit', async (e) => {
+                e.preventDefault();
+                registerStatus.className = 'hidden rounded-xl p-3 text-xs font-medium';
+                const data = new FormData(registerForm);
+                registerSubmitBtn.disabled = true;
+                const prev = registerSubmitBtn.innerHTML;
+                registerSubmitBtn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i><span>Creating account...</span>';
+                try {
+                    const session = await PearlvetsAuth.register({
+                        username: data.get('username'),
+                        fullName: data.get('fullName'),
+                        email: data.get('email'),
+                        phone: data.get('phone'),
+                        password: data.get('password')
+                    });
+                    registerForm.reset();
+                    syncSessionUI();
+                    registerStatus.textContent = `Welcome, ${session.fullName || session.username}!`;
+                    registerStatus.className = 'rounded-xl p-3 text-xs font-medium bg-emerald-50 text-emerald-700 border border-emerald-200';
+                    setTimeout(closeAuthModal, 600);
+                } catch (err) {
+                    registerStatus.textContent = err.message || 'Unable to register account.';
+                    registerStatus.className = 'rounded-xl p-3 text-xs font-medium bg-rose-50 text-rose-700 border border-rose-200';
+                } finally {
+                    registerSubmitBtn.disabled = false;
+                    registerSubmitBtn.innerHTML = prev;
+                }
+            });
+
+            document.addEventListener('keydown', (e) => {
+                if (e.key === 'Escape') {
+                    if (!addModal.classList.contains('hidden')) closeAddModal();
+                    else if (!prefsModal.classList.contains('hidden')) closePrefsModal();
+                    else if (!authModal.classList.contains('hidden') && !forceLoginRequired) closeAuthModal();
+                }
+            });
+
+            function enforcePageAccess() {
+                syncSessionUI();
+                if (!PearlvetsAuth.getSession()) {
+                    openAuthModal('login', true);
+                }
+            }
+
+            renderAll();
+            window.addEventListener('pageshow', enforcePageAccess);
+            enforcePageAccess();
         });
     </script>
 </body>
