@@ -167,7 +167,7 @@
             <!-- Session / Sign-In Shortcut -->
             <button id="inline-auth-btn" type="button" class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-white border border-slate-200 hover:border-purple-200 hover:bg-brand-mint text-xs font-semibold text-slate-700 hover:text-brand-teal shadow-sm transition cursor-pointer">
                 <i class="fa-solid fa-right-to-bracket"></i>
-                <span id="inline-auth-label">Sign In to Auto-Fill</span>
+                <span id="inline-auth-label">Client Login / Register</span>
             </button>
         </div>
 
@@ -317,7 +317,7 @@
         <div class="bg-brand-mint rounded-2xl p-4 sm:p-5 border border-purple-100 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
             <p class="text-xs sm:text-sm text-slate-700">
                 <i class="fa-solid fa-phone-volume text-rose-600 mr-1.5"></i>
-                Need urgent help? Call our clinic line directly at <a href="tel:+254741088855" class="font-bold text-brand-teal hover:underline">+254741088855</a>.
+                Need urgent help? Call our clinic line directly at <a href="tel:+254714802661" class="font-bold text-brand-teal hover:underline">0714802661</a>.
             </p>
             <a href="empov.html" class="text-xs font-semibold text-rose-600 hover:text-rose-700 shrink-0">Emergency Help →</a>
         </div>
@@ -476,13 +476,14 @@
         const PearlvetsAuth = {
             getSession() {
                 try {
-                    const raw = localStorage.getItem(PEARLVETS_CONFIG.authSessionKey) || sessionStorage.getItem(PEARLVETS_CONFIG.authSessionKey);
+                    // Tab-scoped session: stays signed in until this browser tab is closed
+                    const raw = sessionStorage.getItem(PEARLVETS_CONFIG.authSessionKey);
                     if (raw) {
                         const parsed = JSON.parse(raw);
                         if (parsed && parsed.username && parsed.authenticated !== false) return parsed;
                     }
-                    const legacyUser = localStorage.getItem('pearlvets_username') || sessionStorage.getItem('pearlvets_username');
-                    const legacyHash = localStorage.getItem('pearlvets_password_hash') || sessionStorage.getItem('pearlvets_password_hash');
+                    const legacyUser = sessionStorage.getItem('pearlvets_username');
+                    const legacyHash = sessionStorage.getItem('pearlvets_password_hash');
                     if (legacyUser && legacyUser.trim() !== '') {
                         return { authenticated: true, username: legacyUser.trim(), passwordHash: legacyHash || '' };
                     }
@@ -502,13 +503,19 @@
                     loggedInAt: new Date().toISOString()
                 };
                 try {
-                    localStorage.setItem(PEARLVETS_CONFIG.authSessionKey, JSON.stringify(normalized));
-                    localStorage.setItem('pearlvets_username', normalized.username);
+                    // Store strictly in sessionStorage so closing the tab ends the session
+                    sessionStorage.setItem(PEARLVETS_CONFIG.authSessionKey, JSON.stringify(normalized));
+                    sessionStorage.setItem('pearlvets_username', normalized.username);
                     if (normalized.passwordHash) {
-                        localStorage.setItem('pearlvets_password_hash', normalized.passwordHash);
+                        sessionStorage.setItem('pearlvets_password_hash', normalized.passwordHash);
                     }
-                    const existingProfile = JSON.parse(localStorage.getItem(PEARLVETS_CONFIG.profileKey) || '{}');
-                    localStorage.setItem(PEARLVETS_CONFIG.profileKey, JSON.stringify(Object.assign({}, existingProfile, {
+                    // Clear any legacy persistent auth tokens from localStorage
+                    localStorage.removeItem(PEARLVETS_CONFIG.authSessionKey);
+                    localStorage.removeItem('pearlvets_username');
+                    localStorage.removeItem('pearlvets_password_hash');
+
+                    const existingProfile = JSON.parse(sessionStorage.getItem(PEARLVETS_CONFIG.profileKey) || '{}');
+                    sessionStorage.setItem(PEARLVETS_CONFIG.profileKey, JSON.stringify(Object.assign({}, existingProfile, {
                         clientName: normalized.fullName || existingProfile.clientName || '',
                         email: normalized.email || existingProfile.email || '',
                         phone: normalized.phone || existingProfile.phone || ''
@@ -519,8 +526,11 @@
 
             clearSession() {
                 try {
-                    localStorage.removeItem(PEARLVETS_CONFIG.authSessionKey);
                     sessionStorage.removeItem(PEARLVETS_CONFIG.authSessionKey);
+                    sessionStorage.removeItem('pearlvets_username');
+                    sessionStorage.removeItem('pearlvets_password_hash');
+                    sessionStorage.removeItem(PEARLVETS_CONFIG.profileKey);
+                    localStorage.removeItem(PEARLVETS_CONFIG.authSessionKey);
                     localStorage.removeItem('pearlvets_username');
                     localStorage.removeItem('pearlvets_password_hash');
                 } catch (_) {}
@@ -671,10 +681,10 @@
                     if (activeBanner) {
                         activeBanner.classList.remove('hidden');
                         activeUserLabel.textContent = `${displayName} (@${session.username})`;
-                        activeMetaLabel.textContent = session.email || 'Session synced for bookings';
+                        activeMetaLabel.textContent = session.email || 'Active for this browser tab';
                     }
 
-                    // Auto-fill empty fields from session
+                    // Auto-fill empty fields from active tab session
                     if (clientNameEl && !clientNameEl.value.trim() && session.fullName) clientNameEl.value = session.fullName;
                     if (emailEl && !emailEl.value.trim() && session.email) emailEl.value = session.email;
                     if (phoneEl && !phoneEl.value.trim() && session.phone) phoneEl.value = session.phone;
@@ -685,9 +695,9 @@
                     if (sessionInfoStrip) sessionInfoStrip.classList.add('hidden');
                     if (activeBanner) activeBanner.classList.add('hidden');
 
-                    // Fallback to saved guest profile if present
+                    // Optional guest convenience within the same tab
                     try {
-                        const profile = JSON.parse(localStorage.getItem(PEARLVETS_CONFIG.profileKey) || '{}');
+                        const profile = JSON.parse(sessionStorage.getItem(PEARLVETS_CONFIG.profileKey) || '{}');
                         if (clientNameEl && !clientNameEl.value.trim() && profile.clientName) clientNameEl.value = profile.clientName;
                         if (emailEl && !emailEl.value.trim() && profile.email) emailEl.value = profile.email;
                         if (phoneEl && !phoneEl.value.trim() && profile.phone) phoneEl.value = profile.phone;
@@ -749,6 +759,12 @@
 
             function handleLogout() {
                 PearlvetsAuth.clearSession();
+                const clientNameEl = document.getElementById('clientName');
+                const phoneEl = document.getElementById('phone');
+                const emailEl = document.getElementById('email');
+                if (clientNameEl) clientNameEl.value = '';
+                if (phoneEl) phoneEl.value = '';
+                if (emailEl) emailEl.value = '';
                 syncSessionAndAutofill();
             }
             if (logoutBtn) logoutBtn.addEventListener('click', handleLogout);
@@ -841,9 +857,9 @@
                     const location = document.getElementById('location').value.trim();
                     const notes = document.getElementById('notes').value.trim();
 
-                    // Save basic guest contact info for convenience
+                    // Keep contact info scoped to the active browser tab session
                     try {
-                        localStorage.setItem(PEARLVETS_CONFIG.profileKey, JSON.stringify({
+                        sessionStorage.setItem(PEARLVETS_CONFIG.profileKey, JSON.stringify({
                             clientName,
                             phone,
                             email
@@ -879,7 +895,7 @@
                         bookingForm.reset();
                         syncSessionAndAutofill();
                     } catch (err) {
-                        bookingStatus.innerHTML = `<div class="flex items-start gap-2.5"><i class="fa-solid fa-triangle-exclamation text-rose-600 mt-0.5"></i><div><strong>Could not submit appointment.</strong><br><span class="text-xs font-normal">${err.message || 'Please check your connection and try again.'} You can also call +254741088855.</span></div></div>`;
+                        bookingStatus.innerHTML = `<div class="flex items-start gap-2.5"><i class="fa-solid fa-triangle-exclamation text-rose-600 mt-0.5"></i><div><strong>Could not submit appointment.</strong><br><span class="text-xs font-normal">${err.message || 'Please check your connection and try again.'} You can also call 0714802661.</span></div></div>`;
                         bookingStatus.className = 'rounded-xl p-4 text-sm font-medium bg-rose-50 text-rose-700 border border-rose-200';
                     } finally {
                         bookingSubmitBtn.disabled = false;
@@ -888,6 +904,7 @@
                 });
             }
 
+            window.addEventListener('pageshow', syncSessionAndAutofill);
             syncSessionAndAutofill();
         });
     </script>
