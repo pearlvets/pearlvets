@@ -59,7 +59,7 @@
         }
     </style>
 </head>
-<body class="font-sans antialiased selection:bg-brand-teal selection:text-white">
+<body class="auth-locked font-sans antialiased selection:bg-brand-teal selection:text-white">
 
     <!-- Protected Page Shell (Blurred & locked while unauthenticated) -->
     <div id="protected-page-shell">
@@ -468,7 +468,7 @@
 
     <script>
         const PEARLVETS_CONFIG = {
-            apiUrl: window.PEARLVETS_API_URL || localStorage.getItem('pearlvets_api_url') || 'https://script.google.com/macros/s/AKfycbx3iOIZQsRw_hQEGvYpCjh1RuTkQWPqATYXnaUarp1j_LAealHwhtlgrLfIKZH9YcCxXg/exec',
+            apiUrl: window.PEARLVETS_API_URL || localStorage.getItem('pearlvets_api_url') || 'https://script.google.com/macros/s/AKfycbwJ8yXtjetFZ846wph1v8cOkpUS2zXTSrmGwv66rLSXnQ2j1Bqf2UTDryIrACBNJDpuzA/exec',
             sourcePage: 'virthosp.html',
             authSessionKey: 'pearlvets_auth_session_v1',
             profileKey: 'pearlvets_client_profile',
@@ -508,13 +508,14 @@
         const PearlvetsAuth = {
             getSession() {
                 try {
-                    const raw = localStorage.getItem(PEARLVETS_CONFIG.authSessionKey) || sessionStorage.getItem(PEARLVETS_CONFIG.authSessionKey);
+                    // Tab-scoped session: stays signed in until this browser tab is closed
+                    const raw = sessionStorage.getItem(PEARLVETS_CONFIG.authSessionKey);
                     if (raw) {
                         const parsed = JSON.parse(raw);
                         if (parsed && parsed.username && parsed.authenticated !== false) return parsed;
                     }
-                    const legacyUser = localStorage.getItem('pearlvets_username') || sessionStorage.getItem('pearlvets_username');
-                    const legacyHash = localStorage.getItem('pearlvets_password_hash') || sessionStorage.getItem('pearlvets_password_hash');
+                    const legacyUser = sessionStorage.getItem('pearlvets_username');
+                    const legacyHash = sessionStorage.getItem('pearlvets_password_hash');
                     if (legacyUser && legacyUser.trim() !== '') {
                         return { authenticated: true, username: legacyUser.trim(), passwordHash: legacyHash || '' };
                     }
@@ -534,13 +535,19 @@
                     loggedInAt: new Date().toISOString()
                 };
                 try {
-                    localStorage.setItem(PEARLVETS_CONFIG.authSessionKey, JSON.stringify(normalized));
-                    localStorage.setItem('pearlvets_username', normalized.username);
+                    // Store strictly in sessionStorage so closing the tab ends the session
+                    sessionStorage.setItem(PEARLVETS_CONFIG.authSessionKey, JSON.stringify(normalized));
+                    sessionStorage.setItem('pearlvets_username', normalized.username);
                     if (normalized.passwordHash) {
-                        localStorage.setItem('pearlvets_password_hash', normalized.passwordHash);
+                        sessionStorage.setItem('pearlvets_password_hash', normalized.passwordHash);
                     }
-                    const existingProfile = JSON.parse(localStorage.getItem(PEARLVETS_CONFIG.profileKey) || '{}');
-                    localStorage.setItem(PEARLVETS_CONFIG.profileKey, JSON.stringify(Object.assign({}, existingProfile, {
+                    // Clear any legacy persistent auth tokens from localStorage
+                    localStorage.removeItem(PEARLVETS_CONFIG.authSessionKey);
+                    localStorage.removeItem('pearlvets_username');
+                    localStorage.removeItem('pearlvets_password_hash');
+
+                    const existingProfile = JSON.parse(sessionStorage.getItem(PEARLVETS_CONFIG.profileKey) || '{}');
+                    sessionStorage.setItem(PEARLVETS_CONFIG.profileKey, JSON.stringify(Object.assign({}, existingProfile, {
                         clientName: normalized.fullName || existingProfile.clientName || '',
                         email: normalized.email || existingProfile.email || '',
                         phone: normalized.phone || existingProfile.phone || ''
@@ -551,8 +558,11 @@
 
             clearSession() {
                 try {
-                    localStorage.removeItem(PEARLVETS_CONFIG.authSessionKey);
                     sessionStorage.removeItem(PEARLVETS_CONFIG.authSessionKey);
+                    sessionStorage.removeItem('pearlvets_username');
+                    sessionStorage.removeItem('pearlvets_password_hash');
+                    sessionStorage.removeItem(PEARLVETS_CONFIG.profileKey);
+                    localStorage.removeItem(PEARLVETS_CONFIG.authSessionKey);
                     localStorage.removeItem('pearlvets_username');
                     localStorage.removeItem('pearlvets_password_hash');
                 } catch (_) {}
@@ -779,9 +789,9 @@
                 let nextHref = pendingTargetHref;
                 pendingTargetHref = null;
                 try {
-                    const savedRedirect = localStorage.getItem(PEARLVETS_CONFIG.redirectKey);
+                    const savedRedirect = sessionStorage.getItem(PEARLVETS_CONFIG.redirectKey);
                     if (savedRedirect && savedRedirect !== 'virthosp.html') {
-                        localStorage.removeItem(PEARLVETS_CONFIG.redirectKey);
+                        sessionStorage.removeItem(PEARLVETS_CONFIG.redirectKey);
                         nextHref = nextHref || savedRedirect;
                     }
                 } catch (_) {}
