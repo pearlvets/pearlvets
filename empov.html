@@ -4,85 +4,92 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Emergency Help & Critical Care | Pearlvets</title>
-    
-    <!-- Tailwind CSS for styling -->
-    <script src="https://cdn.tailwindcss.com"></script>
-    
-    <!-- Font Awesome for icons -->
-    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
-    
-    <!-- Google Fonts -->
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link rel="stylesheet" href="style.css">
 
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        brand: {
+                            teal: '#8f1eae',
+                            tealDark: '#6f1488',
+                            tealLight: '#f5e8ff',
+                            bgLight: '#f8fafc',
+                            cardBg: '#ffffff',
+                            textDark: '#0f172a',
+                            textMuted: '#64748b'
+                        }
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
     <style>
         body {
-            font-family: 'Inter', sans-serif;
             background-color: #f8fafc;
+            color: #0f172a;
         }
-
-        /* Design system color definitions */
-        .text-brand-teal {
-            color: #8f1eae; /* Deep purple accent */
-        }
-        
-        .bg-brand-teal {
-            background-color: #8f1eae;
-        }
-        
-        .bg-brand-tealhover:hover {
-            background-color: #791795;
-        }
-
         .bg-brand-mint {
-            background-color: #FAF5FF; /* Light purple card accent */
+            background-color: #fbf2fc;
         }
-
-        .border-brand-teal {
-            border-color: #8f1eae;
-        }
-
         .custom-card {
             background: #ffffff;
             border-radius: 1.25rem;
             box-shadow: 0 4px 15px rgba(0, 0, 0, 0.03);
-            border: 1px solid rgba(0, 0, 0, 0.02);
+            border: 1px solid rgba(15, 23, 42, 0.06);
         }
-
         .input-field {
             width: 100%;
-            padding: 0.75rem 1rem;
+            padding: 0.65rem 0.9rem;
             border-radius: 0.75rem;
             border: 1px solid #e2e8f0;
             outline: none;
             transition: all 0.2s ease;
+            background-color: #ffffff;
         }
         .input-field:focus {
             border-color: #8f1eae;
-            box-shadow: 0 0 0 3px rgba(143, 30, 174, 0.1);
+            box-shadow: 0 0 0 3px rgba(143, 30, 174, 0.12);
+        }
+        .hide-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .hide-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
         }
     </style>
 </head>
-<body class="min-h-screen flex flex-col text-slate-800">
+<body class="font-sans antialiased min-h-screen flex flex-col selection:bg-rose-600 selection:text-white">
 
-    <!-- Light Navigation Header -->
+    <!-- Light Navigation Header (Open Access — Case 1 like bookpov.html) -->
     <nav class="bg-white sticky top-0 z-40 shadow-sm border-b border-slate-100 relative">
         <div class="max-w-[90rem] mx-auto px-4 sm:px-6 py-2 flex justify-between items-center gap-4">
-            
+
             <!-- Logo (Fixed height 72px) -->
-            <a href="index.html" class="flex items-center shrink-0"> 
-                <img src="images/logo.png" alt="Pearlvets Logo" class="h-[72px] w-auto object-contain"> 
+            <a href="index.html" class="flex items-center shrink-0">
+                <img src="images/logo.png" alt="Pearlvets Logo" class="h-[72px] w-auto object-contain">
             </a>
 
-            <!-- Header Action Items: User Avatar & Universal Hamburger Button -->
+            <!-- Header Action Items: Optional User Avatar & Universal Hamburger Button -->
             <div class="flex items-center space-x-2.5 sm:space-x-3 shrink-0">
-                <!-- User Profile Avatar -->
-                <div class="w-10 h-10 rounded-full bg-slate-100 text-slate-500 flex items-center justify-center cursor-pointer hover:bg-slate-200 transition shrink-0" title="My Account">
+                <button id="auth-modal-trigger" type="button" class="relative w-10 h-10 rounded-full bg-slate-100 text-slate-600 flex items-center justify-center cursor-pointer hover:bg-brand-tealLight hover:text-brand-teal transition shrink-0 focus:outline-none focus:ring-2 focus:ring-brand-teal" title="Optional: Sign In or Register">
                     <i class="fa-solid fa-user text-base"></i>
-                </div>
+                    <span id="auth-status-dot" class="hidden absolute top-0.5 right-0.5 w-2.5 h-2.5 rounded-full bg-emerald-500 ring-2 ring-white"></span>
+                </button>
 
-                <!-- Hamburger Menu Button (Visible across ALL screen sizes) -->
-                <button id="mobile-menu-btn" aria-label="Toggle Navigation Menu" class="p-2.5 rounded-xl text-slate-700 bg-slate-100 hover:bg-slate-200 hover:text-brand-teal focus:outline-none transition flex items-center justify-center shrink-0">
+                <button id="mobile-menu-btn" type="button" aria-label="Toggle Navigation Menu" class="p-2.5 rounded-xl text-slate-700 bg-slate-100 hover:bg-slate-200 hover:text-brand-teal focus:outline-none transition flex items-center justify-center shrink-0">
                     <i class="fa-solid fa-bars text-xl sm:text-2xl"></i>
                 </button>
             </div>
@@ -91,12 +98,12 @@
         <!-- Universal Collapsible Centered & Scrollable Menu Dropdown -->
         <div id="mobile-menu" class="hidden bg-white border-t border-slate-100 px-4 sm:px-8 py-6 absolute top-full left-0 w-full shadow-2xl z-50 max-h-[calc(100vh-90px)] overflow-y-auto">
             <div class="max-w-3xl mx-auto space-y-6 text-center flex flex-col items-center pb-12">
-                
+
                 <!-- 24/7 Hotline Call CTA inside menu dropdown -->
                 <div class="pb-4 border-b border-slate-100 w-full flex flex-col items-center justify-center gap-2 text-center">
-                    <a href="tel:+254741088855" class="bg-rose-600 hover:bg-rose-700 text-white px-6 py-3 rounded-xl transition font-semibold text-sm shadow-sm flex items-center justify-center space-x-2 w-full sm:w-auto">
+                    <a href="tel:+254714802661" class="bg-rose-600 hover:bg-rose-700 text-white px-6 py-3 rounded-xl transition font-semibold text-sm shadow-sm flex items-center justify-center space-x-2 w-full sm:w-auto">
                         <i class="fa-solid fa-phone-volume"></i>
-                        <span>24/7 Hotline Consultation</span>
+                        <span>Call Emergency Line: 0714802661</span>
                     </a>
                     <span class="text-xs text-slate-400">Pearlvets Quick Navigation</span>
                 </div>
@@ -107,335 +114,1055 @@
                     <a href="about.html" class="hover:text-brand-teal transition p-3 rounded-xl hover:bg-slate-50 block text-center">About</a>
                     <a href="services.html" class="hover:text-brand-teal transition p-3 rounded-xl hover:bg-slate-50 block text-center">Services</a>
                     <a href="virthosp.html" class="hover:text-brand-teal transition p-3 rounded-xl hover:bg-slate-50 block text-center">Virtual Hospital</a>
-                    
-                    <!-- Highlighted Active Page Link: Emergency Help (Positioned Next to Virtual Hospital) -->
+                    <a href="bookpov.html" class="hover:text-brand-teal transition p-3 rounded-xl hover:bg-slate-50 block text-center">Book Appointments</a>
+                    <a href="medrpov.html" class="hover:text-brand-teal transition p-3 rounded-xl hover:bg-slate-50 block text-center">Medical Records</a>
+                    <a href="virtcpov.html" class="hover:text-brand-teal transition p-3 rounded-xl hover:bg-slate-50 block text-center">Virtual Consultations</a>
+                    <a href="petpov.html" class="hover:text-brand-teal transition p-3 rounded-xl hover:bg-slate-50 block text-center">Pet Profile</a>
+                    <a href="prepov.html" class="hover:text-brand-teal transition p-3 rounded-xl hover:bg-slate-50 block text-center">Prescriptions</a>
+                    <a href="lapov.html" class="hover:text-brand-teal transition p-3 rounded-xl hover:bg-slate-50 block text-center">Lab Results</a>
+                    <a href="vapov.html" class="hover:text-brand-teal transition p-3 rounded-xl hover:bg-slate-50 block text-center">Vaccinations</a>
+                    <a href="repov.html" class="hover:text-brand-teal transition p-3 rounded-xl hover:bg-slate-50 block text-center">Reminders</a>
+
+                    <!-- Highlighted Active Page Link: Emergency Help -->
                     <a href="empov.html" class="text-rose-600 font-semibold transition p-3 rounded-xl bg-rose-50 flex items-center justify-center space-x-2 text-center">
                         <span class="w-2 h-2 rounded-full bg-rose-600 animate-pulse"></span>
                         <span>Emergency Help</span>
                     </a>
 
+                    <a href="bipov.html" class="hover:text-brand-teal transition p-3 rounded-xl hover:bg-slate-50 block text-center">Payments</a>
                     <a href="contact.html" class="hover:text-brand-teal transition p-3 rounded-xl hover:bg-slate-50 block text-center">Contact</a>
                 </div>
             </div>
         </div>
     </nav>
+
     <!-- Global Floating Book Appointment Button -->
-<a href="bookpov.html" class="global-floating-book-btn" aria-label="Book an Appointment with PearlVets">
-    <i class="fa-regular fa-calendar-check"></i> Book Appointment
-</a>
+    <a href="bookpov.html" class="global-floating-book-btn" aria-label="Book an Appointment with PearlVets">
+        <i class="fa-regular fa-calendar-check"></i> Book Appointment
+    </a>
 
     <!-- Main Content Container -->
-    <main class="flex-grow p-4 sm:p-6">
+    <main class="flex-grow p-4 sm:p-6 pb-16">
         <div class="max-w-5xl mx-auto space-y-6">
-            
+
             <!-- Urgent Action Alert Banner -->
-            <div class="bg-rose-50 border border-rose-200 rounded-2xl p-4 md:p-5 flex flex-col md:flex-row md:items-center justify-between gap-4">
-                <div class="flex items-start space-x-4">
-                    <div class="w-10 h-10 rounded-xl bg-rose-600 text-white flex items-center justify-center shrink-0 mt-0.5 shadow-sm">
+            <div class="bg-rose-50 border border-rose-200 rounded-2xl p-4 md:p-5 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+                <div class="flex items-start gap-4">
+                    <div class="w-11 h-11 rounded-xl bg-rose-600 text-white flex items-center justify-center shrink-0 mt-0.5 shadow-sm">
                         <i class="fa-solid fa-truck-medical text-lg"></i>
                     </div>
                     <div>
-                        <div class="flex items-center space-x-2">
+                        <div class="flex items-center gap-2 flex-wrap">
                             <h2 class="font-bold text-rose-900 text-base">Pet Emergency Right Now?</h2>
-                            <span class="bg-rose-200 text-rose-800 text-[10px] font-bold px-2 py-0.5 rounded-full uppercase">Priority Response</span>
+                            <span class="bg-rose-200 text-rose-800 text-[10px] font-bold px-2 py-0.5 rounded-full uppercase">No Login Required</span>
                         </div>
-                        <p class="text-xs text-rose-700 mt-1">If your pet is unresponsive, experiencing severe bleeding, or difficulty breathing, contact our emergency line immediately or visit the nearest ER clinic.</p>
+                        <p class="text-xs text-rose-700 mt-1 leading-relaxed">
+                            If your pet is unresponsive, struggling to breathe, bleeding heavily, having seizures, or may have swallowed poison, call our hotline immediately before travelling or waiting for a form reply.
+                        </p>
                     </div>
                 </div>
-                <div class="flex items-center space-x-3 shrink-0">
-                    <a href="tel:+254741088855" class="w-full md:w-auto text-center bg-rose-600 hover:bg-rose-700 text-white px-5 py-2.5 rounded-xl font-bold text-xs transition shadow-sm flex items-center justify-center space-x-2">
+                <div class="flex flex-wrap items-center gap-2 shrink-0">
+                    <a href="tel:+254714802661" class="flex-1 sm:flex-none text-center bg-rose-600 hover:bg-rose-700 text-white px-5 py-2.5 rounded-xl font-bold text-xs transition shadow-sm flex items-center justify-center gap-2">
                         <i class="fa-solid fa-phone"></i>
-                        <span>Call ER Desk: +254741088855</span>
+                        <span>Call 0714802661</span>
+                    </a>
+                    <a href="https://wa.me/254714802661?text=URGENT%3A%20I%20need%20emergency%20veterinary%20help%20for%20my%20pet." target="_blank" rel="noopener noreferrer" class="flex-1 sm:flex-none text-center bg-emerald-600 hover:bg-emerald-700 text-white px-4 py-2.5 rounded-xl font-bold text-xs transition shadow-sm flex items-center justify-center gap-2">
+                        <i class="fa-brands fa-whatsapp text-sm"></i>
+                        <span>WhatsApp</span>
                     </a>
                 </div>
             </div>
 
             <!-- Page Header -->
-            <div class="mt-2 flex flex-col md:flex-row md:items-center md:justify-between gap-4">
-                <div class="flex items-center space-x-4">
+            <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+                <div class="flex items-center gap-4">
                     <div class="w-12 h-12 rounded-xl bg-rose-100 text-rose-600 flex items-center justify-center shrink-0">
                         <i class="fa-solid fa-kit-medical text-xl"></i>
                     </div>
                     <div>
-                        <h1 class="text-2xl font-bold text-slate-800">Emergency Help & Critical Care</h1>
-                        <p class="text-slate-500 text-sm">Instant triage support, 24/7 ER hospital directions, poison control, and pet first-aid guides</p>
+                        <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-900">Emergency Help &amp; Critical Care</h1>
+                        <p class="text-slate-500 text-sm">Instant open-access triage alerts, poison action steps, and pet first-aid guides</p>
                     </div>
                 </div>
 
                 <!-- Page Actions -->
-                <div class="flex items-center space-x-3">
-                    <button class="bg-white border border-slate-200 text-slate-700 hover:bg-slate-50 font-medium text-sm px-4 py-2.5 rounded-xl transition shadow-sm flex items-center space-x-2">
-                        <i class="fa-solid fa-location-dot text-slate-500"></i>
-                        <span>Find ER Near Me</span>
+                <div class="flex flex-wrap items-center gap-2.5">
+                    <button type="button" onclick="openTriageModal('Critical / Immediate')" class="bg-rose-600 hover:bg-rose-700 text-white font-semibold text-xs sm:text-sm px-4 py-2.5 rounded-xl transition shadow-sm flex items-center gap-2 cursor-pointer">
+                        <i class="fa-solid fa-triangle-exclamation text-xs"></i>
+                        <span>Send Urgent Triage</span>
                     </button>
-                    <a href="virthosp.html" class="bg-brand-teal bg-brand-tealhover text-white font-medium text-sm px-4 py-2.5 rounded-xl transition shadow-sm flex items-center space-x-2">
+                    <a href="virtcpov.html" class="bg-brand-teal hover:bg-brand-tealDark text-white font-semibold text-xs sm:text-sm px-4 py-2.5 rounded-xl transition shadow-sm flex items-center gap-2">
                         <i class="fa-solid fa-video text-xs"></i>
-                        <span>Live Vet Triage</span>
+                        <span>Virtual Consult</span>
                     </a>
                 </div>
             </div>
 
             <!-- Overview Emergency Stat & Contact Cards -->
-            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
-                
-                <!-- 24/7 Urgent Hotline Card -->
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+
+                <!-- 1. Urgent Hotline Card -->
                 <div class="custom-card p-5 flex flex-col justify-between border-l-4 border-l-rose-500">
                     <div>
                         <div class="flex justify-between items-start mb-2">
-                            <span class="text-xs font-semibold text-rose-700 bg-rose-50 px-2.5 py-1 rounded-full border border-rose-200">24/7 Available</span>
+                            <span class="text-[11px] font-semibold text-rose-700 bg-rose-50 px-2.5 py-1 rounded-full border border-rose-200">Priority Line</span>
                             <i class="fa-solid fa-headset text-rose-500 text-lg"></i>
                         </div>
-                        <p class="text-xs text-slate-400 font-medium uppercase tracking-wider">Vetcare Emergency Line</p>
-                        <h3 class="font-bold text-slate-900 text-2xl mt-1">+254741088855</h3>
+                        <p class="text-xs text-slate-400 font-medium uppercase tracking-wider">Pearlvets Emergency Line</p>
+                        <h3 class="font-extrabold text-slate-900 text-2xl mt-1">0714802661</h3>
                     </div>
                     <div class="mt-4 pt-3 border-t border-slate-100 text-xs text-slate-500 flex justify-between items-center">
-                        <span>Avg Wait: <strong class="text-[#8f1eae]">&lt; 30 secs</strong></span>
-                        <a href="tel:+254741088855" class="text-rose-600 font-semibold hover:underline flex items-center space-x-1">
-                            <span>Tap to Call</span>
+                        <span>Email: <strong>pearlvets@gmail.com</strong></span>
+                        <a href="tel:+254714802661" class="text-rose-600 font-semibold hover:underline flex items-center gap-1">
+                            <span>Call Now</span>
                             <i class="fa-solid fa-arrow-right text-[10px]"></i>
                         </a>
                     </div>
                 </div>
 
-                <!-- Nearest Emergency Clinic Card -->
+                <!-- 2. Mobile Emergency Triage Card -->
                 <div class="custom-card p-5 flex flex-col justify-between border-l-4 border-l-amber-500">
                     <div>
                         <div class="flex justify-between items-start mb-2">
-                            <span class="text-xs font-semibold text-amber-700 bg-amber-50 px-2.5 py-1 rounded-full border border-amber-200">1.8 Miles Away</span>
-                            <i class="fa-solid fa-hospital text-amber-500 text-lg"></i>
+                            <span class="text-[11px] font-semibold text-amber-700 bg-amber-50 px-2.5 py-1 rounded-full border border-amber-200">Nairobi &amp; Environs</span>
+                            <i class="fa-solid fa-location-dot text-amber-500 text-lg"></i>
                         </div>
-                        <p class="text-xs text-slate-400 font-medium uppercase tracking-wider">Nearest ER Hospital</p>
-                        <h3 class="font-semibold text-slate-900 text-lg mt-1 truncate">Metro Vet Trauma Center</h3>
-                        <p class="text-xs text-slate-500 mt-0.5">1420 Parkway Ave • Open 24 Hours</p>
+                        <p class="text-xs text-slate-400 font-medium uppercase tracking-wider">Mobile &amp; Referral Support</p>
+                        <h3 class="font-bold text-slate-900 text-lg mt-1">Urgent Assessment &amp; Guidance</h3>
+                        <p class="text-xs text-slate-500 mt-0.5">Call first so Dr. Christopher Ngumu can prepare or direct you to the closest ER hospital.</p>
                     </div>
                     <div class="mt-4 pt-3 border-t border-slate-100 text-xs text-slate-500 flex justify-between items-center">
-                        <span>Status: <strong class="text-[#8f1eae]">Open Now</strong></span>
-                        <a href="https://maps.google.com" target="_blank" class="text-brand-teal font-semibold hover:underline">Get Directions</a>
+                        <span>Direct dispatch</span>
+                        <button type="button" onclick="openTriageModal('Urgent (Within 2 hrs)')" class="text-brand-teal font-semibold hover:underline cursor-pointer">Log Location</button>
                     </div>
                 </div>
 
-                <!-- Poison Control Hotline Card -->
+                <!-- 3. Poison & Toxin Card -->
                 <div class="custom-card p-5 flex flex-col justify-between border-l-4 border-l-[#8f1eae]">
                     <div>
                         <div class="flex justify-between items-start mb-2">
-                            <span class="text-xs font-semibold text-[#8f1eae] bg-purple-50 px-2.5 py-1 rounded-full border border-purple-200">Toxic Ingestion</span>
+                            <span class="text-[11px] font-semibold text-brand-teal bg-brand-tealLight px-2.5 py-1 rounded-full border border-purple-200">Toxic Ingestion</span>
                             <i class="fa-solid fa-skull-crossbones text-brand-teal text-lg"></i>
                         </div>
-                        <p class="text-xs text-slate-400 font-medium uppercase tracking-wider">Pet Poison Helpline</p>
-                        <h3 class="font-bold text-slate-900 text-2xl mt-1">+254741088855</h3>
+                        <p class="text-xs text-slate-400 font-medium uppercase tracking-wider">Suspected Poisoning</p>
+                        <h3 class="font-bold text-slate-900 text-lg mt-1">Do Not Induce Vomiting</h3>
+                        <p class="text-xs text-slate-500 mt-0.5">Keep packaging/plant sample ready and call before giving any home remedy.</p>
                     </div>
                     <div class="mt-4 pt-3 border-t border-slate-100 text-xs text-slate-500 flex justify-between items-center">
-                        <span>National Hotline</span>
-                        <a href="#poison-guide" class="text-brand-teal font-semibold hover:underline">View Toxicities</a>
+                        <span>Common hazards list</span>
+                        <button type="button" onclick="openModal('toxin-modal')" class="text-brand-teal font-semibold hover:underline cursor-pointer">View Toxins</button>
                     </div>
                 </div>
 
             </div>
+
+            <!-- Inline Quick Emergency Triage Alert Card -->
+            <section id="emergency-triage-section" class="custom-card p-6 sm:p-8 border-t-4 border-t-rose-600">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-5 border-b border-slate-100">
+                    <div>
+                        <div class="flex items-center gap-2 flex-wrap">
+                            <h2 class="text-lg sm:text-xl font-extrabold text-slate-900">Submit Urgent Triage Alert</h2>
+                            <span class="bg-emerald-50 text-emerald-700 border border-emerald-200 text-[10px] font-bold px-2.5 py-0.5 rounded-full">Logs to Emergency Care</span>
+                        </div>
+                        <p class="text-xs text-slate-500 mt-1">Open to everyone — no account required. Signed-in clients have their contact info auto-filled.</p>
+                    </div>
+                    <span id="guest-session-indicator" class="text-[11px] font-semibold text-slate-500 bg-slate-100 px-3 py-1.5 rounded-full shrink-0 self-start sm:self-center">
+                        Guest Access
+                    </span>
+                </div>
+
+                <form id="emergency-form" class="mt-5 space-y-4">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                        <div>
+                            <label for="em-clientName" class="block text-xs font-semibold text-slate-700 mb-1">Your Name *</label>
+                            <input id="em-clientName" name="clientName" type="text" required placeholder="Full name" class="input-field text-sm">
+                        </div>
+                        <div>
+                            <label for="em-phone" class="block text-xs font-semibold text-slate-700 mb-1">Phone Number *</label>
+                            <input id="em-phone" name="phone" type="tel" required placeholder="07XX XXX XXX" class="input-field text-sm">
+                        </div>
+                        <div>
+                            <label for="em-email" class="block text-xs font-semibold text-slate-700 mb-1">Email (Optional, for receipt)</label>
+                            <input id="em-email" name="email" type="email" placeholder="you@example.com" class="input-field text-sm">
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                        <div>
+                            <label for="em-petName" class="block text-xs font-semibold text-slate-700 mb-1">Pet Name *</label>
+                            <input id="em-petName" name="petName" type="text" required placeholder="e.g. Max" class="input-field text-sm">
+                        </div>
+                        <div>
+                            <label for="em-petSpecies" class="block text-xs font-semibold text-slate-700 mb-1">Species / Breed *</label>
+                            <input id="em-petSpecies" name="petSpecies" type="text" required placeholder="e.g. Dog - Boerboel" class="input-field text-sm">
+                        </div>
+                        <div>
+                            <label for="em-urgency" class="block text-xs font-semibold text-slate-700 mb-1">Triage Urgency *</label>
+                            <select id="em-urgency" name="serviceFocus" required class="input-field text-sm font-medium text-rose-700">
+                                <option value="Critical / Immediate">Critical / Immediate (Life-threatening)</option>
+                                <option value="Toxin Ingestion Alert">Toxin Ingestion Alert</option>
+                                <option value="Urgent (Within 2 hrs)">Urgent (Needs vet within 2 hrs)</option>
+                                <option value="Same-Day Assessment">Same-Day Urgent Assessment</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <!-- Quick Red-Flag Symptom Chips -->
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1.5">Tap any red-flag symptoms observed:</label>
+                        <div id="symptom-chips" class="flex flex-wrap gap-2">
+                            <button type="button" data-symptom="Difficulty breathing" class="px-3 py-1.5 rounded-full text-xs font-medium bg-slate-100 text-slate-700 hover:bg-rose-50 hover:text-rose-700 border border-slate-200 transition cursor-pointer">Difficulty breathing</button>
+                            <button type="button" data-symptom="Severe bleeding" class="px-3 py-1.5 rounded-full text-xs font-medium bg-slate-100 text-slate-700 hover:bg-rose-50 hover:text-rose-700 border border-slate-200 transition cursor-pointer">Severe bleeding</button>
+                            <button type="button" data-symptom="Seizures / collapse" class="px-3 py-1.5 rounded-full text-xs font-medium bg-slate-100 text-slate-700 hover:bg-rose-50 hover:text-rose-700 border border-slate-200 transition cursor-pointer">Seizures / collapse</button>
+                            <button type="button" data-symptom="Suspected poison" class="px-3 py-1.5 rounded-full text-xs font-medium bg-slate-100 text-slate-700 hover:bg-rose-50 hover:text-rose-700 border border-slate-200 transition cursor-pointer">Suspected poison</button>
+                            <button type="button" data-symptom="Repeated vomiting / bloat" class="px-3 py-1.5 rounded-full text-xs font-medium bg-slate-100 text-slate-700 hover:bg-rose-50 hover:text-rose-700 border border-slate-200 transition cursor-pointer">Vomiting / bloat</button>
+                            <button type="button" data-symptom="Hit by vehicle / trauma" class="px-3 py-1.5 rounded-full text-xs font-medium bg-slate-100 text-slate-700 hover:bg-rose-50 hover:text-rose-700 border border-slate-200 transition cursor-pointer">Trauma / fracture</button>
+                            <button type="button" data-symptom="Unable to urinate" class="px-3 py-1.5 rounded-full text-xs font-medium bg-slate-100 text-slate-700 hover:bg-rose-50 hover:text-rose-700 border border-slate-200 transition cursor-pointer">Unable to urinate</button>
+                            <button type="button" data-symptom="Whelping / labor distress" class="px-3 py-1.5 rounded-full text-xs font-medium bg-slate-100 text-slate-700 hover:bg-rose-50 hover:text-rose-700 border border-slate-200 transition cursor-pointer">Labor distress</button>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div>
+                            <label for="em-symptoms" class="block text-xs font-semibold text-slate-700 mb-1">Red-Flag Symptoms &amp; Onset *</label>
+                            <textarea id="em-symptoms" name="redFlagSymptoms" rows="3" required placeholder="Describe what happened, when symptoms started, and whether your pet is alert or breathing normally..." class="input-field text-sm"></textarea>
+                        </div>
+                        <div class="space-y-3">
+                            <div>
+                                <label for="em-toxin" class="block text-xs font-semibold text-slate-700 mb-1">Suspected Toxin / Trauma (Optional)</label>
+                                <input id="em-toxin" name="toxinOrTrauma" type="text" placeholder="e.g. Rat poison, chocolate, bite wound, fall" class="input-field text-sm">
+                            </div>
+                            <div>
+                                <label for="em-notes" class="block text-xs font-semibold text-slate-700 mb-1">Location / Arrival / Transport Notes</label>
+                                <input id="em-notes" name="notes" type="text" placeholder="e.g. Kilimani / Westlands, can travel or need mobile help" class="input-field text-sm">
+                            </div>
+                        </div>
+                    </div>
+
+                    <div id="emergency-status" class="hidden rounded-xl p-4 text-xs font-medium leading-relaxed"></div>
+
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-2">
+                        <p class="text-[11px] text-slate-500">
+                            <i class="fa-solid fa-phone text-rose-500 mr-1"></i>
+                            For life-threatening emergencies, always call <strong>0714802661</strong> directly as well.
+                        </p>
+                        <button id="emergency-submit-btn" type="submit" class="bg-rose-600 hover:bg-rose-700 text-white px-6 py-3 rounded-xl text-sm font-bold shadow-md transition flex items-center justify-center gap-2 cursor-pointer shrink-0">
+                            <i class="fa-solid fa-paper-plane"></i>
+                            <span>Send Urgent Triage Alert</span>
+                        </button>
+                    </div>
+                </form>
+
+                <!-- Session Alerts History -->
+                <div id="session-alerts-wrap" class="hidden mt-6 pt-5 border-t border-slate-100">
+                    <h3 class="text-xs font-bold text-slate-700 uppercase tracking-wider mb-2">Alerts Sent This Session</h3>
+                    <div id="session-alerts-list" class="space-y-2"></div>
+                </div>
+            </section>
 
             <!-- Main Emergency Directory & First Aid Resources Section -->
             <div class="custom-card p-6">
-                
+
                 <!-- Filter Tabs & Search -->
                 <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-6 border-b border-slate-100">
-                    <!-- Filter Tabs -->
-                    <div class="flex items-center space-x-2 overflow-x-auto pb-2 md:pb-0">
-                        <button class="bg-brand-teal text-white px-4 py-2 rounded-xl text-xs font-semibold transition shadow-sm whitespace-nowrap">All Emergency Services (5)</button>
-                        <button class="bg-slate-100 hover:bg-slate-200 text-slate-600 px-4 py-2 rounded-xl text-xs font-medium transition whitespace-nowrap">24/7 ER Clinics</button>
-                        <button class="bg-slate-100 hover:bg-slate-200 text-slate-600 px-4 py-2 rounded-xl text-xs font-medium transition whitespace-nowrap">Poison & Toxins</button>
-                        <button class="bg-slate-100 hover:bg-slate-200 text-slate-600 px-4 py-2 rounded-xl text-xs font-medium transition whitespace-nowrap">First Aid Guides</button>
-                    </div>
+                    <div id="resource-tabs" class="flex items-center gap-2 overflow-x-auto pb-2 md:pb-0 hide-scrollbar"></div>
 
-                    <!-- Search Input -->
                     <div class="relative min-w-[220px]">
                         <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-3 text-slate-400 text-xs"></i>
-                        <input type="text" placeholder="Search symptoms, toxins, clinics..." class="input-field pl-9 py-2 text-xs bg-slate-50">
+                        <input id="resource-search" type="text" placeholder="Search symptoms, toxins, guides..." class="input-field pl-9 py-2 text-xs bg-slate-50">
                     </div>
                 </div>
 
-                <!-- Schedule & Reminders / Emergency Services List -->
-                <div class="divide-y divide-slate-100">
-                    
-                    <!-- Item 1: Nearest 24/7 ER Hospital -->
-                    <div class="py-5 flex flex-col md:flex-row md:items-center justify-between gap-4 hover:bg-slate-50/60 transition -mx-6 px-6 rounded-lg">
-                        <div class="flex items-start space-x-4">
-                            <div class="w-11 h-11 rounded-xl bg-rose-50 text-rose-600 flex items-center justify-center shrink-0 mt-0.5 border border-rose-100">
-                                <i class="fa-solid fa-hospital text-lg"></i>
-                            </div>
-                            <div>
-                                <div class="flex items-center space-x-2 flex-wrap gap-y-1">
-                                    <h4 class="font-semibold text-slate-900 text-base">Pearlvets Pet Emergency & Trauma Center</h4>
-                                    <span class="text-[10px] bg-rose-50 text-rose-700 px-2 py-0.5 rounded-full font-semibold border border-rose-200">Open 24/7</span>
-                                    <span class="text-[10px] bg-slate-100 text-slate-600 px-2 py-0.5 rounded-full font-semibold">1.8 Miles</span>
-                                </div>
-                                <p class="text-xs text-slate-600 mt-1"><strong>Facilities:</strong> Full Surgical Suite, ICU Oxygen Therapy, Emergency X-Ray & Ultrasound</p>
-                                <p class="text-xs text-slate-400 mt-1">Address: 1420 Parkway Ave, Suite 100 • Phone: +254741088855</p>
-                            </div>
-                        </div>
-                        <div class="flex items-center justify-between md:justify-end space-x-4 shrink-0">
-                            <div class="text-right hidden sm:block">
-                                <p class="text-sm font-bold text-rose-600">Walk-Ins Welcome</p>
-                                <p class="text-[11px] text-slate-400 font-medium">Call ahead advised</p>
-                            </div>
-                            <div class="flex items-center space-x-2">
-                                <a href="tel:+254741088855" class="bg-white border border-slate-200 text-slate-700 hover:bg-slate-50 px-3 py-2 rounded-xl transition text-xs font-medium shadow-sm flex items-center space-x-1">
-                                    <i class="fa-solid fa-phone text-slate-400 mr-1"></i> Call Clinic
-                                </a>
-                                <a href="https://maps.google.com" target="_blank" class="bg-brand-teal bg-brand-tealhover text-white px-4 py-2 rounded-xl transition text-xs font-semibold shadow-sm flex items-center space-x-1">
-                                    <i class="fa-solid fa-location-arrow text-xs"></i>
-                                    <span>Get Directions</span>
-                                </a>
-                            </div>
-                        </div>
-                    </div>
+                <!-- Filtered Resources List -->
+                <div id="resources-list" class="divide-y divide-slate-100"></div>
 
-                    <!-- Item 2: Urgent Live Virtual Triage -->
-                    <div class="py-5 flex flex-col md:flex-row md:items-center justify-between gap-4 hover:bg-slate-50/60 transition -mx-6 px-6 rounded-lg">
-                        <div class="flex items-start space-x-4">
-                            <div class="w-11 h-11 rounded-xl bg-purple-50 text-brand-teal flex items-center justify-center shrink-0 mt-0.5 border border-purple-100">
-                                <i class="fa-solid fa-video text-lg"></i>
-                            </div>
-                            <div>
-                                <div class="flex items-center space-x-2 flex-wrap gap-y-1">
-                                    <h4 class="font-semibold text-slate-900 text-base">Instant On-Demand Virtual Vet Triage</h4>
-                                    <span class="text-[10px] bg-purple-50 text-[#8f1eae] px-2 py-0.5 rounded-full font-semibold border border-purple-200">Vet On Call Now</span>
-                                    <span class="text-[10px] bg-slate-100 text-slate-600 px-2 py-0.5 rounded-full font-semibold">Luna / Buddy</span>
-                                </div>
-                                <p class="text-xs text-slate-600 mt-1"><strong>Service:</strong> Video consultation with an emergency vet to determine if an ER visit is necessary</p>
-                                <p class="text-xs text-slate-400 mt-1">Est. Wait Time: Less than 2 minutes • Covered by Pearlvets Plan</p>
-                            </div>
-                        </div>
-                        <div class="flex items-center justify-between md:justify-end space-x-4 shrink-0">
-                            <div class="text-right hidden sm:block">
-                                <p class="text-sm font-bold text-[#8f1eae]">Available Immediately</p>
-                                <p class="text-[11px] text-slate-400 font-medium">Dr. Marcus Vance (On Duty)</p>
-                            </div>
-                            <div class="flex items-center space-x-2">
-                                <a href="virthosp.html" class="bg-brand-teal bg-brand-tealhover text-white px-4 py-2 rounded-xl transition text-xs font-semibold shadow-sm flex items-center space-x-1">
-                                    <i class="fa-solid fa-video text-xs"></i>
-                                    <span>Start Video Triage</span>
-                                </a>
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- Item 3: Common Pet Poison & Toxin Action Guide -->
-                    <div class="py-5 flex flex-col md:flex-row md:items-center justify-between gap-4 hover:bg-slate-50/60 transition -mx-6 px-6 rounded-lg" id="poison-guide">
-                        <div class="flex items-start space-x-4">
-                            <div class="w-11 h-11 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center shrink-0 mt-0.5 border border-amber-100">
-                                <i class="fa-solid fa-triangle-exclamation text-lg"></i>
-                            </div>
-                            <div>
-                                <div class="flex items-center space-x-2 flex-wrap gap-y-1">
-                                    <h4 class="font-semibold text-slate-900 text-base">Toxin Ingestion Guide: Chocolate, Xylitol & Plants</h4>
-                                    <span class="text-[10px] bg-amber-50 text-amber-700 px-2 py-0.5 rounded-full font-semibold border border-amber-200">First Aid Instructions</span>
-                                </div>
-                                <p class="text-xs text-slate-600 mt-1"><strong>Immediate Step:</strong> Do NOT induce vomiting without consulting a professional first.</p>
-                                <p class="text-xs text-slate-400 mt-1">Common hazards: Dark Chocolate, Grapes/Raisins, Rodenticides, Lilies (Cats)</p>
-                            </div>
-                        </div>
-                        <div class="flex items-center justify-between md:justify-end space-x-4 shrink-0">
-                            <div class="text-right hidden sm:block">
-                                <p class="text-sm font-bold text-slate-800">Reference Guide</p>
-                                <p class="text-[11px] text-slate-400 font-medium">Updated 2026</p>
-                            </div>
-                            <div class="flex items-center space-x-2">
-                                <button class="bg-white border border-slate-200 text-slate-700 hover:bg-slate-50 px-3.5 py-2 rounded-xl transition text-xs font-medium shadow-sm flex items-center space-x-1.5">
-                                    <i class="fa-solid fa-book-medical text-slate-400"></i>
-                                    <span>View Toxin Checklist</span>
-                                </button>
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- Item 4: Emergency Pet First-Aid Instructions -->
-                    <div class="py-5 flex flex-col md:flex-row md:items-center justify-between gap-4 hover:bg-slate-50/60 transition -mx-6 px-6 rounded-lg">
-                        <div class="flex items-start space-x-4">
-                            <div class="w-11 h-11 rounded-xl bg-purple-50 text-brand-teal flex items-center justify-center shrink-0 mt-0.5 border border-purple-100">
-                                <i class="fa-solid fa-heart-pulse text-lg"></i>
-                            </div>
-                            <div>
-                                <div class="flex items-center space-x-2 flex-wrap gap-y-1">
-                                    <h4 class="font-semibold text-slate-900 text-base">Pet CPR & Choking Response Steps</h4>
-                                    <span class="text-[10px] bg-slate-100 text-slate-700 px-2 py-0.5 rounded-full font-semibold border border-slate-200">Interactive Guide</span>
-                                </div>
-                                <p class="text-xs text-slate-600 mt-1"><strong>CPR Protocol:</strong> 30 chest compressions followed by 2 rescue breaths for non-breathing pets.</p>
-                                <p class="text-xs text-slate-400 mt-1">Includes Heimlich maneuvers for dogs and cats</p>
-                            </div>
-                        </div>
-                        <div class="flex items-center justify-between md:justify-end space-x-4 shrink-0">
-                            <div class="text-right hidden sm:block">
-                                <p class="text-sm font-bold text-slate-800">Quick Reference</p>
-                                <p class="text-[11px] text-slate-400 font-medium">3 Step Diagram</p>
-                            </div>
-                            <div class="flex items-center space-x-2">
-                                <button class="bg-slate-100 hover:bg-slate-200 text-slate-700 px-3.5 py-2 rounded-xl transition text-xs font-semibold flex items-center space-x-1">
-                                    <i class="fa-solid fa-circle-play text-slate-500"></i>
-                                    <span>Watch Video Guide</span>
-                                </button>
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- Item 5: Specialized Pet Ambulance Transport -->
-                    <div class="py-5 flex flex-col md:flex-row md:items-center justify-between gap-4 hover:bg-slate-50/60 transition -mx-6 px-6 rounded-lg">
-                        <div class="flex items-start space-x-4">
-                            <div class="w-11 h-11 rounded-xl bg-slate-100 text-slate-700 flex items-center justify-center shrink-0 mt-0.5 border border-slate-200">
-                                <i class="fa-solid fa-van-shuttle text-lg"></i>
-                            </div>
-                            <div>
-                                <div class="flex items-center space-x-2 flex-wrap gap-y-1">
-                                    <h4 class="font-semibold text-slate-900 text-base">Urgent Pet Ambulance & Mobile Stretcher Service</h4>
-                                    <span class="text-[10px] bg-slate-100 text-slate-700 px-2 py-0.5 rounded-full font-semibold border border-slate-200">Dispatch Unit</span>
-                                </div>
-                                <p class="text-xs text-slate-600 mt-1"><strong>Service:</strong> Oxygen-equipped mobile transport for non-ambulatory or critically injured pets.</p>
-                                <p class="text-xs text-slate-400 mt-1">Coverage Area: Metro Region (15 min response time)</p>
-                            </div>
-                        </div>
-                        <div class="flex items-center justify-between md:justify-end space-x-4 shrink-0">
-                            <div class="text-right hidden sm:block">
-                                <p class="text-sm font-bold text-slate-800">Dispatch Ready</p>
-                                <p class="text-[11px] text-slate-400 font-medium">2 Units Active</p>
-                            </div>
-                            <div class="flex items-center space-x-2">
-                                <a href="tel:+254741088855" class="bg-white border border-slate-200 text-slate-700 hover:bg-slate-50 px-3.5 py-2 rounded-xl transition text-xs font-medium shadow-sm flex items-center space-x-1.5">
-                                    <i class="fa-solid fa-truck-medical text-rose-600"></i>
-                                    <span>Request Ambulance</span>
-                                </a>
-                            </div>
-                        </div>
-                    </div>
-
+                <!-- Footer Count -->
+                <div class="pt-5 border-t border-slate-100 flex items-center justify-between text-xs text-slate-500">
+                    <span id="resources-count-label">Showing 5 of 5 critical resources</span>
+                    <a href="tel:+254714802661" class="text-rose-600 font-semibold hover:underline">Need immediate help? Call 0714802661</a>
                 </div>
-
-                <!-- Footer Pagination & Info -->
-                <div class="pt-6 border-t border-slate-100 flex items-center justify-between text-xs text-slate-500">
-                    <span>Showing 5 of 5 critical resources</span>
-                    <div class="flex space-x-2">
-                        <button class="px-3 py-1.5 rounded-lg border border-slate-200 text-slate-400 cursor-not-allowed">Previous</button>
-                        <button class="px-3 py-1.5 rounded-lg border border-slate-200 text-slate-400 cursor-not-allowed">Next</button>
-                    </div>
-                </div>
-
             </div>
+
         </div>
     </main>
 
-    <!-- Mobile Menu Toggle Script -->
-    <script>
-        const btn = document.getElementById('mobile-menu-btn');
-        const menu = document.getElementById('mobile-menu');
-        const icon = btn.querySelector('i');
+    <!-- ========================================== -->
+    <!-- MODAL: TOXIN & POISON REFERENCE GUIDE      -->
+    <!-- ========================================== -->
+    <div id="toxin-modal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl shadow-2xl border border-slate-100 max-w-xl w-full max-h-[85vh] overflow-y-auto">
+            <div class="bg-amber-50 px-6 py-4 border-b border-amber-100 flex items-center justify-between sticky top-0 z-10">
+                <div class="flex items-center gap-2.5">
+                    <div class="w-9 h-9 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center">
+                        <i class="fa-solid fa-skull-crossbones text-sm"></i>
+                    </div>
+                    <div>
+                        <h3 class="font-bold text-slate-900 text-base">Common Pet Toxins &amp; Immediate Steps</h3>
+                        <p class="text-[11px] text-amber-800">Do NOT induce vomiting without speaking to a vet first</p>
+                    </div>
+                </div>
+                <button type="button" onclick="closeModal('toxin-modal')" class="text-slate-400 hover:text-slate-700 p-1.5 rounded-lg cursor-pointer" aria-label="Close modal">
+                    <i class="fa-solid fa-xmark text-lg"></i>
+                </button>
+            </div>
+            <div class="p-6 space-y-3 text-xs">
+                <div class="p-3.5 rounded-xl bg-rose-50 border border-rose-200 text-rose-800">
+                    <strong>First Rule:</strong> Remove your pet from the source, check roughly how much was eaten and when, keep any packaging/label, and call <strong>0714802661</strong> immediately.
+                </div>
+                <div class="grid sm:grid-cols-2 gap-3">
+                    <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-100">
+                        <h4 class="font-bold text-slate-900">Chocolate &amp; Caffeine</h4>
+                        <p class="text-slate-600 mt-1">Dark/baking chocolate is highest risk. Can cause vomiting, racing heart, restlessness, or seizures.</p>
+                    </div>
+                    <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-100">
+                        <h4 class="font-bold text-slate-900">Grapes, Raisins &amp; Xylitol</h4>
+                        <p class="text-slate-600 mt-1">Even small amounts of grapes/raisins risk acute kidney injury; xylitol (sugar-free gum) causes rapid blood sugar drop.</p>
+                    </div>
+                    <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-100">
+                        <h4 class="font-bold text-slate-900">Lilies (Especially Cats)</h4>
+                        <p class="text-slate-600 mt-1">Leaves, pollen, and vase water are severely toxic to cat kidneys. Seek emergency care even if exposure seems minor.</p>
+                    </div>
+                    <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-100">
+                        <h4 class="font-bold text-slate-900">Human Painkillers</h4>
+                        <p class="text-slate-600 mt-1">Paracetamol (extremely fatal to cats), ibuprofen, and aspirin can cause severe organ or GI damage.</p>
+                    </div>
+                    <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-100">
+                        <h4 class="font-bold text-slate-900">Rat Poison &amp; Pesticides</h4>
+                        <p class="text-slate-600 mt-1">Bring the exact container or photo of active ingredients—different rodenticides need different antidotes.</p>
+                    </div>
+                    <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-100">
+                        <h4 class="font-bold text-slate-900">Onions, Garlic &amp; Cleaners</h4>
+                        <p class="text-slate-600 mt-1">Alliums damage red blood cells over days. Bleach/detergents burn mouths—never force milk or induce vomiting.</p>
+                    </div>
+                </div>
+                <div class="pt-3 flex items-center justify-end gap-2">
+                    <button type="button" onclick="closeModal('toxin-modal'); openTriageModal('Toxin Ingestion Alert');" class="bg-rose-600 hover:bg-rose-700 text-white px-4 py-2 rounded-xl font-semibold cursor-pointer">Send Toxin Alert</button>
+                    <a href="tel:+254714802661" class="bg-brand-teal hover:bg-brand-tealDark text-white px-4 py-2 rounded-xl font-semibold">Call 0714802661</a>
+                </div>
+            </div>
+        </div>
+    </div>
 
-        btn.addEventListener('click', () => {
-            menu.classList.toggle('hidden');
-            // Toggle hamburger and close icon
-            if (menu.classList.contains('hidden')) {
-                icon.classList.remove('fa-xmark');
-                icon.classList.add('fa-bars');
-            } else {
-                icon.classList.remove('fa-bars');
-                icon.classList.add('fa-xmark');
+    <!-- ========================================== -->
+    <!-- MODAL: FIRST AID & CPR QUICK REFERENCE     -->
+    <!-- ========================================== -->
+    <div id="firstaid-modal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl shadow-2xl border border-slate-100 max-w-xl w-full max-h-[85vh] overflow-y-auto">
+            <div class="bg-purple-50 px-6 py-4 border-b border-purple-100 flex items-center justify-between sticky top-0 z-10">
+                <div class="flex items-center gap-2.5">
+                    <div class="w-9 h-9 rounded-xl bg-white text-brand-teal flex items-center justify-center border border-purple-200">
+                        <i class="fa-solid fa-heart-pulse text-sm"></i>
+                    </div>
+                    <div>
+                        <h3 class="font-bold text-slate-900 text-base">Pet First-Aid &amp; CPR Quick Steps</h3>
+                        <p class="text-[11px] text-slate-600">Stabilize safely while heading to veterinary care</p>
+                    </div>
+                </div>
+                <button type="button" onclick="closeModal('firstaid-modal')" class="text-slate-400 hover:text-slate-700 p-1.5 rounded-lg cursor-pointer" aria-label="Close modal">
+                    <i class="fa-solid fa-xmark text-lg"></i>
+                </button>
+            </div>
+            <div class="p-6 space-y-3 text-xs leading-relaxed">
+                <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-100">
+                    <h4 class="font-bold text-slate-900">1. Severe Bleeding</h4>
+                    <p class="text-slate-600 mt-1">Apply firm, steady pressure directly over the wound with a clean cloth or gauze for 3–5 minutes. Add new layers on top rather than lifting the first soaked pad.</p>
+                </div>
+                <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-100">
+                    <h4 class="font-bold text-slate-900">2. Choking</h4>
+                    <p class="text-slate-600 mt-1">Only remove an object if clearly visible and easy to grasp without pushing it deeper. Be cautious—panicked pets may bite unintentionally.</p>
+                </div>
+                <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-100">
+                    <h4 class="font-bold text-slate-900">3. Unresponsive &amp; Not Breathing (CPR Basics)</h4>
+                    <p class="text-slate-600 mt-1">Lay on the right side. Perform <strong>30 firm chest compressions</strong> (~100–120/min) followed by <strong>2 gentle rescue breaths</strong> (close mouth, breathe into nose until chest rises). Call a vet to take over immediately.</p>
+                </div>
+                <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-100">
+                    <h4 class="font-bold text-slate-900">4. Heatstroke</h4>
+                    <p class="text-slate-600 mt-1">Move to shade/cool area, offer small sips of water if alert, and wet paws/belly/neck with cool (never ice-cold) water while seeking vet evaluation.</p>
+                </div>
+                <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-100">
+                    <h4 class="font-bold text-slate-900">5. Safe Transport for Trauma</h4>
+                    <p class="text-slate-600 mt-1">Use a firm flat board, heavy blanket, or carrier to support the spine and limbs. Keep the pet warm and calm during transport.</p>
+                </div>
+                <div class="pt-3 flex items-center justify-end gap-2">
+                    <button type="button" onclick="closeModal('firstaid-modal')" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold cursor-pointer">Close</button>
+                    <a href="tel:+254714802661" class="bg-rose-600 hover:bg-rose-700 text-white px-4 py-2 rounded-xl font-semibold">Call 0714802661</a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ========================================== -->
+    <!-- OPTIONAL AUTH MODAL (Case 1 Guest Friendly) -->
+    <!-- ========================================== -->
+    <div id="auth-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden opacity-0 transition-opacity duration-300 flex items-center justify-center p-4">
+        <div id="auth-modal-panel" class="bg-white rounded-3xl border border-slate-100 shadow-2xl max-w-md w-full max-h-[90vh] overflow-y-auto p-6 sm:p-8 transform scale-95 transition-transform duration-300">
+            <div class="flex items-center justify-between pb-4 border-b border-slate-100">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-xl bg-brand-tealLight text-brand-teal flex items-center justify-center">
+                        <i class="fa-solid fa-paw text-lg"></i>
+                    </div>
+                    <div>
+                        <h3 id="auth-modal-title" class="text-lg font-bold text-slate-900">Optional Client Sign In</h3>
+                        <p id="auth-modal-subtitle" class="text-xs text-slate-500">Auto-fills your emergency contact info</p>
+                    </div>
+                </div>
+                <button id="auth-modal-close" type="button" aria-label="Close login modal" class="w-9 h-9 rounded-xl bg-slate-50 text-slate-500 hover:text-slate-800 border border-slate-200 flex items-center justify-center transition-colors cursor-pointer">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+
+            <div id="auth-active-banner" class="hidden mt-4 p-3.5 rounded-2xl bg-emerald-50 border border-emerald-200 flex items-center justify-between gap-3">
+                <div class="min-w-0">
+                    <p class="text-xs font-bold text-emerald-800 truncate" id="auth-active-user">Logged in</p>
+                    <p class="text-[11px] text-emerald-600 truncate" id="auth-active-meta">Details auto-filled below</p>
+                </div>
+                <button id="auth-logout-btn" type="button" class="px-3 py-1.5 rounded-xl bg-white text-rose-600 border border-rose-200 text-xs font-semibold hover:bg-rose-50 transition shrink-0 cursor-pointer">
+                    Sign Out
+                </button>
+            </div>
+
+            <div class="grid grid-cols-2 gap-1.5 bg-slate-100 p-1 rounded-2xl mt-5">
+                <button id="tab-login-btn" type="button" class="py-2 px-3 rounded-xl text-xs font-bold bg-white text-brand-teal shadow-sm transition cursor-pointer">Sign In</button>
+                <button id="tab-register-btn" type="button" class="py-2 px-3 rounded-xl text-xs font-bold text-slate-600 hover:text-slate-900 transition cursor-pointer">Create Account</button>
+            </div>
+
+            <form id="login-form" class="mt-5 space-y-4">
+                <div>
+                    <label for="login-username" class="block text-xs font-semibold text-slate-700 mb-1">Username or Email *</label>
+                    <input id="login-username" name="username" type="text" required autocomplete="username" placeholder="Enter your username or email" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-brand-teal">
+                </div>
+                <div>
+                    <label for="login-password" class="block text-xs font-semibold text-slate-700 mb-1">Password *</label>
+                    <div class="relative">
+                        <input id="login-password" name="password" type="password" required autocomplete="current-password" placeholder="Enter your password" class="w-full px-3.5 py-2.5 pr-10 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-brand-teal">
+                        <button type="button" data-toggle-pass="login-password" aria-label="Toggle password visibility" class="absolute inset-y-0 right-0 px-3 text-slate-400 hover:text-slate-600 cursor-pointer">
+                            <i class="fa-regular fa-eye text-sm"></i>
+                        </button>
+                    </div>
+                </div>
+                <div id="login-status" class="hidden rounded-xl p-3 text-xs font-medium"></div>
+                <button id="login-submit-btn" type="submit" class="w-full py-3 px-4 rounded-xl bg-brand-teal hover:bg-brand-tealDark text-white text-sm font-semibold shadow-md transition flex items-center justify-center gap-2 cursor-pointer">
+                    <i class="fa-solid fa-right-to-bracket"></i>
+                    <span>Sign In</span>
+                </button>
+            </form>
+
+            <form id="register-form" class="hidden mt-5 space-y-3.5">
+                <div class="grid sm:grid-cols-2 gap-3.5">
+                    <div>
+                        <label for="reg-username" class="block text-xs font-semibold text-slate-700 mb-1">Username *</label>
+                        <input id="reg-username" name="username" type="text" required autocomplete="username" placeholder="Choose username" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-brand-teal">
+                    </div>
+                    <div>
+                        <label for="reg-fullName" class="block text-xs font-semibold text-slate-700 mb-1">Full Name *</label>
+                        <input id="reg-fullName" name="fullName" type="text" required autocomplete="name" placeholder="Your full name" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-brand-teal">
+                    </div>
+                </div>
+                <div class="grid sm:grid-cols-2 gap-3.5">
+                    <div>
+                        <label for="reg-email" class="block text-xs font-semibold text-slate-700 mb-1">Email Address *</label>
+                        <input id="reg-email" name="email" type="email" required autocomplete="email" placeholder="you@example.com" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-brand-teal">
+                    </div>
+                    <div>
+                        <label for="reg-phone" class="block text-xs font-semibold text-slate-700 mb-1">Phone Number *</label>
+                        <input id="reg-phone" name="phone" type="tel" required autocomplete="tel" placeholder="+2547..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-brand-teal">
+                    </div>
+                </div>
+                <div>
+                    <label for="reg-password" class="block text-xs font-semibold text-slate-700 mb-1">Password *</label>
+                    <div class="relative">
+                        <input id="reg-password" name="password" type="password" required minlength="6" autocomplete="new-password" placeholder="Create password (min. 6 chars)" class="w-full px-3.5 py-2.5 pr-10 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-brand-teal">
+                        <button type="button" data-toggle-pass="reg-password" aria-label="Toggle password visibility" class="absolute inset-y-0 right-0 px-3 text-slate-400 hover:text-slate-600 cursor-pointer">
+                            <i class="fa-regular fa-eye text-sm"></i>
+                        </button>
+                    </div>
+                </div>
+                <div id="register-status" class="hidden rounded-xl p-3 text-xs font-medium"></div>
+                <button id="register-submit-btn" type="submit" class="w-full py-3 px-4 rounded-xl bg-brand-teal hover:bg-brand-tealDark text-white text-sm font-semibold shadow-md transition flex items-center justify-center gap-2 cursor-pointer">
+                    <i class="fa-solid fa-user-plus"></i>
+                    <span>Create Account</span>
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        const PEARLVETS_CONFIG = {
+            apiUrl: window.PEARLVETS_API_URL || localStorage.getItem('pearlvets_api_url') || 'https://script.google.com/macros/s/AKfycbx3iOIZQsRw_hQEGvYpCjh1RuTkQWPqATYXnaUarp1j_LAealHwhtlgrLfIKZH9YcCxXg/exec',
+            sourcePage: 'empov.html',
+            publicPhone: '0714802661',
+            publicPhoneTel: '+254714802661',
+            whatsappNumber: '254714802661',
+            publicEmail: 'pearlvets@gmail.com',
+            authSessionKey: 'pearlvets_auth_session_v1',
+            profileKey: 'pearlvets_client_profile',
+            alertsKey: 'pearlvets_emergency_alerts_v1'
+        };
+
+        async function postToPortAPI(payload) {
+            if (!PEARLVETS_CONFIG.apiUrl || !PEARLVETS_CONFIG.apiUrl.startsWith('https://')) {
+                throw new Error('PortAPI URL is not configured.');
             }
+            const response = await fetch(PEARLVETS_CONFIG.apiUrl, {
+                method: 'POST',
+                headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                body: JSON.stringify(Object.assign({ sourcePage: PEARLVETS_CONFIG.sourcePage }, payload))
+            });
+            const text = await response.text();
+            let result;
+            try {
+                result = JSON.parse(text);
+            } catch (_) {
+                if (!response.ok) throw new Error(`Server returned HTTP ${response.status}`);
+                result = { status: 'error', message: 'Invalid response from server.' };
+            }
+            if (result.status === 'error') {
+                throw new Error(result.message || 'Request failed.');
+            }
+            return result;
+        }
+
+        const PearlvetsAuth = {
+            getSession() {
+                try {
+                    const raw = sessionStorage.getItem(PEARLVETS_CONFIG.authSessionKey);
+                    if (raw) {
+                        const parsed = JSON.parse(raw);
+                        if (parsed && parsed.username && parsed.authenticated !== false) return parsed;
+                    }
+                    const legacyUser = sessionStorage.getItem('pearlvets_username');
+                    const legacyHash = sessionStorage.getItem('pearlvets_password_hash');
+                    if (legacyUser && legacyUser.trim() !== '') {
+                        return { authenticated: true, username: legacyUser.trim(), passwordHash: legacyHash || '' };
+                    }
+                } catch (_) {}
+                return null;
+            },
+            saveSession(sessionData) {
+                const normalized = {
+                    authenticated: true,
+                    username: (sessionData.username || '').trim(),
+                    passwordHash: (sessionData.passwordHash || '').trim(),
+                    fullName: (sessionData.fullName || '').trim(),
+                    email: (sessionData.email || '').trim(),
+                    phone: (sessionData.phone || '').trim(),
+                    role: (sessionData.role || 'client').trim(),
+                    loggedInAt: new Date().toISOString()
+                };
+                try {
+                    sessionStorage.setItem(PEARLVETS_CONFIG.authSessionKey, JSON.stringify(normalized));
+                    sessionStorage.setItem('pearlvets_username', normalized.username);
+                    if (normalized.passwordHash) sessionStorage.setItem('pearlvets_password_hash', normalized.passwordHash);
+                    localStorage.removeItem(PEARLVETS_CONFIG.authSessionKey);
+                    localStorage.removeItem('pearlvets_username');
+                    localStorage.removeItem('pearlvets_password_hash');
+                    sessionStorage.setItem(PEARLVETS_CONFIG.profileKey, JSON.stringify({
+                        clientName: normalized.fullName || '',
+                        email: normalized.email || '',
+                        phone: normalized.phone || ''
+                    }));
+                } catch (_) {}
+                return normalized;
+            },
+            clearSession() {
+                try {
+                    sessionStorage.removeItem(PEARLVETS_CONFIG.authSessionKey);
+                    sessionStorage.removeItem('pearlvets_username');
+                    sessionStorage.removeItem('pearlvets_password_hash');
+                    sessionStorage.removeItem(PEARLVETS_CONFIG.profileKey);
+                    localStorage.removeItem(PEARLVETS_CONFIG.authSessionKey);
+                    localStorage.removeItem('pearlvets_username');
+                    localStorage.removeItem('pearlvets_password_hash');
+                } catch (_) {}
+            },
+            async login(username, password) {
+                const res = await postToPortAPI({ action: 'login', username: String(username || '').trim(), password: String(password || '') });
+                if (res && res.authenticated) return this.saveSession(res);
+                throw new Error((res && res.message) || 'Invalid username or password.');
+            },
+            async register({ username, password, fullName, email, phone }) {
+                const res = await postToPortAPI({
+                    action: 'register',
+                    username: String(username || '').trim(),
+                    password: String(password || ''),
+                    fullName: String(fullName || '').trim(),
+                    email: String(email || '').trim(),
+                    phone: String(phone || '').trim()
+                });
+                if (res && res.authenticated) return this.saveSession(res);
+                throw new Error((res && res.message) || 'Registration failed.');
+            }
+        };
+        window.PearlvetsAuth = PearlvetsAuth;
+
+        const RESOURCES = [
+            {
+                id: 'hotline',
+                category: 'contact',
+                icon: 'fa-phone-volume',
+                iconWrap: 'bg-rose-50 text-rose-600 border-rose-100',
+                title: 'Direct Emergency Phone & WhatsApp Desk',
+                badges: [{ text: 'Priority', cls: 'bg-rose-50 text-rose-700 border-rose-200' }],
+                line1: '<strong>Direct Call / WhatsApp:</strong> 0714802661 • Email: pearlvets@gmail.com',
+                line2: 'Fastest way to alert Dr. Christopher Ngumu before travelling or requesting a house call.',
+                rightTop: '0714802661',
+                rightTopCls: 'text-rose-600',
+                rightSub: 'Call directly',
+                actionsHtml: `
+                    <a href="tel:+254714802661" class="bg-rose-600 hover:bg-rose-700 text-white px-4 py-2 rounded-xl transition text-xs font-semibold shadow-sm flex items-center gap-1.5"><i class="fa-solid fa-phone"></i><span>Call</span></a>
+                    <a href="https://wa.me/254714802661?text=URGENT%3A%20Pet%20emergency%20assistance%20needed." target="_blank" rel="noopener noreferrer" class="bg-emerald-50 border border-emerald-200 text-emerald-700 hover:bg-emerald-100 px-3 py-2 rounded-xl transition text-xs font-semibold flex items-center gap-1.5"><i class="fa-brands fa-whatsapp text-sm"></i><span>WhatsApp</span></a>`
+            },
+            {
+                id: 'virtual-triage',
+                category: 'triage',
+                icon: 'fa-video',
+                iconWrap: 'bg-purple-50 text-brand-teal border-purple-100',
+                title: 'Urgent Virtual Vet Triage Consultation',
+                badges: [{ text: 'Online Guidance', cls: 'bg-purple-50 text-brand-teal border-purple-200' }],
+                line1: '<strong>Service:</strong> Assess whether your pet can be stabilized at home or needs immediate in-person ER care.',
+                line2: 'Includes Google Meet, WhatsApp Video, or phone consultation options.',
+                rightTop: 'Dr. Christopher Ngumu',
+                rightTopCls: 'text-brand-teal',
+                rightSub: 'Login for portal',
+                actionsHtml: `
+                    <button type="button" onclick="openTriageModal('Urgent (Within 2 hrs)')" class="bg-brand-teal hover:bg-brand-tealDark text-white px-4 py-2 rounded-xl transition text-xs font-semibold shadow-sm cursor-pointer">Send Alert</button>
+                    <a href="virtcpov.html" class="bg-white border border-slate-200 text-slate-700 hover:bg-slate-50 px-3 py-2 rounded-xl transition text-xs font-medium">Video Call</a>`
+            },
+            {
+                id: 'toxin-guide',
+                category: 'toxins',
+                icon: 'fa-triangle-exclamation',
+                iconWrap: 'bg-amber-50 text-amber-600 border-amber-100',
+                title: 'Toxin Ingestion Guide: Chocolate, Xylitol, Lilies & Medications',
+                badges: [{ text: 'Reference Guide', cls: 'bg-amber-50 text-amber-700 border-amber-200' }],
+                line1: '<strong>Immediate Step:</strong> Do NOT induce vomiting without consulting a veterinarian first.',
+                line2: 'Common hazards: Dark Chocolate, Grapes/Raisins, Rat Poison, Lilies (Cats), Paracetamol/Ibuprofen.',
+                rightTop: 'Keep Packaging',
+                rightTopCls: 'text-slate-800',
+                rightSub: 'Note time eaten',
+                actionsHtml: `
+                    <button type="button" onclick="openModal('toxin-modal')" class="bg-white border border-slate-200 text-slate-700 hover:bg-slate-50 px-3.5 py-2 rounded-xl transition text-xs font-semibold shadow-sm flex items-center gap-1.5 cursor-pointer"><i class="fa-solid fa-book-medical text-slate-400"></i><span>View Toxin Guide</span></button>`
+            },
+            {
+                id: 'first-aid',
+                category: 'firstaid',
+                icon: 'fa-heart-pulse',
+                iconWrap: 'bg-purple-50 text-brand-teal border-purple-100',
+                title: 'Pet CPR, Choking, Bleeding & Heatstroke Steps',
+                badges: [{ text: 'Quick Reference', cls: 'bg-slate-100 text-slate-700 border-slate-200' }],
+                line1: '<strong>CPR Protocol:</strong> 30 firm chest compressions followed by 2 gentle rescue breaths for non-breathing pets.',
+                line2: 'Includes bleeding pressure, choking precautions, heatstroke cooling, and safe trauma transport.',
+                rightTop: 'First Aid',
+                rightTopCls: 'text-slate-800',
+                rightSub: 'Stabilize en route',
+                actionsHtml: `
+                    <button type="button" onclick="openModal('firstaid-modal')" class="bg-slate-100 hover:bg-slate-200 text-slate-700 px-3.5 py-2 rounded-xl transition text-xs font-semibold flex items-center gap-1.5 cursor-pointer"><i class="fa-solid fa-list-check text-slate-500"></i><span>Open Steps</span></button>`
+            },
+            {
+                id: 'mobile-visit',
+                category: 'triage',
+                icon: 'fa-house-medical',
+                iconWrap: 'bg-slate-100 text-slate-700 border-slate-200',
+                title: 'Urgent Home & Mobile Veterinary Stabilization',
+                badges: [{ text: 'Nairobi & Environs', cls: 'bg-slate-100 text-slate-700 border-slate-200' }],
+                line1: '<strong>Service:</strong> Call ahead to confirm vet availability for urgent house calls or referral to the nearest equipped ER clinic.',
+                line2: 'Ideal for non-ambulatory pets, anxious cats, or quick triage before transport.',
+                rightTop: 'Call Ahead',
+                rightTopCls: 'text-slate-800',
+                rightSub: 'Confirm ETA',
+                actionsHtml: `
+                    <a href="tel:+254714802661" class="bg-white border border-slate-200 text-slate-700 hover:bg-slate-50 px-3.5 py-2 rounded-xl transition text-xs font-semibold shadow-sm flex items-center gap-1.5"><i class="fa-solid fa-phone text-rose-600"></i><span>Check Availability</span></a>`
+            }
+        ];
+
+        const TABS = [
+            { id: 'all', label: 'All Services' },
+            { id: 'contact', label: 'Emergency Contact' },
+            { id: 'triage', label: 'Triage & Mobile' },
+            { id: 'toxins', label: 'Poison & Toxins' },
+            { id: 'firstaid', label: 'First Aid Guides' }
+        ];
+
+        let activeTab = 'all';
+        let searchQuery = '';
+
+        function escapeHtml(str) {
+            return String(str || '').replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[m]);
+        }
+
+        function renderTabs() {
+            const el = document.getElementById('resource-tabs');
+            if (!el) return;
+            el.innerHTML = TABS.map(t => {
+                const count = t.id === 'all' ? RESOURCES.length : RESOURCES.filter(r => r.category === t.id).length;
+                const active = activeTab === t.id;
+                return `<button type="button" data-tab="${t.id}" class="${active ? 'bg-brand-teal text-white shadow-sm' : 'bg-slate-100 hover:bg-slate-200 text-slate-600'} px-4 py-2 rounded-xl text-xs font-semibold transition whitespace-nowrap cursor-pointer">${t.label} (${count})</button>`;
+            }).join('');
+            el.querySelectorAll('[data-tab]').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    activeTab = btn.getAttribute('data-tab');
+                    renderTabs();
+                    renderResources();
+                });
+            });
+        }
+
+        function renderResources() {
+            const listEl = document.getElementById('resources-list');
+            const countEl = document.getElementById('resources-count-label');
+            if (!listEl) return;
+
+            const q = searchQuery.trim().toLowerCase();
+            const filtered = RESOURCES.filter(r => {
+                const matchesTab = activeTab === 'all' || r.category === activeTab;
+                const hay = `${r.title} ${r.line1} ${r.line2}`.toLowerCase();
+                return matchesTab && (!q || hay.includes(q));
+            });
+
+            if (countEl) countEl.textContent = `Showing ${filtered.length} of ${RESOURCES.length} critical resources`;
+
+            if (!filtered.length) {
+                listEl.innerHTML = `<p class="py-8 text-center text-xs text-slate-500">No resources match "${escapeHtml(searchQuery)}". Try clearing your search or call <strong>0714802661</strong> directly.</p>`;
+                return;
+            }
+
+            listEl.innerHTML = filtered.map(r => `
+                <div class="py-5 flex flex-col md:flex-row md:items-center justify-between gap-4 hover:bg-slate-50/60 transition -mx-6 px-6 rounded-lg">
+                    <div class="flex items-start gap-4">
+                        <div class="w-11 h-11 rounded-xl ${r.iconWrap} border flex items-center justify-center shrink-0 mt-0.5">
+                            <i class="fa-solid ${r.icon} text-lg"></i>
+                        </div>
+                        <div>
+                            <div class="flex items-center gap-2 flex-wrap">
+                                <h4 class="font-semibold text-slate-900 text-base">${r.title}</h4>
+                                ${r.badges.map(b => `<span class="text-[10px] ${b.cls} border px-2 py-0.5 rounded-full font-semibold">${b.text}</span>`).join('')}
+                            </div>
+                            <p class="text-xs text-slate-600 mt-1">${r.line1}</p>
+                            <p class="text-xs text-slate-400 mt-1">${r.line2}</p>
+                        </div>
+                    </div>
+                    <div class="flex items-center justify-between md:justify-end gap-4 shrink-0">
+                        <div class="text-right hidden sm:block">
+                            <p class="text-sm font-bold ${r.rightTopCls}">${r.rightTop}</p>
+                            <p class="text-[11px] text-slate-400 font-medium">${r.rightSub}</p>
+                        </div>
+                        <div class="flex items-center gap-2">${r.actionsHtml}</div>
+                    </div>
+                </div>`).join('');
+        }
+
+        function openModal(id) {
+            const el = document.getElementById(id);
+            if (el) el.classList.remove('hidden');
+        }
+        function closeModal(id) {
+            const el = document.getElementById(id);
+            if (el) el.classList.add('hidden');
+        }
+        function openTriageModal(urgency) {
+            const sel = document.getElementById('em-urgency');
+            if (sel && urgency) sel.value = urgency;
+            const section = document.getElementById('emergency-triage-section');
+            if (section) section.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            const firstInput = document.getElementById('em-clientName');
+            if (firstInput && !firstInput.value) setTimeout(() => firstInput.focus(), 400);
+        }
+
+        window.openModal = openModal;
+        window.closeModal = closeModal;
+        window.openTriageModal = openTriageModal;
+
+        function loadSessionAlerts() {
+            try { return JSON.parse(sessionStorage.getItem(PEARLVETS_CONFIG.alertsKey) || '[]') || []; } catch (_) { return []; }
+        }
+        function saveSessionAlerts(list) {
+            try { sessionStorage.setItem(PEARLVETS_CONFIG.alertsKey, JSON.stringify(list)); } catch (_) {}
+        }
+        function renderSessionAlerts() {
+            const alerts = loadSessionAlerts();
+            const wrap = document.getElementById('session-alerts-wrap');
+            const list = document.getElementById('session-alerts-list');
+            if (!wrap || !list) return;
+            if (!alerts.length) { wrap.classList.add('hidden'); return; }
+            wrap.classList.remove('hidden');
+            list.innerHTML = alerts.map(a => `
+                <div class="p-3 rounded-xl bg-rose-50/70 border border-rose-200 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs">
+                    <div>
+                        <strong class="text-rose-900">${escapeHtml(a.petName)}</strong>
+                        <span class="text-rose-400 mx-1">•</span>
+                        <span class="text-rose-800 font-semibold">${escapeHtml(a.urgency)}</span>
+                        <p class="text-[11px] text-slate-600 mt-0.5">${escapeHtml(a.symptoms)}</p>
+                    </div>
+                    <span class="text-[11px] font-semibold text-emerald-700 bg-white border border-emerald-200 px-2.5 py-1 rounded-lg shrink-0 self-start sm:self-center">
+                        <i class="fa-solid fa-check mr-1"></i>Sent ${escapeHtml(a.time)}
+                    </span>
+                </div>`).join('');
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            renderTabs();
+            renderResources();
+            renderSessionAlerts();
+
+            const searchEl = document.getElementById('resource-search');
+            if (searchEl) {
+                searchEl.addEventListener('input', (e) => {
+                    searchQuery = e.target.value || '';
+                    renderResources();
+                });
+            }
+
+            // Quick symptom chips append into textarea
+            const symptomsInput = document.getElementById('em-symptoms');
+            document.querySelectorAll('[data-symptom]').forEach(chip => {
+                chip.addEventListener('click', () => {
+                    const label = chip.getAttribute('data-symptom');
+                    chip.classList.toggle('bg-rose-600');
+                    chip.classList.toggle('text-white');
+                    chip.classList.toggle('border-rose-600');
+                    chip.classList.toggle('bg-slate-100');
+                    chip.classList.toggle('text-slate-700');
+                    if (symptomsInput) {
+                        const current = symptomsInput.value.trim();
+                        if (!current.toLowerCase().includes(label.toLowerCase())) {
+                            symptomsInput.value = current ? `${current}; ${label}` : label;
+                        }
+                    }
+                });
+            });
+
+            // Auto-fill helper from optional session
+            function syncSessionUI() {
+                const session = PearlvetsAuth.getSession();
+                const dot = document.getElementById('auth-status-dot');
+                const indicator = document.getElementById('guest-session-indicator');
+                const activeBanner = document.getElementById('auth-active-banner');
+                const activeUser = document.getElementById('auth-active-user');
+                const activeMeta = document.getElementById('auth-active-meta');
+
+                if (session && session.username) {
+                    const display = session.fullName || session.username;
+                    if (dot) dot.classList.remove('hidden');
+                    if (indicator) {
+                        indicator.innerHTML = `<i class="fa-solid fa-circle-check text-emerald-600 mr-1"></i>Signed in as ${escapeHtml(display)}`;
+                        indicator.className = 'text-[11px] font-semibold text-emerald-700 bg-emerald-50 border border-emerald-200 px-3 py-1.5 rounded-full shrink-0 self-start sm:self-center';
+                    }
+                    if (activeBanner) {
+                        activeBanner.classList.remove('hidden');
+                        activeUser.textContent = `${display} (@${session.username})`;
+                        activeMeta.textContent = session.email || 'Details auto-filled below';
+                    }
+                    const nameEl = document.getElementById('em-clientName');
+                    const phoneEl = document.getElementById('em-phone');
+                    const emailEl = document.getElementById('em-email');
+                    if (nameEl && !nameEl.value && session.fullName) nameEl.value = session.fullName;
+                    if (phoneEl && !phoneEl.value && session.phone) phoneEl.value = session.phone;
+                    if (emailEl && !emailEl.value && session.email) emailEl.value = session.email;
+                } else {
+                    if (dot) dot.classList.add('hidden');
+                    if (indicator) {
+                        indicator.textContent = 'Guest Access';
+                        indicator.className = 'text-[11px] font-semibold text-slate-500 bg-slate-100 px-3 py-1.5 rounded-full shrink-0 self-start sm:self-center';
+                    }
+                    if (activeBanner) activeBanner.classList.add('hidden');
+                }
+            }
+
+            // Emergency Form Submission (routes to 'Emergency Care' sheet tab!)
+            const emForm = document.getElementById('emergency-form');
+            const emStatus = document.getElementById('emergency-status');
+            const emSubmitBtn = document.getElementById('emergency-submit-btn');
+
+            if (emForm) {
+                emForm.addEventListener('submit', async (e) => {
+                    e.preventDefault();
+                    emStatus.className = 'hidden rounded-xl p-4 text-xs font-medium';
+                    const fd = new FormData(emForm);
+                    const session = PearlvetsAuth.getSession() || {};
+
+                    const clientName = (fd.get('clientName') || '').toString().trim();
+                    const phone = (fd.get('phone') || '').toString().trim();
+                    const email = (fd.get('email') || '').toString().trim();
+                    const petName = (fd.get('petName') || '').toString().trim();
+                    const petSpecies = (fd.get('petSpecies') || '').toString().trim();
+                    const serviceFocus = (fd.get('serviceFocus') || 'Critical / Immediate').toString().trim();
+                    const redFlagSymptoms = (fd.get('redFlagSymptoms') || '').toString().trim();
+                    const toxinOrTrauma = (fd.get('toxinOrTrauma') || '').toString().trim();
+                    const notes = (fd.get('notes') || '').toString().trim();
+
+                    emSubmitBtn.disabled = true;
+                    const prev = emSubmitBtn.innerHTML;
+                    emSubmitBtn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i><span>Sending urgent alert...</span>';
+
+                    try {
+                        await postToPortAPI({
+                            type: 'emergency',
+                            sourcePage: 'empov.html',
+                            clientName,
+                            phone,
+                            email,
+                            petName,
+                            petSpecies,
+                            serviceFocus,
+                            redFlagSymptoms,
+                            toxinOrTrauma,
+                            notes,
+                            username: session.username || '',
+                            passwordHash: session.passwordHash || ''
+                        });
+
+                        const alerts = loadSessionAlerts();
+                        alerts.unshift({
+                            petName: `${petName} (${petSpecies})`,
+                            urgency: serviceFocus,
+                            symptoms: redFlagSymptoms,
+                            time: new Date().toLocaleTimeString('en-KE', { hour: '2-digit', minute: '2-digit' })
+                        });
+                        saveSessionAlerts(alerts);
+                        renderSessionAlerts();
+
+                        const waMsg = encodeURIComponent(
+                            `URGENT EMERGENCY ALERT (${serviceFocus})\nPet: ${petName} (${petSpecies})\nOwner: ${clientName} (${phone})\nSymptoms: ${redFlagSymptoms}` +
+                            (toxinOrTrauma ? `\nToxin/Trauma: ${toxinOrTrauma}` : '') +
+                            (notes ? `\nLocation/Notes: ${notes}` : '')
+                        );
+
+                        emStatus.innerHTML = `
+                            <p class="font-bold text-emerald-800">Urgent triage alert logged to Emergency Care!</p>
+                            <p class="text-emerald-700 mt-1">Our clinic email has been notified${email ? ' and a receipt was sent to your email' : ''}. For immediate life-threatening care, call or WhatsApp right now:</p>
+                            <div class="flex flex-wrap gap-2 mt-3">
+                                <a href="tel:${PEARLVETS_CONFIG.publicPhoneTel}" class="bg-rose-600 hover:bg-rose-700 text-white px-4 py-2 rounded-xl font-bold inline-flex items-center gap-1.5"><i class="fa-solid fa-phone"></i><span>Call ${PEARLVETS_CONFIG.publicPhone}</span></a>
+                                <a href="https://wa.me/${PEARLVETS_CONFIG.whatsappNumber}?text=${waMsg}" target="_blank" rel="noopener noreferrer" class="bg-emerald-600 hover:bg-emerald-700 text-white px-4 py-2 rounded-xl font-bold inline-flex items-center gap-1.5"><i class="fa-brands fa-whatsapp text-sm"></i><span>Send Details on WhatsApp</span></a>
+                            </div>`;
+                        emStatus.className = 'rounded-xl p-4 text-xs font-medium bg-emerald-50 border border-emerald-200';
+                        emForm.reset();
+                        syncSessionUI();
+                    } catch (err) {
+                        emStatus.innerHTML = `Could not submit online (${escapeHtml(err.message)}). <strong>Please call <a href="tel:${PEARLVETS_CONFIG.publicPhoneTel}" class="underline">${PEARLVETS_CONFIG.publicPhone}</a> or WhatsApp immediately.</strong>`;
+                        emStatus.className = 'rounded-xl p-4 text-xs font-medium bg-rose-50 text-rose-800 border border-rose-200';
+                    } finally {
+                        emSubmitBtn.disabled = false;
+                        emSubmitBtn.innerHTML = prev;
+                    }
+                });
+            }
+
+            // Menu Toggle (open access, no auth gate!)
+            const btn = document.getElementById('mobile-menu-btn');
+            const menu = document.getElementById('mobile-menu');
+            const icon = btn ? btn.querySelector('i') : null;
+            if (btn && menu && icon) {
+                btn.addEventListener('click', () => {
+                    menu.classList.toggle('hidden');
+                    icon.classList.toggle('fa-bars', menu.classList.contains('hidden'));
+                    icon.classList.toggle('fa-xmark', !menu.classList.contains('hidden'));
+                });
+            }
+
+            // Optional Auth Modal Logic
+            const authModal = document.getElementById('auth-modal');
+            const authModalPanel = document.getElementById('auth-modal-panel');
+            const authTrigger = document.getElementById('auth-modal-trigger');
+            const authClose = document.getElementById('auth-modal-close');
+            const tabLogin = document.getElementById('tab-login-btn');
+            const tabRegister = document.getElementById('tab-register-btn');
+            const loginForm = document.getElementById('login-form');
+            const registerForm = document.getElementById('register-form');
+            const loginStatus = document.getElementById('login-status');
+            const registerStatus = document.getElementById('register-status');
+            const logoutBtn = document.getElementById('auth-logout-btn');
+
+            function setAuthMode(mode) {
+                const isReg = mode === 'register';
+                tabRegister.className = isReg ? 'py-2 px-3 rounded-xl text-xs font-bold bg-white text-brand-teal shadow-sm transition cursor-pointer' : 'py-2 px-3 rounded-xl text-xs font-bold text-slate-600 hover:text-slate-900 transition cursor-pointer';
+                tabLogin.className = !isReg ? 'py-2 px-3 rounded-xl text-xs font-bold bg-white text-brand-teal shadow-sm transition cursor-pointer' : 'py-2 px-3 rounded-xl text-xs font-bold text-slate-600 hover:text-slate-900 transition cursor-pointer';
+                registerForm.classList.toggle('hidden', !isReg);
+                loginForm.classList.toggle('hidden', isReg);
+            }
+            function openAuthModal() {
+                setAuthMode('login');
+                authModal.classList.remove('hidden');
+                setTimeout(() => { authModal.classList.remove('opacity-0'); authModalPanel.classList.remove('scale-95'); }, 10);
+            }
+            function closeAuthModal() {
+                authModalPanel.classList.add('scale-95');
+                authModal.classList.add('opacity-0');
+                setTimeout(() => authModal.classList.add('hidden'), 300);
+            }
+
+            if (authTrigger) authTrigger.addEventListener('click', openAuthModal);
+            if (authClose) authClose.addEventListener('click', closeAuthModal);
+            if (authModal) authModal.addEventListener('click', (e) => { if (e.target === authModal) closeAuthModal(); });
+            if (tabLogin) tabLogin.addEventListener('click', () => setAuthMode('login'));
+            if (tabRegister) tabRegister.addEventListener('click', () => setAuthMode('register'));
+
+            document.querySelectorAll('[data-toggle-pass]').forEach(tb => {
+                tb.addEventListener('click', () => {
+                    const inp = document.getElementById(tb.getAttribute('data-toggle-pass'));
+                    const ic = tb.querySelector('i');
+                    if (!inp) return;
+                    const show = inp.type === 'password';
+                    inp.type = show ? 'text' : 'password';
+                    if (ic) { ic.classList.toggle('fa-eye', !show); ic.classList.toggle('fa-eye-slash', show); }
+                });
+            });
+
+            if (logoutBtn) {
+                logoutBtn.addEventListener('click', () => {
+                    PearlvetsAuth.clearSession();
+                    syncSessionUI();
+                    closeAuthModal();
+                });
+            }
+
+            if (loginForm) {
+                loginForm.addEventListener('submit', async (e) => {
+                    e.preventDefault();
+                    const fd = new FormData(loginForm);
+                    try {
+                        await PearlvetsAuth.login(fd.get('username'), fd.get('password'));
+                        loginForm.reset();
+                        syncSessionUI();
+                        closeAuthModal();
+                    } catch (err) {
+                        loginStatus.textContent = err.message || 'Invalid credentials.';
+                        loginStatus.className = 'rounded-xl p-3 text-xs font-medium bg-rose-50 text-rose-700 border border-rose-200';
+                    }
+                });
+            }
+
+            if (registerForm) {
+                registerForm.addEventListener('submit', async (e) => {
+                    e.preventDefault();
+                    const fd = new FormData(registerForm);
+                    try {
+                        await PearlvetsAuth.register({
+                            username: fd.get('username'),
+                            fullName: fd.get('fullName'),
+                            email: fd.get('email'),
+                            phone: fd.get('phone'),
+                            password: fd.get('password')
+                        });
+                        registerForm.reset();
+                        syncSessionUI();
+                        closeAuthModal();
+                    } catch (err) {
+                        registerStatus.textContent = err.message || 'Unable to register.';
+                        registerStatus.className = 'rounded-xl p-3 text-xs font-medium bg-rose-50 text-rose-700 border border-rose-200';
+                    }
+                });
+            }
+
+            document.addEventListener('keydown', (e) => {
+                if (e.key === 'Escape') {
+                    closeAuthModal();
+                    closeModal('toxin-modal');
+                    closeModal('firstaid-modal');
+                }
+            });
+
+            syncSessionUI();
+            window.addEventListener('pageshow', syncSessionUI);
         });
     </script>
 </body>
