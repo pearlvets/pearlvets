@@ -4,627 +4,361 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Pet Profile - My Pets | Pearlvets</title>
-    
-    <!-- Tailwind CSS -->
-    <script src="https://cdn.tailwindcss.com"></script>
-    
-    <!-- Font Awesome Icons -->
-    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
-    
-    <!-- Google Fonts -->
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link rel="stylesheet" href="style.css">
 
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        brand: {
+                            teal: '#8f1eae',
+                            tealDark: '#6f1488',
+                            tealLight: '#f5e8ff',
+                            bgLight: '#f8fafc',
+                            cardBg: '#ffffff',
+                            textDark: '#0f172a',
+                            textMuted: '#64748b'
+                        }
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
     <style>
         body {
-            font-family: 'Inter', sans-serif;
             background-color: #f8fafc;
+            color: #0f172a;
         }
-
-        /* Design system color definitions */
-        .text-brand-teal {
-            color: #8f1eae;
-        }
-        
-        .bg-brand-teal {
-            background-color: #8f1eae;
-        }
-        
-        .bg-brand-tealhover:hover {
-            background-color: #781893;
-        }
-
         .bg-brand-mint {
-            background-color: #f8f0fc;
+            background-color: #fbf2fc;
         }
-
-        .border-brand-teal {
-            border-color: #8f1eae;
-        }
-
         .custom-card {
             background: #ffffff;
             border-radius: 1.25rem;
             box-shadow: 0 4px 15px rgba(0, 0, 0, 0.03);
-            border: 1px solid rgba(0, 0, 0, 0.03);
+            border: 1px solid rgba(15, 23, 42, 0.06);
         }
-
         .input-field {
             width: 100%;
-            padding: 0.75rem 1rem;
+            padding: 0.65rem 0.9rem;
             border-radius: 0.75rem;
             border: 1px solid #e2e8f0;
             outline: none;
             transition: all 0.2s ease;
+            background-color: #ffffff;
         }
         .input-field:focus {
             border-color: #8f1eae;
-            box-shadow: 0 0 0 3px rgba(143, 30, 174, 0.1);
+            box-shadow: 0 0 0 3px rgba(143, 30, 174, 0.12);
         }
-
-        /* Modal Overlay Styling */
-        .modal-backdrop {
-            background-color: rgba(15, 23, 42, 0.5);
-            backdrop-filter: blur(4px);
+        .hide-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .hide-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+        /* Locked state when viewing petpov.html without an active tab login session */
+        body.auth-locked #protected-page-shell {
+            filter: blur(8px);
+            pointer-events: none;
+            user-select: none;
+        }
+        @media print {
+            nav, .global-floating-book-btn, .no-print, #auth-modal, #add-pet-modal, #edit-pet-modal, #manage-pets-modal {
+                display: none !important;
+            }
+            body {
+                background: #ffffff !important;
+            }
+            #protected-page-shell {
+                filter: none !important;
+                pointer-events: auto !important;
+            }
+            .custom-card {
+                box-shadow: none !important;
+                border: 1px solid #cbd5e1 !important;
+                break-inside: avoid;
+            }
         }
     </style>
 </head>
-<body class="min-h-screen flex flex-col text-slate-800">
+<body class="auth-locked font-sans antialiased min-h-screen flex flex-col selection:bg-brand-teal selection:text-white">
 
-    <!-- Light Navigation Header -->
-    <nav class="bg-white sticky top-0 z-40 shadow-sm border-b border-slate-100 relative">
-        <div class="max-w-[90rem] mx-auto px-4 sm:px-6 py-2 flex justify-between items-center gap-4">
-            
-            <!-- Logo (Fixed height 72px) -->
-            <a href="index.html" class="flex items-center shrink-0"> 
-                <img src="images/logo.png" alt="Pearlvets Logo" class="h-[72px] w-auto object-contain"> 
-            </a>
+    <!-- Protected Page Shell (Blurred & locked while unauthenticated) -->
+    <div id="protected-page-shell" class="min-h-screen flex flex-col">
 
-            <!-- Header Action Items: User Avatar & Universal Hamburger Button -->
-            <div class="flex items-center space-x-2.5 sm:space-x-3 shrink-0">
-                <!-- User Profile Avatar -->
-                <div class="w-10 h-10 rounded-full bg-slate-100 text-slate-500 flex items-center justify-center cursor-pointer hover:bg-slate-200 transition shrink-0">
-                    <i class="fa-solid fa-user text-base"></i>
-                </div>
+        <!-- Light Navigation Header -->
+        <nav class="bg-white sticky top-0 z-40 shadow-sm border-b border-slate-100 relative">
+            <div class="max-w-[90rem] mx-auto px-4 sm:px-6 py-2 flex justify-between items-center gap-4">
 
-                <!-- Hamburger Menu Button (Visible across ALL screen sizes) -->
-                <button id="mobile-menu-btn" aria-label="Toggle Navigation Menu" class="p-2.5 rounded-xl text-slate-700 bg-slate-100 hover:bg-slate-200 hover:text-brand-teal focus:outline-none transition flex items-center justify-center shrink-0">
-                    <i class="fa-solid fa-bars text-xl sm:text-2xl"></i>
-                </button>
-            </div>
-        </div>
+                <!-- Logo (Fixed height 72px) -->
+                <a href="index.html" class="flex items-center shrink-0">
+                    <img src="images/logo.png" alt="Pearlvets Logo" class="h-[72px] w-auto object-contain">
+                </a>
 
-        <!-- Universal Collapsible Centered & Scrollable Menu Dropdown -->
-        <div id="mobile-menu" class="hidden bg-white border-t border-slate-100 px-4 sm:px-8 py-6 absolute top-full left-0 w-full shadow-2xl z-50 max-h-[calc(100vh-90px)] overflow-y-auto">
-            <div class="max-w-3xl mx-auto space-y-6 text-center flex flex-col items-center pb-12">
-                
-                <!-- 24/7 Hotline Call CTA inside menu dropdown -->
-                <div class="pb-4 border-b border-slate-100 w-full flex flex-col items-center justify-center gap-2 text-center">
-                    <a href="virtcpov.html" class="bg-rose-600 hover:bg-rose-700 text-white px-6 py-3 rounded-xl transition font-semibold text-sm shadow-sm flex items-center justify-center space-x-2 w-full sm:w-auto">
-                        <i class="fa-solid fa-phone-volume"></i>
-                        <span>24/7 Hotline Consultation</span>
-                    </a>
-                    <span class="text-xs text-slate-400">Pearlvets Quick Navigation</span>
-                </div>
+                <!-- Header Action Items: User Avatar & Universal Hamburger Button -->
+                <div class="flex items-center space-x-2.5 sm:space-x-3 shrink-0">
+                    <!-- User Profile Avatar (Opens Login / Registration Modal) -->
+                    <button id="auth-modal-trigger" type="button" class="relative w-10 h-10 rounded-full bg-slate-100 text-slate-600 flex items-center justify-center cursor-pointer hover:bg-brand-tealLight hover:text-brand-teal transition shrink-0 focus:outline-none focus:ring-2 focus:ring-brand-teal" title="Sign In or Register">
+                        <i class="fa-solid fa-user text-base"></i>
+                        <span id="auth-status-dot" class="hidden absolute top-0.5 right-0.5 w-2.5 h-2.5 rounded-full bg-emerald-500 ring-2 ring-white"></span>
+                    </button>
 
-                <!-- Navigation Links Grid (Centered Content) -->
-                <div class="w-full grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-2 text-slate-600 text-sm font-medium text-center">
-                    <a href="index.html" class="hover:text-brand-teal transition p-3 rounded-xl hover:bg-slate-50 block text-center">Home</a>
-                    <a href="about.html" class="hover:text-brand-teal transition p-3 rounded-xl hover:bg-slate-50 block text-center">About</a>
-                    <a href="services.html" class="hover:text-brand-teal transition p-3 rounded-xl hover:bg-slate-50 block text-center">Services</a>
-                    <a href="virthosp.html" class="hover:text-brand-teal transition p-3 rounded-xl hover:bg-slate-50 block text-center">Virtual Hospital</a>
-                    <a href="medrpov.html" class="hover:text-brand-teal transition p-3 rounded-xl hover:bg-slate-50 block text-center">Medical Records</a>
-                    <a href="virtcpov.html" class="hover:text-brand-teal transition p-3 rounded-xl hover:bg-slate-50 block text-center">Virtual Consultations</a>
-                    <a href="bookpov.html" class="hover:text-brand-teal transition p-3 rounded-xl hover:bg-slate-50 block text-center">Book Appointments</a>
-                    
-                    <!-- Highlighted active page link for Pet Profile -->
-                    <a href="petpov.html" class="text-brand-teal font-semibold transition p-3 rounded-xl bg-brand-mint flex items-center justify-center space-x-2 text-center">
-                        <span class="w-2 h-2 rounded-full bg-brand-teal"></span>
-                        <span>Pet Profile</span>
-                    </a>
-                    
-                    <a href="prepov.html" class="hover:text-brand-teal transition p-3 rounded-xl hover:bg-slate-50 block text-center">Prescriptions</a>
-                    <a href="lapov.html" class="hover:text-brand-teal transition p-3 rounded-xl hover:bg-slate-50 block text-center">Lab Results</a>
-                    <a href="vapov.html" class="hover:text-brand-teal transition p-3 rounded-xl hover:bg-slate-50 block text-center">Vaccinations</a>
-                    <a href="repov.html" class="hover:text-brand-teal transition p-3 rounded-xl hover:bg-slate-50 block text-center">Reminders</a>
-                    <a href="empov.html" class="text-rose-600 hover:text-rose-700 transition p-3 rounded-xl hover:bg-rose-50 flex items-center justify-center space-x-2 font-semibold text-center">
-                        <i class="fa-solid fa-triangle-exclamation text-xs"></i>
-                        <span>Emergency Help</span>
-                    </a>
-                    <a href="bipov.html" class="hover:text-brand-teal transition p-3 rounded-xl hover:bg-slate-50 block text-center">Payments</a>
-                    <a href="contact.html" class="hover:text-brand-teal transition p-3 rounded-xl hover:bg-slate-50 block text-center">Contact</a>
+                    <!-- Hamburger Menu Button (Visible across ALL screen sizes) -->
+                    <button id="mobile-menu-btn" type="button" aria-label="Toggle Navigation Menu" class="p-2.5 rounded-xl text-slate-700 bg-slate-100 hover:bg-slate-200 hover:text-brand-teal focus:outline-none transition flex items-center justify-center shrink-0">
+                        <i class="fa-solid fa-bars text-xl sm:text-2xl"></i>
+                    </button>
                 </div>
             </div>
-        </div>
-    </nav>
-    <!-- Global Floating Book Appointment Button -->
-<a href="bookpov.html" class="global-floating-book-btn" aria-label="Book an Appointment with PearlVets">
-    <i class="fa-regular fa-calendar-check"></i> Book Appointment
-</a>
 
-    <!-- Main Content Container -->
-    <main class="flex-grow p-4 sm:p-6">
-        <div class="max-w-5xl mx-auto space-y-6">
-            
-            <!-- Pet Selector & Management Bar -->
-            <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-100 flex flex-col md:flex-row md:items-center justify-between gap-4">
-                
-                <!-- Registered Pets List / Active Pet Tabs -->
-                <div class="flex items-center space-x-2 overflow-x-auto pb-1 md:pb-0 scrollbar-none">
-                    <span class="text-xs font-bold text-slate-400 uppercase tracking-wider whitespace-nowrap mr-1">My Pets (3):</span>
-                    
-                    <!-- Pet 1 (Active) -->
-                    <button class="bg-brand-teal text-white px-4 py-2 rounded-xl text-xs font-semibold flex items-center space-x-2 shadow-sm shrink-0 border border-brand-teal">
-                        <i class="fa-solid fa-dog text-sm"></i>
-                        <span>Luna</span>
-                        <span class="bg-[#8f1eae] text-white text-[10px] font-bold px-1.5 py-0.2 rounded-full border border-white/30">Selected</span>
-                    </button>
-                    
-                    <!-- Pet 2 -->
-                    <button class="bg-slate-50 border border-slate-200 text-slate-700 hover:bg-slate-100 px-4 py-2 rounded-xl text-xs font-medium flex items-center space-x-2 shrink-0 transition">
-                        <i class="fa-solid fa-cat text-slate-400"></i>
-                        <span>Buddy</span>
-                    </button>
+            <!-- Universal Collapsible Centered & Scrollable Menu Dropdown -->
+            <div id="mobile-menu" class="hidden bg-white border-t border-slate-100 px-4 sm:px-8 py-6 absolute top-full left-0 w-full shadow-2xl z-50 max-h-[calc(100vh-90px)] overflow-y-auto">
+                <div class="max-w-3xl mx-auto space-y-6 text-center flex flex-col items-center pb-12">
 
-                    <!-- Pet 3 -->
-                    <button class="bg-slate-50 border border-slate-200 text-slate-700 hover:bg-slate-100 px-4 py-2 rounded-xl text-xs font-medium flex items-center space-x-2 shrink-0 transition">
-                        <i class="fa-solid fa-paw text-slate-400"></i>
-                        <span>Max</span>
-                    </button>
-                </div>
-
-                <!-- Pet Management Buttons (Add / Remove / Manage) -->
-                <div class="flex items-center space-x-2 shrink-0 border-t md:border-t-0 pt-3 md:pt-0 border-slate-100">
-                    <button onclick="openModal('add-pet-modal')" class="bg-brand-teal bg-brand-tealhover text-white font-medium text-xs px-3.5 py-2 rounded-xl transition shadow-sm flex items-center space-x-1.5">
-                        <i class="fa-solid fa-plus text-xs"></i>
-                        <span>Add New Pet</span>
-                    </button>
-                    
-                    <button onclick="openModal('manage-pets-modal')" class="bg-slate-100 hover:bg-slate-200 text-slate-700 font-medium text-xs px-3.5 py-2 rounded-xl transition flex items-center space-x-1.5">
-                        <i class="fa-solid fa-sliders text-slate-500 text-xs"></i>
-                        <span>Manage & Remove</span>
-                    </button>
-                </div>
-
-            </div>
-
-            <!-- Active Pet Overview Header Card (Luna) -->
-            <div class="custom-card p-6 md:p-8 bg-gradient-to-r from-white via-slate-50/50 to-purple-50/30 relative overflow-hidden">
-                <div class="flex flex-col md:flex-row items-start md:items-center justify-between gap-6 relative z-10">
-                    
-                    <div class="flex flex-col sm:flex-row items-start sm:items-center space-y-4 sm:space-y-0 sm:space-x-6">
-                        <!-- Pet Photo -->
-                        <div class="relative">
-                            <div class="w-28 h-28 rounded-2xl bg-slate-200 overflow-hidden border-4 border-white shadow-md flex items-center justify-center text-slate-400">
-                                <img src="https://images.unsplash.com/photo-1552053831-71594a27632d?auto=format&fit=crop&q=80&w=300" alt="Luna Golden Retriever" class="w-full h-full object-cover">
-                            </div>
-                            <span class="absolute -bottom-2 -right-2 bg-[#8f1eae] text-white w-7 h-7 rounded-full border-2 border-white flex items-center justify-center text-xs" title="Health Status: Excellent">
-                                <i class="fa-solid fa-check"></i>
-                            </span>
-                        </div>
-
-                        <!-- Core Details -->
-                        <div>
-                            <div class="flex items-center space-x-3 flex-wrap gap-y-1">
-                                <h1 class="text-2xl sm:text-3xl font-bold text-slate-900">Luna</h1>
-                                <span class="bg-brand-mint text-brand-teal border border-purple-200 text-xs font-bold px-3 py-0.5 rounded-full">Golden Retriever</span>
-                                <span class="bg-purple-50 text-[#8f1eae] border border-purple-200 text-xs font-semibold px-2.5 py-0.5 rounded-full">Healthy</span>
-                            </div>
-                            <p class="text-xs text-slate-500 mt-1 font-medium">3 Years 4 Months • Female (Spayed) • Canine</p>
-                            
-                            <!-- Badges -->
-                            <div class="flex flex-wrap items-center gap-2 mt-3">
-                                <span class="bg-slate-100 text-slate-700 text-[11px] font-medium px-2.5 py-1 rounded-lg flex items-center space-x-1.5">
-                                    <i class="fa-solid fa-microchip text-brand-teal"></i>
-                                    <span>Chip ID: <strong>98514109283</strong></span>
-                                </span>
-                                <span class="bg-slate-100 text-slate-700 text-[11px] font-medium px-2.5 py-1 rounded-lg flex items-center space-x-1.5">
-                                    <i class="fa-solid fa-shield-heart text-rose-500"></i>
-                                    <span>Insurance: <strong>Trupanion Active</strong></span>
-                                </span>
-                                <span class="bg-slate-100 text-slate-700 text-[11px] font-medium px-2.5 py-1 rounded-lg flex items-center space-x-1.5">
-                                    <i class="fa-solid fa-id-card text-amber-500"></i>
-                                    <span>Rabies Tag: <strong>#2026-8821</strong></span>
-                                </span>
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- Quick Action Column -->
-                    <div class="w-full md:w-auto flex flex-col sm:flex-row md:flex-col gap-2 shrink-0">
-                        <a href="virthosp.html" class="w-full text-center bg-brand-teal bg-brand-tealhover text-white px-5 py-2.5 rounded-xl transition text-xs font-semibold shadow-sm flex items-center justify-center space-x-2">
-                            <i class="fa-solid fa-calendar-check"></i>
-                            <span>Book Consultation</span>
+                    <!-- 24/7 Hotline Call CTA inside menu dropdown -->
+                    <div class="pb-4 border-b border-slate-100 w-full flex flex-col items-center justify-center gap-2 text-center">
+                        <a href="virtcpov.html" class="bg-rose-600 hover:bg-rose-700 text-white px-6 py-3 rounded-xl transition font-semibold text-sm shadow-sm flex items-center justify-center space-x-2 w-full sm:w-auto">
+                            <i class="fa-solid fa-phone-volume"></i>
+                            <span>24/7 Hotline Consultation</span>
                         </a>
-                        <a href="emergency.html" class="w-full text-center bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 px-5 py-2.5 rounded-xl transition text-xs font-bold flex items-center justify-center space-x-2">
-                            <i class="fa-solid fa-kit-medical"></i>
-                            <span>Emergency Triage</span>
+                        <span class="text-xs text-slate-400">Pearlvets Quick Navigation</span>
+                    </div>
+
+                    <!-- Navigation Links Grid (Centered Content) -->
+                    <div class="w-full grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-2 text-slate-600 text-sm font-medium text-center">
+                        <a href="index.html" class="hover:text-brand-teal transition p-3 rounded-xl hover:bg-slate-50 block text-center">Home</a>
+                        <a href="about.html" class="hover:text-brand-teal transition p-3 rounded-xl hover:bg-slate-50 block text-center">About</a>
+                        <a href="services.html" class="hover:text-brand-teal transition p-3 rounded-xl hover:bg-slate-50 block text-center">Services</a>
+                        <a href="virthosp.html" class="hover:text-brand-teal transition p-3 rounded-xl hover:bg-slate-50 block text-center">Virtual Hospital</a>
+                        <a href="bookpov.html" class="hover:text-brand-teal transition p-3 rounded-xl hover:bg-slate-50 block text-center">Book Appointments</a>
+                        <a href="medrpov.html" class="hover:text-brand-teal transition p-3 rounded-xl hover:bg-slate-50 block text-center">Medical Records</a>
+                        <a href="virtcpov.html" class="hover:text-brand-teal transition p-3 rounded-xl hover:bg-slate-50 block text-center">Virtual Consultations</a>
+
+                        <!-- Highlighted active page link for Pet Profile -->
+                        <a href="petpov.html" class="text-brand-teal font-semibold transition p-3 rounded-xl bg-brand-mint flex items-center justify-center space-x-2 text-center">
+                            <span class="w-2 h-2 rounded-full bg-brand-teal"></span>
+                            <span>Pet Profile</span>
                         </a>
-                    </div>
 
+                        <a href="prepov.html" class="hover:text-brand-teal transition p-3 rounded-xl hover:bg-slate-50 block text-center">Prescriptions</a>
+                        <a href="lapov.html" class="hover:text-brand-teal transition p-3 rounded-xl hover:bg-slate-50 block text-center">Lab Results</a>
+                        <a href="vapov.html" class="hover:text-brand-teal transition p-3 rounded-xl hover:bg-slate-50 block text-center">Vaccinations</a>
+                        <a href="repov.html" class="hover:text-brand-teal transition p-3 rounded-xl hover:bg-slate-50 block text-center">Reminders</a>
+                        <a href="empov.html" class="text-rose-600 hover:text-rose-700 transition p-3 rounded-xl hover:bg-rose-50 flex items-center justify-center space-x-2 font-semibold text-center">
+                            <i class="fa-solid fa-triangle-exclamation text-xs"></i>
+                            <span>Emergency Help</span>
+                        </a>
+                        <a href="bipov.html" class="hover:text-brand-teal transition p-3 rounded-xl hover:bg-slate-50 block text-center">Payments</a>
+                        <a href="contact.html" class="hover:text-brand-teal transition p-3 rounded-xl hover:bg-slate-50 block text-center">Contact</a>
+                    </div>
                 </div>
             </div>
+        </nav>
 
-            <!-- Health Summary Vitals Cards -->
-            <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4">
-                
-                <!-- Weight Stat -->
-                <div class="custom-card p-4 flex items-center space-x-4 border-l-4 border-l-[#8f1eae]">
-                    <div class="w-11 h-11 rounded-xl bg-purple-50 text-brand-teal flex items-center justify-center shrink-0">
-                        <i class="fa-solid fa-weight-scale text-lg"></i>
+        <!-- Global Floating Book Appointment Button -->
+        <a href="bookpov.html" class="global-floating-book-btn" aria-label="Book an Appointment with PearlVets">
+            <i class="fa-regular fa-calendar-check"></i> Book Appointment
+        </a>
+
+        <!-- Main Content Container -->
+        <main class="flex-grow p-4 sm:p-6 pb-16">
+            <div class="max-w-5xl mx-auto space-y-6">
+
+                <!-- Sample Preview & Session Notice -->
+                <div class="no-print bg-brand-mint border border-purple-200/80 rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <div class="flex items-start gap-3">
+                        <div class="w-9 h-9 rounded-xl bg-white text-brand-teal flex items-center justify-center shrink-0 border border-purple-100">
+                            <i class="fa-solid fa-circle-info text-sm"></i>
+                        </div>
+                        <div class="text-xs leading-relaxed">
+                            <p class="font-bold text-slate-900">Sample Preview &amp; Session-Synced Pet Profiles</p>
+                            <p class="text-slate-600 mt-0.5">
+                                Preloaded profiles (<strong>Luna</strong>, <strong>Buddy</strong>, <strong>Max</strong>) are sample previews. New pets and edits are saved for this browser tab session and can be sent straight to Pearlvets via <strong>General Inquiries</strong>.
+                            </p>
+                        </div>
                     </div>
-                    <div>
-                        <p class="text-[11px] font-medium text-slate-400 uppercase tracking-wider">Weight Target</p>
-                        <p class="text-lg font-bold text-slate-900">64.2 lbs</p>
-                        <p class="text-[10px] text-[#8f1eae] font-semibold flex items-center mt-0.5">
-                            <i class="fa-solid fa-arrow-trend-flat mr-1"></i> Ideal (+0.4 lbs in 6m)
-                        </p>
+                    <span id="session-owner-badge" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white text-brand-teal border border-purple-200 text-xs font-semibold shrink-0 self-start sm:self-center">
+                        <i class="fa-solid fa-user-check"></i>
+                        <span id="session-owner-label">Signed in</span>
+                    </span>
+                </div>
+
+                <!-- Pet Selector & Management Bar -->
+                <div class="no-print bg-white p-4 rounded-2xl shadow-sm border border-slate-100 flex flex-col md:flex-row md:items-center justify-between gap-4">
+
+                    <!-- Registered Pets List / Active Pet Tabs (rendered dynamically) -->
+                    <div class="flex items-center gap-2 overflow-x-auto pb-1 md:pb-0 hide-scrollbar min-w-0">
+                        <span id="pet-count-label" class="text-xs font-bold text-slate-400 uppercase tracking-wider whitespace-nowrap mr-1">My Pets (3):</span>
+                        <div id="pet-selector-tabs" class="flex items-center gap-2"></div>
+                    </div>
+
+                    <!-- Pet Management Buttons -->
+                    <div class="flex flex-wrap items-center gap-2 shrink-0 border-t md:border-t-0 pt-3 md:pt-0 border-slate-100">
+                        <button type="button" onclick="openModal('add-pet-modal')" class="bg-brand-teal hover:bg-brand-tealDark text-white font-semibold text-xs px-3.5 py-2 rounded-xl transition shadow-sm flex items-center gap-1.5 cursor-pointer">
+                            <i class="fa-solid fa-plus text-xs"></i>
+                            <span>Add New Pet</span>
+                        </button>
+
+                        <button type="button" onclick="openEditActivePet()" class="bg-purple-50 hover:bg-purple-100 text-brand-teal border border-purple-200 font-semibold text-xs px-3.5 py-2 rounded-xl transition flex items-center gap-1.5 cursor-pointer">
+                            <i class="fa-solid fa-pen-to-square text-xs"></i>
+                            <span>Edit Pet</span>
+                        </button>
+
+                        <button type="button" onclick="openManagePetsModal()" class="bg-slate-100 hover:bg-slate-200 text-slate-700 font-medium text-xs px-3.5 py-2 rounded-xl transition flex items-center gap-1.5 cursor-pointer">
+                            <i class="fa-solid fa-sliders text-slate-500 text-xs"></i>
+                            <span>Manage</span>
+                        </button>
                     </div>
                 </div>
 
-                <!-- Next Vaccine -->
-                <div class="custom-card p-4 flex items-center space-x-4 border-l-4 border-l-amber-500">
-                    <div class="w-11 h-11 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center shrink-0">
-                        <i class="fa-solid fa-syringe text-lg"></i>
-                    </div>
-                    <div>
-                        <p class="text-[11px] font-medium text-slate-400 uppercase tracking-wider">Next Vaccine</p>
-                        <p class="text-lg font-bold text-slate-900">Oct 14, 2026</p>
-                        <p class="text-[10px] text-amber-700 font-semibold mt-0.5">Rabies Booster Due</p>
-                    </div>
-                </div>
+                <!-- Dynamic Active Pet Container -->
+                <div id="active-pet-container" class="space-y-6"></div>
 
-                <!-- Active Prescriptions -->
-                <div class="custom-card p-4 flex items-center space-x-4 border-l-4 border-l-blue-500">
-                    <div class="w-11 h-11 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center shrink-0">
-                        <i class="fa-solid fa-pills text-lg"></i>
-                    </div>
-                    <div>
-                        <p class="text-[11px] font-medium text-slate-400 uppercase tracking-wider">Active Meds</p>
-                        <p class="text-lg font-bold text-slate-900">1 Active</p>
-                        <p class="text-[10px] text-slate-500 font-medium mt-0.5">Apoquel (Seasonal)</p>
-                    </div>
-                </div>
-
-                <!-- Primary Doctor -->
-                <div class="custom-card p-4 flex items-center space-x-4 border-l-4 border-l-[#8f1eae]">
-                    <div class="w-11 h-11 rounded-xl bg-purple-50 text-[#8f1eae] flex items-center justify-center shrink-0">
-                        <i class="fa-solid fa-user-doctor text-lg"></i>
-                    </div>
-                    <div>
-                        <p class="text-[11px] font-medium text-slate-400 uppercase tracking-wider">Primary Vet</p>
-                        <p class="text-sm font-bold text-slate-900 truncate">Dr. Chris</p>
-                        <p class="text-[10px] text-brand-teal font-medium mt-0.5">Pearlvets</p>
-                    </div>
-                </div>
-
-            </div>
-
-            <!-- Two Column Detailed Profile Grid -->
-            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
-                
-                <!-- Left 2 Columns: Medical & Pet Details -->
-                <div class="lg:col-span-2 space-y-6">
-                    
-                    <!-- Basic Information Card -->
-                    <div class="custom-card p-6">
-                        <div class="flex items-center justify-between pb-4 border-b border-slate-100">
-                            <div class="flex items-center space-x-3">
-                                <div class="w-8 h-8 rounded-lg bg-purple-50 text-brand-teal flex items-center justify-center">
-                                    <i class="fa-solid fa-clipboard-user text-sm"></i>
-                                </div>
-                                <h2 class="font-bold text-slate-800 text-base">Basic & Identification Info</h2>
-                            </div>
-                            <span class="text-xs text-slate-400">Owner ID: #OWN-88219</span>
-                        </div>
-
-                        <div class="grid grid-cols-2 sm:grid-cols-3 gap-4 pt-4 text-xs">
-                            <div>
-                                <span class="text-slate-400 font-medium block">Full Name</span>
-                                <span class="font-semibold text-slate-800 text-sm mt-0.5 block">Luna</span>
+                <!-- Session Submissions Log (hidden until user sends a pet profile to clinic) -->
+                <div id="session-submissions-wrap" class="hidden no-print custom-card p-5 sm:p-6">
+                    <div class="flex items-center justify-between pb-3 border-b border-slate-100">
+                        <div class="flex items-center gap-2.5">
+                            <div class="w-8 h-8 rounded-lg bg-emerald-50 text-emerald-600 flex items-center justify-center">
+                                <i class="fa-solid fa-cloud-arrow-up text-sm"></i>
                             </div>
                             <div>
-                                <span class="text-slate-400 font-medium block">Species</span>
-                                <span class="font-semibold text-slate-800 text-sm mt-0.5 block">Canine (Dog)</span>
-                            </div>
-                            <div>
-                                <span class="text-slate-400 font-medium block">Primary Breed</span>
-                                <span class="font-semibold text-slate-800 text-sm mt-0.5 block">Golden Retriever</span>
-                            </div>
-                            <div>
-                                <span class="text-slate-400 font-medium block">Date of Birth</span>
-                                <span class="font-semibold text-slate-800 text-sm mt-0.5 block">May 12, 2023</span>
-                            </div>
-                            <div>
-                                <span class="text-slate-400 font-medium block">Gender / Status</span>
-                                <span class="font-semibold text-slate-800 text-sm mt-0.5 block">Female (Spayed)</span>
-                            </div>
-                            <div>
-                                <span class="text-slate-400 font-medium block">Coat Color</span>
-                                <span class="font-semibold text-slate-800 text-sm mt-0.5 block">Light Golden</span>
-                            </div>
-                            <div>
-                                <span class="text-slate-400 font-medium block">Microchip Registry</span>
-                                <span class="font-semibold text-brand-teal text-sm mt-0.5 block">HomeAgain (98514109283)</span>
-                            </div>
-                            <div>
-                                <span class="text-slate-400 font-medium block">Insurance Carrier</span>
-                                <span class="font-semibold text-slate-800 text-sm mt-0.5 block">Trupanion Pet Health</span>
-                            </div>
-                            <div>
-                                <span class="text-slate-400 font-medium block">Policy Number</span>
-                                <span class="font-semibold text-slate-800 text-sm mt-0.5 block">TRU-9021882</span>
+                                <h3 class="font-bold text-slate-800 text-sm">Sent to Pearlvets This Session</h3>
+                                <p class="text-[11px] text-slate-500">Logged to the General Inquiries sheet</p>
                             </div>
                         </div>
+                        <span id="submission-count-badge" class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">0</span>
                     </div>
-
-                    <!-- Medical Conditions & Allergies Card -->
-                    <div class="custom-card p-6">
-                        <div class="flex items-center justify-between pb-4 border-b border-slate-100">
-                            <div class="flex items-center space-x-3">
-                                <div class="w-8 h-8 rounded-lg bg-rose-50 text-rose-600 flex items-center justify-center">
-                                    <i class="fa-solid fa-triangle-exclamation text-sm"></i>
-                                </div>
-                                <h2 class="font-bold text-slate-800 text-base">Alerts, Allergies & Diet</h2>
-                            </div>
-                            <span class="text-[11px] bg-rose-50 text-rose-700 px-2.5 py-0.5 rounded-full font-bold">1 Known Allergy</span>
-                        </div>
-
-                        <div class="space-y-4 pt-4">
-                            <!-- Allergy Alert Box -->
-                            <div class="bg-rose-50/70 border border-rose-200 rounded-xl p-3.5 flex items-start space-x-3">
-                                <i class="fa-solid fa-circle-exclamation text-rose-600 text-base mt-0.5"></i>
-                                <div>
-                                    <h4 class="font-bold text-rose-900 text-xs">Sensitivity / Allergy Alert: Chicken Protein</h4>
-                                    <p class="text-xs text-rose-700 mt-0.5">Causes mild dermatological itching and gastrointestinal upset. Avoid chicken-based kibble or treats.</p>
-                                </div>
-                            </div>
-
-                            <!-- Chronic Conditions & Diet -->
-                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
-                                <div class="bg-slate-50 p-3.5 rounded-xl border border-slate-100">
-                                    <span class="text-slate-400 font-semibold uppercase text-[10px] tracking-wider block">Seasonal Conditions</span>
-                                    <p class="font-semibold text-slate-800 text-xs mt-1">Environmental Atopic Dermatitis</p>
-                                    <p class="text-slate-500 text-[11px] mt-0.5">Flares during late summer pollen peaks. Managed with Apoquel 16mg.</p>
-                                </div>
-                                <div class="bg-slate-50 p-3.5 rounded-xl border border-slate-100">
-                                    <span class="text-slate-400 font-semibold uppercase text-[10px] tracking-wider block">Dietary Plan</span>
-                                    <p class="font-semibold text-slate-800 text-xs mt-1">Purina Pro Plan Sensitive Salmon</p>
-                                    <p class="text-slate-500 text-[11px] mt-0.5">2 Cups Twice Daily (8:00 AM / 6:00 PM) • Fresh Water Always</p>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- Medical Activity Timeline -->
-                    <div class="custom-card p-6">
-                        <div class="flex items-center justify-between pb-4 border-b border-slate-100">
-                            <div class="flex items-center space-x-3">
-                                <div class="w-8 h-8 rounded-lg bg-purple-50 text-brand-teal flex items-center justify-center">
-                                    <i class="fa-solid fa-clock-rotate-left text-sm"></i>
-                                </div>
-                                <h2 class="font-bold text-slate-800 text-base">Recent Medical Activity</h2>
-                            </div>
-                            <a href="records.html" class="text-xs font-semibold text-brand-teal hover:underline">View All Records</a>
-                        </div>
-
-                        <div class="divide-y divide-slate-100 pt-2">
-                            
-                            <!-- Timeline Event 1 -->
-                            <div class="py-3.5 flex items-start justify-between gap-4">
-                                <div class="flex items-start space-x-3">
-                                    <div class="w-9 h-9 rounded-xl bg-purple-50 text-[#8f1eae] flex items-center justify-center shrink-0 mt-0.5">
-                                        <i class="fa-solid fa-notes-medical text-sm"></i>
-                                    </div>
-                                    <div>
-                                        <h4 class="font-semibold text-slate-800 text-xs">Annual Wellness Exam & Blood Panel</h4>
-                                        <p class="text-[11px] text-slate-500 mt-0.5">Dr. Chris • Pearlvets</p>
-                                        <span class="inline-block mt-1 bg-purple-50 text-[#8f1eae] text-[10px] font-semibold px-2 py-0.5 rounded">All Vitals Normal</span>
-                                    </div>
-                                </div>
-                                <div class="text-right shrink-0">
-                                    <span class="text-xs font-medium text-slate-400">June 14, 2026</span>
-                                </div>
-                            </div>
-
-                            <!-- Timeline Event 2 -->
-                            <div class="py-3.5 flex items-start justify-between gap-4">
-                                <div class="flex items-start space-x-3">
-                                    <div class="w-9 h-9 rounded-xl bg-purple-50 text-brand-teal flex items-center justify-center shrink-0 mt-0.5">
-                                        <i class="fa-solid fa-syringe text-sm"></i>
-                                    </div>
-                                    <div>
-                                        <h4 class="font-semibold text-slate-800 text-xs">DHPP & Bordetella Vaccination</h4>
-                                        <p class="text-[11px] text-slate-500 mt-0.5">Administered 3-year booster batch #V-88219</p>
-                                        <span class="inline-block mt-1 bg-slate-100 text-slate-600 text-[10px] font-medium px-2 py-0.5 rounded">Valid thru 2029</span>
-                                    </div>
-                                </div>
-                                <div class="text-right shrink-0">
-                                    <span class="text-xs font-medium text-slate-400">June 14, 2026</span>
-                                </div>
-                            </div>
-
-                        </div>
-                    </div>
-
-                </div>
-
-                <!-- Right 1 Column: Care Team, Documents & Emergency Info -->
-                <div class="space-y-6">
-                    
-                    <!-- Linked Clinic & Veterinary Team -->
-                    <div class="custom-card p-5">
-                        <h3 class="font-bold text-slate-800 text-sm pb-3 border-b border-slate-100 flex items-center justify-between">
-                            <span>Assigned Care Clinic</span>
-                            <i class="fa-solid fa-building-user text-slate-400 text-xs"></i>
-                        </h3>
-                        
-                        <div class="mt-4 flex items-start space-x-3">
-                            <div class="w-10 h-10 rounded-xl bg-brand-mint text-brand-teal flex items-center justify-center shrink-0 font-bold text-sm">
-                                MP
-                            </div>
-                            <div>
-                                <h4 class="font-semibold text-slate-900 text-xs">Pearlvets</h4>
-                                <p class="text-[11px] text-slate-500 mt-0.5">1420 Parkway Ave, Suite 100</p>
-                                <p class="text-[11px] text-slate-500">Phone: +254741088855</p>
-                            </div>
-                        </div>
-
-                        <div class="mt-4 pt-3 border-t border-slate-100 space-y-2">
-                            <a href="tel:+254741088855" class="w-full bg-slate-50 hover:bg-slate-100 text-slate-700 py-2 rounded-xl text-xs font-semibold transition flex items-center justify-center space-x-2">
-                                <i class="fa-solid fa-phone text-slate-400"></i>
-                                <span>Call Primary Clinic</span>
-                            </a>
-                            <a href="virthosp.html" class="w-full bg-brand-teal bg-brand-tealhover text-white py-2 rounded-xl text-xs font-semibold transition flex items-center justify-center space-x-2">
-                                <i class="fa-solid fa-video text-xs"></i>
-                                <span>Virtual Consult</span>
-                            </a>
-                        </div>
-                    </div>
-
-                    <!-- Pet Document Attachments -->
-                    <div class="custom-card p-5">
-                        <div class="flex items-center justify-between pb-3 border-b border-slate-100">
-                            <h3 class="font-bold text-slate-800 text-sm">Official Documents</h3>
-                            <button class="text-[11px] text-brand-teal font-semibold hover:underline">+ Upload</button>
-                        </div>
-
-                        <div class="space-y-2.5 pt-3">
-                            <!-- Document 1 -->
-                            <div class="p-2.5 rounded-xl border border-slate-100 hover:bg-slate-50 transition flex items-center justify-between text-xs">
-                                <div class="flex items-center space-x-2.5 truncate">
-                                    <i class="fa-solid fa-file-pdf text-rose-500 text-base shrink-0"></i>
-                                    <div class="truncate">
-                                        <p class="font-semibold text-slate-800 truncate">Rabies_Vaccine_Cert.pdf</p>
-                                        <p class="text-[10px] text-slate-400">2.4 MB • Updated Jun 2026</p>
-                                    </div>
-                                </div>
-                                <button class="text-slate-400 hover:text-slate-600 p-1">
-                                    <i class="fa-solid fa-download"></i>
-                                </button>
-                            </div>
-
-                            <!-- Document 2 -->
-                            <div class="p-2.5 rounded-xl border border-slate-100 hover:bg-slate-50 transition flex items-center justify-between text-xs">
-                                <div class="flex items-center space-x-2.5 truncate">
-                                    <i class="fa-solid fa-file-pdf text-rose-500 text-base shrink-0"></i>
-                                    <div class="truncate">
-                                        <p class="font-semibold text-slate-800 truncate">Microchip_Registration.pdf</p>
-                                        <p class="text-[10px] text-slate-400">1.1 MB • HomeAgain Registry</p>
-                                    </div>
-                                </div>
-                                <button class="text-slate-400 hover:text-slate-600 p-1">
-                                    <i class="fa-solid fa-download"></i>
-                                </button>
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- Emergency Contact Quick Access Card -->
-                    <div class="custom-card p-5 border-l-4 border-l-rose-500 bg-rose-50/30">
-                        <h3 class="font-bold text-slate-900 text-sm flex items-center justify-between">
-                            <span>Emergency Contacts</span>
-                            <i class="fa-solid fa-truck-medical text-rose-500"></i>
-                        </h3>
-                        <p class="text-xs text-slate-600 mt-1">If your pet experiences sudden severe illness or trauma:</p>
-
-                        <div class="mt-3 space-y-2 text-xs">
-                            <a href="tel:+254741088855" class="p-2 rounded-lg bg-white border border-rose-200 block text-rose-700 font-bold hover:bg-rose-50 transition flex items-center justify-between">
-                                <span>Vetcare ER Helpline</span>
-                                <span>+254741088855</span>
-                            </a>
-                        </div>
-                    </div>
-
+                    <div id="session-submissions-list" class="divide-y divide-slate-100 mt-2"></div>
                 </div>
 
             </div>
+        </main>
 
-        </div>
-    </main>
+    </div><!-- /#protected-page-shell -->
 
     <!-- ========================================== -->
     <!-- MODAL 1: ADD NEW PET MODAL                 -->
     <!-- ========================================== -->
-    <div id="add-pet-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 modal-backdrop">
-        <div class="bg-white rounded-2xl shadow-xl border border-slate-100 max-w-lg w-full overflow-hidden animate-fade-in">
+    <div id="add-pet-modal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl shadow-2xl border border-slate-100 max-w-lg w-full max-h-[90vh] overflow-y-auto">
             <!-- Modal Header -->
-            <div class="bg-slate-50 px-6 py-4 border-b border-slate-100 flex items-center justify-between">
-                <div class="flex items-center space-x-2.5">
-                    <div class="w-8 h-8 rounded-lg bg-purple-50 text-brand-teal flex items-center justify-center">
+            <div class="bg-slate-50 px-6 py-4 border-b border-slate-100 flex items-center justify-between sticky top-0 z-10">
+                <div class="flex items-center gap-2.5">
+                    <div class="w-9 h-9 rounded-xl bg-brand-tealLight text-brand-teal flex items-center justify-center">
                         <i class="fa-solid fa-paw text-sm"></i>
                     </div>
-                    <h3 class="font-bold text-slate-900 text-base">Add a New Pet</h3>
+                    <div>
+                        <h3 class="font-bold text-slate-900 text-base">Add a New Pet</h3>
+                        <p class="text-[11px] text-slate-500">Saves to your session &amp; optionally notifies Pearlvets</p>
+                    </div>
                 </div>
-                <button onclick="closeModal('add-pet-modal')" class="text-slate-400 hover:text-slate-600 p-1 rounded-lg">
+                <button type="button" onclick="closeModal('add-pet-modal')" class="text-slate-400 hover:text-slate-700 p-1.5 rounded-lg cursor-pointer" aria-label="Close modal">
                     <i class="fa-solid fa-xmark text-lg"></i>
                 </button>
             </div>
 
             <!-- Modal Form -->
-            <form onsubmit="event.preventDefault(); alert('New Pet Registered Successfully!'); closeModal('add-pet-modal');" class="p-6 space-y-4">
-                
+            <form id="add-pet-form" class="p-6 space-y-4">
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div>
-                        <label class="block text-xs font-semibold text-slate-600 mb-1">Pet Name *</label>
-                        <input type="text" placeholder="e.g. Bella" class="input-field text-xs" required>
+                        <label for="add-pet-name" class="block text-xs font-semibold text-slate-600 mb-1">Pet Name *</label>
+                        <input id="add-pet-name" name="name" type="text" placeholder="e.g. Bella" class="input-field text-xs" required>
                     </div>
-
                     <div>
-                        <label class="block text-xs font-semibold text-slate-600 mb-1">Species *</label>
-                        <select class="input-field text-xs bg-white" required>
-                            <option value="canine">Canine (Dog)</option>
-                            <option value="feline">Feline (Cat)</option>
-                            <option value="bird">Bird</option>
-                            <option value="rabbit">Rabbit / Small Mammal</option>
-                            <option value="other">Other</option>
+                        <label for="add-pet-species" class="block text-xs font-semibold text-slate-600 mb-1">Species *</label>
+                        <select id="add-pet-species" name="species" class="input-field text-xs" required>
+                            <option value="Canine (Dog)">Canine (Dog)</option>
+                            <option value="Feline (Cat)">Feline (Cat)</option>
+                            <option value="Bird">Bird</option>
+                            <option value="Rabbit / Small Mammal">Rabbit / Small Mammal</option>
+                            <option value="Other">Other</option>
                         </select>
                     </div>
                 </div>
 
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div>
-                        <label class="block text-xs font-semibold text-slate-600 mb-1">Breed *</label>
-                        <input type="text" placeholder="e.g. French Bulldog" class="input-field text-xs" required>
+                        <label for="add-pet-breed" class="block text-xs font-semibold text-slate-600 mb-1">Breed *</label>
+                        <input id="add-pet-breed" name="breed" type="text" placeholder="e.g. Boerboel / Domestic Shorthair" class="input-field text-xs" required>
                     </div>
-
                     <div>
-                        <label class="block text-xs font-semibold text-slate-600 mb-1">Gender & Status *</label>
-                        <select class="input-field text-xs bg-white" required>
-                            <option value="female-spayed">Female (Spayed)</option>
-                            <option value="female-intact">Female (Intact)</option>
-                            <option value="male-neutered">Male (Neutered)</option>
-                            <option value="male-intact">Male (Intact)</option>
+                        <label for="add-pet-gender" class="block text-xs font-semibold text-slate-600 mb-1">Gender &amp; Status *</label>
+                        <select id="add-pet-gender" name="gender" class="input-field text-xs" required>
+                            <option value="Female (Spayed)">Female (Spayed)</option>
+                            <option value="Female (Intact)">Female (Intact)</option>
+                            <option value="Male (Neutered)">Male (Neutered)</option>
+                            <option value="Male (Intact)">Male (Intact)</option>
                         </select>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                    <div>
+                        <label for="add-pet-dob" class="block text-xs font-semibold text-slate-600 mb-1">Date of Birth</label>
+                        <input id="add-pet-dob" name="dob" type="date" class="input-field text-xs">
+                    </div>
+                    <div>
+                        <label for="add-pet-weight" class="block text-xs font-semibold text-slate-600 mb-1">Weight (kg)</label>
+                        <input id="add-pet-weight" name="weightKg" type="number" step="0.1" min="0.1" placeholder="e.g. 14.5" class="input-field text-xs">
+                    </div>
+                    <div>
+                        <label for="add-pet-color" class="block text-xs font-semibold text-slate-600 mb-1">Coat / Color</label>
+                        <input id="add-pet-color" name="color" type="text" placeholder="e.g. Brown & White" class="input-field text-xs">
                     </div>
                 </div>
 
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div>
-                        <label class="block text-xs font-semibold text-slate-600 mb-1">Date of Birth / Age</label>
-                        <input type="date" class="input-field text-xs">
+                        <label for="add-pet-chip" class="block text-xs font-semibold text-slate-600 mb-1">Microchip ID (Optional)</label>
+                        <input id="add-pet-chip" name="microchip" type="text" placeholder="15-digit ISO code" class="input-field text-xs">
                     </div>
-
                     <div>
-                        <label class="block text-xs font-semibold text-slate-600 mb-1">Microchip ID (Optional)</label>
-                        <input type="text" placeholder="15-digit code" class="input-field text-xs">
+                        <label for="add-pet-allergy" class="block text-xs font-semibold text-slate-600 mb-1">Known Allergy (Optional)</label>
+                        <input id="add-pet-allergy" name="allergy" type="text" placeholder="e.g. Chicken protein, none" class="input-field text-xs">
                     </div>
                 </div>
 
                 <div>
-                    <label class="block text-xs font-semibold text-slate-600 mb-1">Pet Profile Picture</label>
-                    <div class="border-2 border-dashed border-slate-200 rounded-xl p-4 text-center hover:bg-slate-50 cursor-pointer transition">
-                        <i class="fa-solid fa-cloud-arrow-up text-slate-400 text-xl mb-1"></i>
-                        <p class="text-xs text-slate-500">Click to upload pet photo (JPG, PNG)</p>
-                    </div>
+                    <label for="add-pet-diet" class="block text-xs font-semibold text-slate-600 mb-1">Current Diet / Notes</label>
+                    <textarea id="add-pet-diet" name="diet" rows="2" placeholder="Feeding schedule, medications, or care notes" class="input-field text-xs"></textarea>
                 </div>
 
+                <div>
+                    <label for="add-pet-photo" class="block text-xs font-semibold text-slate-600 mb-1">Pet Profile Photo (Optional, previewed locally)</label>
+                    <label for="add-pet-photo" class="border-2 border-dashed border-slate-200 rounded-xl p-3.5 text-center hover:bg-slate-50 cursor-pointer transition flex items-center justify-center gap-3">
+                        <i class="fa-solid fa-cloud-arrow-up text-slate-400 text-lg"></i>
+                        <span id="add-pet-photo-label" class="text-xs text-slate-500">Click to choose JPG or PNG photo</span>
+                        <input id="add-pet-photo" type="file" accept="image/*" class="hidden">
+                    </label>
+                </div>
+
+                <label class="flex items-start gap-2.5 p-3 rounded-xl bg-brand-mint border border-purple-200/80 cursor-pointer">
+                    <input id="add-pet-sync" type="checkbox" checked class="mt-0.5 accent-[#8f1eae]">
+                    <span class="text-xs text-slate-700 leading-snug">
+                        <strong>Also send profile to Pearlvets clinic</strong> (logs to <em>General Inquiries</em> in Google Sheets and sends you an email receipt if provided).
+                    </span>
+                </label>
+
+                <div id="add-pet-status" class="hidden rounded-xl p-3 text-xs font-medium"></div>
+
                 <!-- Modal Actions -->
-                <div class="flex items-center justify-end space-x-3 pt-4 border-t border-slate-100">
-                    <button type="button" onclick="closeModal('add-pet-modal')" class="px-4 py-2 rounded-xl text-xs font-medium text-slate-600 hover:bg-slate-100 transition">
+                <div class="flex items-center justify-end gap-3 pt-4 border-t border-slate-100">
+                    <button type="button" onclick="closeModal('add-pet-modal')" class="px-4 py-2 rounded-xl text-xs font-medium text-slate-600 hover:bg-slate-100 transition cursor-pointer">
                         Cancel
                     </button>
-                    <button type="submit" class="bg-brand-teal bg-brand-tealhover text-white px-5 py-2.5 rounded-xl text-xs font-semibold shadow-sm transition flex items-center space-x-1.5">
+                    <button id="add-pet-submit-btn" type="submit" class="bg-brand-teal hover:bg-brand-tealDark text-white px-5 py-2.5 rounded-xl text-xs font-semibold shadow-sm transition flex items-center gap-1.5 cursor-pointer">
                         <i class="fa-solid fa-paw"></i>
                         <span>Register Pet</span>
                     </button>
@@ -634,142 +368,1459 @@
     </div>
 
     <!-- ========================================== -->
-    <!-- MODAL 2: MANAGE & REMOVE PETS MODAL        -->
+    <!-- MODAL 2: EDIT ACTIVE PET MODAL             -->
     <!-- ========================================== -->
-    <div id="manage-pets-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 modal-backdrop">
-        <div class="bg-white rounded-2xl shadow-xl border border-slate-100 max-w-xl w-full overflow-hidden animate-fade-in">
-            <!-- Modal Header -->
-            <div class="bg-slate-50 px-6 py-4 border-b border-slate-100 flex items-center justify-between">
-                <div>
-                    <h3 class="font-bold text-slate-900 text-base">Manage Registered Pets</h3>
-                    <p class="text-xs text-slate-500">View, edit, or remove pets linked to your account</p>
+    <div id="edit-pet-modal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl shadow-2xl border border-slate-100 max-w-lg w-full max-h-[90vh] overflow-y-auto">
+            <div class="bg-slate-50 px-6 py-4 border-b border-slate-100 flex items-center justify-between sticky top-0 z-10">
+                <div class="flex items-center gap-2.5">
+                    <div class="w-9 h-9 rounded-xl bg-brand-tealLight text-brand-teal flex items-center justify-center">
+                        <i class="fa-solid fa-pen-to-square text-sm"></i>
+                    </div>
+                    <div>
+                        <h3 class="font-bold text-slate-900 text-base">Edit Pet Profile</h3>
+                        <p id="edit-pet-subtitle" class="text-[11px] text-slate-500">Update details for this session</p>
+                    </div>
                 </div>
-                <button onclick="closeModal('manage-pets-modal')" class="text-slate-400 hover:text-slate-600 p-1 rounded-lg">
+                <button type="button" onclick="closeModal('edit-pet-modal')" class="text-slate-400 hover:text-slate-700 p-1.5 rounded-lg cursor-pointer" aria-label="Close modal">
                     <i class="fa-solid fa-xmark text-lg"></i>
                 </button>
             </div>
 
-            <!-- Pet List Table / Cards -->
-            <div class="p-6 space-y-3 max-h-[60vh] overflow-y-auto">
-                
-                <!-- Registered Pet Item 1 -->
-                <div id="pet-item-luna" class="p-3.5 border border-slate-200 rounded-xl flex items-center justify-between bg-white hover:border-brand-teal transition">
-                    <div class="flex items-center space-x-3">
-                        <img src="https://images.unsplash.com/photo-1552053831-71594a27632d?auto=format&fit=crop&q=80&w=150" alt="Luna" class="w-12 h-12 rounded-lg object-cover">
-                        <div>
-                            <div class="flex items-center space-x-2">
-                                <h4 class="font-bold text-slate-900 text-xs">Luna</h4>
-                                <span class="bg-brand-mint text-brand-teal text-[10px] font-bold px-2 py-0.2 rounded-full">Active View</span>
-                            </div>
-                            <p class="text-[11px] text-slate-500">Golden Retriever • 3 yrs • Chip: 98514109283</p>
-                        </div>
+            <form id="edit-pet-form" class="p-6 space-y-4">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                        <label for="edit-pet-name" class="block text-xs font-semibold text-slate-600 mb-1">Pet Name *</label>
+                        <input id="edit-pet-name" name="name" type="text" class="input-field text-xs" required>
                     </div>
-                    <div class="flex items-center space-x-2">
-                        <button onclick="alert('Viewing Luna')" class="text-xs bg-slate-100 hover:bg-slate-200 text-slate-700 px-3 py-1.5 rounded-lg font-medium transition">
-                            Select
-                        </button>
-                        <button onclick="removePet('pet-item-luna', 'Luna')" class="text-rose-500 hover:text-rose-700 hover:bg-rose-50 p-2 rounded-lg transition" title="Remove Pet">
-                            <i class="fa-solid fa-trash-can text-sm"></i>
-                        </button>
+                    <div>
+                        <label for="edit-pet-weight" class="block text-xs font-semibold text-slate-600 mb-1">Current Weight (kg)</label>
+                        <input id="edit-pet-weight" name="weightKg" type="number" step="0.1" min="0.1" class="input-field text-xs">
                     </div>
                 </div>
 
-                <!-- Registered Pet Item 2 -->
-                <div id="pet-item-buddy" class="p-3.5 border border-slate-200 rounded-xl flex items-center justify-between bg-white hover:border-brand-teal transition">
-                    <div class="flex items-center space-x-3">
-                        <div class="w-12 h-12 rounded-lg bg-amber-50 text-amber-600 flex items-center justify-center font-bold">
-                            <i class="fa-solid fa-cat text-xl"></i>
-                        </div>
-                        <div>
-                            <h4 class="font-bold text-slate-900 text-xs">Buddy</h4>
-                            <p class="text-[11px] text-slate-500">Domestic Tabby Cat • 2 yrs • Indoor</p>
-                        </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                        <label for="edit-pet-chip" class="block text-xs font-semibold text-slate-600 mb-1">Microchip ID</label>
+                        <input id="edit-pet-chip" name="microchip" type="text" class="input-field text-xs">
                     </div>
-                    <div class="flex items-center space-x-2">
-                        <button onclick="alert('Switching view to Buddy')" class="text-xs bg-slate-100 hover:bg-slate-200 text-slate-700 px-3 py-1.5 rounded-lg font-medium transition">
-                            Select
-                        </button>
-                        <button onclick="removePet('pet-item-buddy', 'Buddy')" class="text-rose-500 hover:text-rose-700 hover:bg-rose-50 p-2 rounded-lg transition" title="Remove Pet">
-                            <i class="fa-solid fa-trash-can text-sm"></i>
-                        </button>
+                    <div>
+                        <label for="edit-pet-status" class="block text-xs font-semibold text-slate-600 mb-1">Health Status</label>
+                        <select id="edit-pet-status" name="healthStatus" class="input-field text-xs">
+                            <option value="Healthy">Healthy</option>
+                            <option value="Monitoring">Monitoring</option>
+                            <option value="On Medication">On Medication</option>
+                            <option value="Due Checkup">Due Checkup</option>
+                        </select>
                     </div>
                 </div>
 
-                <!-- Registered Pet Item 3 -->
-                <div id="pet-item-max" class="p-3.5 border border-slate-200 rounded-xl flex items-center justify-between bg-white hover:border-brand-teal transition">
-                    <div class="flex items-center space-x-3">
-                        <div class="w-12 h-12 rounded-lg bg-blue-50 text-blue-600 flex items-center justify-center font-bold">
-                            <i class="fa-solid fa-dog text-xl"></i>
-                        </div>
-                        <div>
-                            <h4 class="font-bold text-slate-900 text-xs">Max</h4>
-                            <p class="text-[11px] text-slate-500">Beagle • 5 yrs • Chip: 98514109999</p>
-                        </div>
-                    </div>
-                    <div class="flex items-center space-x-2">
-                        <button onclick="alert('Switching view to Max')" class="text-xs bg-slate-100 hover:bg-slate-200 text-slate-700 px-3 py-1.5 rounded-lg font-medium transition">
-                            Select
-                        </button>
-                        <button onclick="removePet('pet-item-max', 'Max')" class="text-rose-500 hover:text-rose-700 hover:bg-rose-50 p-2 rounded-lg transition" title="Remove Pet">
-                            <i class="fa-solid fa-trash-can text-sm"></i>
-                        </button>
-                    </div>
+                <div>
+                    <label for="edit-pet-allergy" class="block text-xs font-semibold text-slate-600 mb-1">Allergy Alert (leave blank if none)</label>
+                    <input id="edit-pet-allergy" name="allergy" type="text" placeholder="e.g. Chicken Protein" class="input-field text-xs">
                 </div>
 
+                <div>
+                    <label for="edit-pet-diet" class="block text-xs font-semibold text-slate-600 mb-1">Dietary Plan</label>
+                    <textarea id="edit-pet-diet" name="diet" rows="2" class="input-field text-xs"></textarea>
+                </div>
+
+                <label class="flex items-start gap-2.5 p-3 rounded-xl bg-brand-mint border border-purple-200/80 cursor-pointer">
+                    <input id="edit-pet-sync" type="checkbox" class="mt-0.5 accent-[#8f1eae]">
+                    <span class="text-xs text-slate-700 leading-snug">
+                        <strong>Send updated details to Pearlvets clinic</strong> (posts to <em>General Inquiries</em>).
+                    </span>
+                </label>
+
+                <div id="edit-pet-feedback" class="hidden rounded-xl p-3 text-xs font-medium"></div>
+
+                <div class="flex items-center justify-end gap-3 pt-4 border-t border-slate-100">
+                    <button type="button" onclick="closeModal('edit-pet-modal')" class="px-4 py-2 rounded-xl text-xs font-medium text-slate-600 hover:bg-slate-100 transition cursor-pointer">
+                        Cancel
+                    </button>
+                    <button id="edit-pet-submit-btn" type="submit" class="bg-brand-teal hover:bg-brand-tealDark text-white px-5 py-2.5 rounded-xl text-xs font-semibold shadow-sm transition flex items-center gap-1.5 cursor-pointer">
+                        <i class="fa-solid fa-check"></i>
+                        <span>Save Changes</span>
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ========================================== -->
+    <!-- MODAL 3: MANAGE & REMOVE PETS MODAL        -->
+    <!-- ========================================== -->
+    <div id="manage-pets-modal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl shadow-2xl border border-slate-100 max-w-xl w-full overflow-hidden">
+            <div class="bg-slate-50 px-6 py-4 border-b border-slate-100 flex items-center justify-between">
+                <div>
+                    <h3 class="font-bold text-slate-900 text-base">Manage Registered Pets</h3>
+                    <p class="text-xs text-slate-500">Switch, inspect, or remove pets from this session</p>
+                </div>
+                <button type="button" onclick="closeModal('manage-pets-modal')" class="text-slate-400 hover:text-slate-700 p-1.5 rounded-lg cursor-pointer" aria-label="Close modal">
+                    <i class="fa-solid fa-xmark text-lg"></i>
+                </button>
             </div>
 
-            <!-- Footer -->
+            <div id="manage-pets-list" class="p-6 space-y-3 max-h-[60vh] overflow-y-auto"></div>
+
             <div class="bg-slate-50 px-6 py-4 border-t border-slate-100 flex items-center justify-between">
-                <button onclick="closeModal('manage-pets-modal'); openModal('add-pet-modal');" class="text-brand-teal font-semibold text-xs hover:underline flex items-center space-x-1">
+                <button type="button" onclick="closeModal('manage-pets-modal'); openModal('add-pet-modal');" class="text-brand-teal font-semibold text-xs hover:underline flex items-center gap-1.5 cursor-pointer">
                     <i class="fa-solid fa-plus text-xs"></i>
                     <span>Add Another Pet</span>
                 </button>
-                <button onclick="closeModal('manage-pets-modal')" class="bg-slate-800 text-white px-4 py-2 rounded-xl text-xs font-semibold hover:bg-slate-900 transition">
-                    Done
-                </button>
+                <div class="flex items-center gap-2">
+                    <button type="button" onclick="resetSamplePets()" class="text-slate-500 hover:text-slate-800 px-3 py-2 rounded-xl text-xs font-medium cursor-pointer">
+                        Reset Samples
+                    </button>
+                    <button type="button" onclick="closeModal('manage-pets-modal')" class="bg-slate-800 text-white px-4 py-2 rounded-xl text-xs font-semibold hover:bg-slate-900 transition cursor-pointer">
+                        Done
+                    </button>
+                </div>
             </div>
         </div>
     </div>
 
-    <!-- Scripts for UI Functionality -->
-    <script>
-        // Universal Menu toggle logic across all displays
-        const btn = document.getElementById('mobile-menu-btn');
-        const menu = document.getElementById('mobile-menu');
-        const icon = btn ? btn.querySelector('i') : null;
+    <!-- ========================================== -->
+    <!-- AUTH MODAL (Case 2 Login Gate)             -->
+    <!-- ========================================== -->
+    <div id="auth-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden opacity-0 transition-opacity duration-300 flex items-center justify-center p-4">
+        <div id="auth-modal-panel" class="bg-white rounded-3xl border border-slate-100 shadow-2xl max-w-md w-full max-h-[90vh] overflow-y-auto p-6 sm:p-8 transform scale-95 transition-transform duration-300">
 
-        if (btn && menu && icon) {
-            btn.addEventListener('click', () => {
-                menu.classList.toggle('hidden');
-                if (menu.classList.contains('hidden')) {
-                    icon.classList.remove('fa-xmark');
-                    icon.classList.add('fa-bars');
-                } else {
-                    icon.classList.remove('fa-bars');
-                    icon.classList.add('fa-xmark');
+            <div class="flex items-center justify-between pb-4 border-b border-slate-100">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-xl bg-brand-tealLight text-brand-teal flex items-center justify-center">
+                        <i class="fa-solid fa-paw text-lg"></i>
+                    </div>
+                    <div>
+                        <h3 id="auth-modal-title" class="text-lg font-bold text-slate-900">Client Portal Sign In</h3>
+                        <p id="auth-modal-subtitle" class="text-xs text-slate-500">Login required to view Pet Profiles</p>
+                    </div>
+                </div>
+                <button id="auth-modal-close" type="button" aria-label="Close login modal" class="hidden w-9 h-9 rounded-xl bg-slate-50 text-slate-500 hover:text-slate-800 border border-slate-200 flex items-center justify-center transition-colors cursor-pointer">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+
+            <div id="auth-active-banner" class="hidden mt-4 p-3.5 rounded-2xl bg-emerald-50 border border-emerald-200 flex items-center justify-between gap-3">
+                <div class="min-w-0">
+                    <p class="text-xs font-bold text-emerald-800 truncate" id="auth-active-user">Logged in</p>
+                    <p class="text-[11px] text-emerald-600 truncate" id="auth-active-meta">Credentials active for this tab</p>
+                </div>
+                <button id="auth-logout-btn" type="button" class="px-3 py-1.5 rounded-xl bg-white text-rose-600 border border-rose-200 text-xs font-semibold hover:bg-rose-50 transition shrink-0 cursor-pointer">
+                    Sign Out
+                </button>
+            </div>
+
+            <div class="grid grid-cols-2 gap-1.5 bg-slate-100 p-1 rounded-2xl mt-5">
+                <button id="tab-login-btn" type="button" class="py-2 px-3 rounded-xl text-xs font-bold bg-white text-brand-teal shadow-sm transition cursor-pointer">
+                    Sign In
+                </button>
+                <button id="tab-register-btn" type="button" class="py-2 px-3 rounded-xl text-xs font-bold text-slate-600 hover:text-slate-900 transition cursor-pointer">
+                    Create Account
+                </button>
+            </div>
+
+            <form id="login-form" class="mt-5 space-y-4">
+                <div>
+                    <label for="login-username" class="block text-xs font-semibold text-slate-700 mb-1">Username or Email *</label>
+                    <input id="login-username" name="username" type="text" required autocomplete="username" placeholder="Enter your username or email" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-brand-teal">
+                </div>
+                <div>
+                    <label for="login-password" class="block text-xs font-semibold text-slate-700 mb-1">Password *</label>
+                    <div class="relative">
+                        <input id="login-password" name="password" type="password" required autocomplete="current-password" placeholder="Enter your password" class="w-full px-3.5 py-2.5 pr-10 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-brand-teal">
+                        <button type="button" data-toggle-pass="login-password" aria-label="Toggle password visibility" class="absolute inset-y-0 right-0 px-3 text-slate-400 hover:text-slate-600 cursor-pointer">
+                            <i class="fa-regular fa-eye text-sm"></i>
+                        </button>
+                    </div>
+                </div>
+                <div id="login-status" class="hidden rounded-xl p-3 text-xs font-medium"></div>
+                <button id="login-submit-btn" type="submit" class="w-full py-3 px-4 rounded-xl bg-brand-teal hover:bg-brand-tealDark text-white text-sm font-semibold shadow-md transition flex items-center justify-center gap-2 cursor-pointer">
+                    <i class="fa-solid fa-right-to-bracket"></i>
+                    <span>Sign In</span>
+                </button>
+            </form>
+
+            <form id="register-form" class="hidden mt-5 space-y-3.5">
+                <div class="grid sm:grid-cols-2 gap-3.5">
+                    <div>
+                        <label for="reg-username" class="block text-xs font-semibold text-slate-700 mb-1">Username *</label>
+                        <input id="reg-username" name="username" type="text" required autocomplete="username" placeholder="Choose username" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-brand-teal">
+                    </div>
+                    <div>
+                        <label for="reg-fullName" class="block text-xs font-semibold text-slate-700 mb-1">Full Name *</label>
+                        <input id="reg-fullName" name="fullName" type="text" required autocomplete="name" placeholder="Your full name" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-brand-teal">
+                    </div>
+                </div>
+                <div class="grid sm:grid-cols-2 gap-3.5">
+                    <div>
+                        <label for="reg-email" class="block text-xs font-semibold text-slate-700 mb-1">Email Address *</label>
+                        <input id="reg-email" name="email" type="email" required autocomplete="email" placeholder="you@example.com" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-brand-teal">
+                    </div>
+                    <div>
+                        <label for="reg-phone" class="block text-xs font-semibold text-slate-700 mb-1">Phone Number *</label>
+                        <input id="reg-phone" name="phone" type="tel" required autocomplete="tel" placeholder="+2547..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-brand-teal">
+                    </div>
+                </div>
+                <div>
+                    <label for="reg-password" class="block text-xs font-semibold text-slate-700 mb-1">Password *</label>
+                    <div class="relative">
+                        <input id="reg-password" name="password" type="password" required minlength="6" autocomplete="new-password" placeholder="Create password (min. 6 chars)" class="w-full px-3.5 py-2.5 pr-10 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-brand-teal">
+                        <button type="button" data-toggle-pass="reg-password" aria-label="Toggle password visibility" class="absolute inset-y-0 right-0 px-3 text-slate-400 hover:text-slate-600 cursor-pointer">
+                            <i class="fa-regular fa-eye text-sm"></i>
+                        </button>
+                    </div>
+                </div>
+                <div id="register-status" class="hidden rounded-xl p-3 text-xs font-medium"></div>
+                <button id="register-submit-btn" type="submit" class="w-full py-3 px-4 rounded-xl bg-brand-teal hover:bg-brand-tealDark text-white text-sm font-semibold shadow-md transition flex items-center justify-center gap-2 cursor-pointer">
+                    <i class="fa-solid fa-user-plus"></i>
+                    <span>Create Account &amp; Continue</span>
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        const PEARLVETS_CONFIG = {
+            apiUrl: window.PEARLVETS_API_URL || localStorage.getItem('pearlvets_api_url') || 'https://script.google.com/macros/s/AKfycbx3iOIZQsRw_hQEGvYpCjh1RuTkQWPqATYXnaUarp1j_LAealHwhtlgrLfIKZH9YcCxXg/exec',
+            sourcePage: 'petpov.html',
+            publicPhone: '0714802661',
+            publicPhoneTel: '+254714802661',
+            whatsappNumber: '254714802661',
+            publicEmail: 'pearlvets@gmail.com',
+            authSessionKey: 'pearlvets_auth_session_v1',
+            profileKey: 'pearlvets_client_profile',
+            redirectKey: 'pearlvets_post_login_redirect',
+            petsKey: 'pearlvets_pets_v1',
+            submissionsKey: 'pearlvets_pet_submissions_v1'
+        };
+
+        async function postToPortAPI(payload) {
+            if (!PEARLVETS_CONFIG.apiUrl || !PEARLVETS_CONFIG.apiUrl.startsWith('https://')) {
+                throw new Error('PortAPI URL is not configured.');
+            }
+            const response = await fetch(PEARLVETS_CONFIG.apiUrl, {
+                method: 'POST',
+                headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                body: JSON.stringify(Object.assign({ sourcePage: PEARLVETS_CONFIG.sourcePage }, payload))
+            });
+            const text = await response.text();
+            let result;
+            try {
+                result = JSON.parse(text);
+            } catch (_) {
+                if (!response.ok) throw new Error(`Server returned HTTP ${response.status}`);
+                result = { status: 'error', message: 'Invalid response from server.' };
+            }
+            if (result.status === 'error') {
+                throw new Error(result.message || 'Request failed.');
+            }
+            return result;
+        }
+
+        const PearlvetsAuth = {
+            getSession() {
+                try {
+                    const raw = sessionStorage.getItem(PEARLVETS_CONFIG.authSessionKey);
+                    if (raw) {
+                        const parsed = JSON.parse(raw);
+                        if (parsed && parsed.username && parsed.authenticated !== false) return parsed;
+                    }
+                    const legacyUser = sessionStorage.getItem('pearlvets_username');
+                    const legacyHash = sessionStorage.getItem('pearlvets_password_hash');
+                    if (legacyUser && legacyUser.trim() !== '') {
+                        return { authenticated: true, username: legacyUser.trim(), passwordHash: legacyHash || '' };
+                    }
+                } catch (_) {}
+                return null;
+            },
+            saveSession(sessionData) {
+                const normalized = {
+                    authenticated: true,
+                    username: (sessionData.username || '').trim(),
+                    passwordHash: (sessionData.passwordHash || '').trim(),
+                    fullName: (sessionData.fullName || '').trim(),
+                    email: (sessionData.email || '').trim(),
+                    phone: (sessionData.phone || '').trim(),
+                    role: (sessionData.role || 'client').trim(),
+                    loggedInAt: new Date().toISOString()
+                };
+                try {
+                    sessionStorage.setItem(PEARLVETS_CONFIG.authSessionKey, JSON.stringify(normalized));
+                    sessionStorage.setItem('pearlvets_username', normalized.username);
+                    if (normalized.passwordHash) {
+                        sessionStorage.setItem('pearlvets_password_hash', normalized.passwordHash);
+                    }
+                    localStorage.removeItem(PEARLVETS_CONFIG.authSessionKey);
+                    localStorage.removeItem('pearlvets_username');
+                    localStorage.removeItem('pearlvets_password_hash');
+
+                    const existingProfile = JSON.parse(sessionStorage.getItem(PEARLVETS_CONFIG.profileKey) || '{}');
+                    sessionStorage.setItem(PEARLVETS_CONFIG.profileKey, JSON.stringify(Object.assign({}, existingProfile, {
+                        clientName: normalized.fullName || existingProfile.clientName || '',
+                        email: normalized.email || existingProfile.email || '',
+                        phone: normalized.phone || existingProfile.phone || ''
+                    })));
+                } catch (_) {}
+                return normalized;
+            },
+            clearSession() {
+                try {
+                    sessionStorage.removeItem(PEARLVETS_CONFIG.authSessionKey);
+                    sessionStorage.removeItem('pearlvets_username');
+                    sessionStorage.removeItem('pearlvets_password_hash');
+                    sessionStorage.removeItem(PEARLVETS_CONFIG.profileKey);
+                    localStorage.removeItem(PEARLVETS_CONFIG.authSessionKey);
+                    localStorage.removeItem('pearlvets_username');
+                    localStorage.removeItem('pearlvets_password_hash');
+                } catch (_) {}
+            },
+            async login(username, password) {
+                const res = await postToPortAPI({
+                    action: 'login',
+                    username: String(username || '').trim(),
+                    password: String(password || '')
+                });
+                if (res && res.authenticated) return this.saveSession(res);
+                throw new Error((res && res.message) || 'Invalid username or password.');
+            },
+            async register({ username, password, fullName, email, phone }) {
+                const res = await postToPortAPI({
+                    action: 'register',
+                    username: String(username || '').trim(),
+                    password: String(password || ''),
+                    fullName: String(fullName || '').trim(),
+                    email: String(email || '').trim(),
+                    phone: String(phone || '').trim()
+                });
+                if (res && res.authenticated) return this.saveSession(res);
+                throw new Error((res && res.message) || 'Registration failed.');
+            }
+        };
+        window.PearlvetsAuth = PearlvetsAuth;
+
+        // ============================================================
+        // SAMPLE PREVIEW PET DATA (Kenya / Nairobi Localized)
+        // ============================================================
+        const DEFAULT_PETS = [
+            {
+                id: 'luna',
+                name: 'Luna',
+                species: 'Canine (Dog)',
+                icon: 'fa-dog',
+                breed: 'Golden Retriever',
+                ageLabel: '3 Years 7 Months',
+                dob: '2023-05-12',
+                gender: 'Female (Spayed)',
+                color: 'Light Golden',
+                healthStatus: 'Healthy',
+                weightKg: 29.1,
+                weightNote: 'Ideal (+0.2 kg in 6m)',
+                microchip: '98514109283',
+                chipRegistry: 'Kenya Pet Registry (Sample)',
+                rabiesTag: '#2026-8821',
+                nextVaccineDate: 'Jan 14, 2027',
+                nextVaccineName: 'Rabies Booster Due',
+                activeMedsCount: '1 Active',
+                activeMedsNote: 'Apoquel (Seasonal)',
+                primaryVet: 'Dr. Christopher Ngumu',
+                allergyTitle: 'Chicken Protein',
+                allergyNotes: 'Causes mild dermatological itching and GI upset. Avoid chicken-based kibble or treats.',
+                conditionTitle: 'Environmental Atopic Dermatitis',
+                conditionNotes: 'Seasonal flares during dry dusty periods. Managed with Apoquel 16 mg as prescribed.',
+                dietTitle: 'Sensitive Salmon Dry Food',
+                dietNotes: '2 cups twice daily (8:00 AM / 6:00 PM) with fresh clean water always available.',
+                photo: 'https://images.unsplash.com/photo-1552053831-71594a27632d?auto=format&fit=crop&q=80&w=300',
+                activities: [
+                    { icon: 'fa-notes-medical', title: 'Annual Wellness Exam & Blood Panel', meta: 'Dr. Christopher Ngumu • Pearlvets', badge: 'All Vitals Normal', date: 'Jun 14, 2026' },
+                    { icon: 'fa-syringe', title: 'DHPP & Bordetella Booster', meta: 'Administered batch #V-88219 (Sample)', badge: 'Valid thru 2029', date: 'Jun 14, 2026' }
+                ],
+                docs: [
+                    { name: 'Rabies_Vaccine_Cert.pdf', meta: 'Sample certificate • Updated Jun 2026', href: 'vapov.html' },
+                    { name: 'CBC_Lab_Panel.pdf', meta: 'Sample lab summary • View results', href: 'lapov.html' }
+                ]
+            },
+            {
+                id: 'buddy',
+                name: 'Buddy',
+                species: 'Feline (Cat)',
+                icon: 'fa-cat',
+                breed: 'Domestic Tabby Cat',
+                ageLabel: '2 Years 4 Months',
+                dob: '2024-08-19',
+                gender: 'Male (Neutered)',
+                color: 'Ginger Tabby',
+                healthStatus: 'Healthy',
+                weightKg: 4.6,
+                weightNote: 'Stable adult weight',
+                microchip: '98514109412',
+                chipRegistry: 'Clinic Record (Sample)',
+                rabiesTag: '#2026-4410',
+                nextVaccineDate: 'Feb 19, 2027',
+                nextVaccineName: 'FVRCP Annual Booster',
+                activeMedsCount: '0 Active',
+                activeMedsNote: 'Monthly flea spot-on only',
+                primaryVet: 'Dr. Christopher Ngumu',
+                allergyTitle: '',
+                allergyNotes: '',
+                conditionTitle: 'Indoor Lifestyle Wellness',
+                conditionNotes: 'No chronic conditions recorded. Quarterly deworming advised.',
+                dietTitle: 'Adult Indoor Cat Formula',
+                dietNotes: '1 pouch wet food morning + 40g kibble measured daily.',
+                photo: 'https://images.unsplash.com/photo-1514888286974-6c03e2ca1dba?auto=format&fit=crop&q=80&w=300',
+                activities: [
+                    { icon: 'fa-shield-cat', title: 'Deworming & Parasite Check', meta: 'Dr. Christopher Ngumu • Pearlvets', badge: 'Clear', date: 'Sep 04, 2026' },
+                    { icon: 'fa-syringe', title: 'FVRCP Booster Vaccination', meta: 'Batch #F-20411 (Sample)', badge: 'Up to date', date: 'Feb 18, 2026' }
+                ],
+                docs: [
+                    { name: 'Feline_Vaccination_Card.pdf', meta: 'Sample record • Updated Feb 2026', href: 'vapov.html' }
+                ]
+            },
+            {
+                id: 'max',
+                name: 'Max',
+                species: 'Canine (Dog)',
+                icon: 'fa-dog',
+                breed: 'Beagle',
+                ageLabel: '5 Years 1 Month',
+                dob: '2021-11-22',
+                gender: 'Male (Neutered)',
+                color: 'Tricolor',
+                healthStatus: 'Monitoring',
+                weightKg: 12.8,
+                weightNote: 'Target: 11.5–12.0 kg',
+                microchip: '98514109999',
+                chipRegistry: 'Kenya Pet Registry (Sample)',
+                rabiesTag: '#2026-5104',
+                nextVaccineDate: 'Mar 10, 2027',
+                nextVaccineName: 'Leptospirosis & DHPP',
+                activeMedsCount: '1 Active',
+                activeMedsNote: 'Joint supplement (Daily)',
+                primaryVet: 'Dr. Christopher Ngumu',
+                allergyTitle: 'Beef By-Products',
+                allergyNotes: 'Occasional ear redness reported after beef chews. Prefer lamb or fish treats.',
+                conditionTitle: 'Weight Management Plan',
+                conditionNotes: 'On low-calorie feeding plan with daily 30-min brisk walks.',
+                dietTitle: 'Weight Control Lamb & Rice',
+                dietNotes: '1¼ cups twice daily (7:30 AM / 6:00 PM). Avoid table scraps.',
+                photo: 'https://images.unsplash.com/photo-1589941013453-ec89f33b5e95?auto=format&fit=crop&q=80&w=300',
+                activities: [
+                    { icon: 'fa-weight-scale', title: 'Weight & Joint Mobility Check', meta: 'Dr. Christopher Ngumu • Pearlvets', badge: 'Follow-up in 8w', date: 'Nov 12, 2026' },
+                    { icon: 'fa-vial', title: 'Senior Wellness Biochemistry', meta: 'Sample screening panel', badge: 'Within normal range', date: 'Aug 21, 2026' }
+                ],
+                docs: [
+                    { name: 'Max_Mobility_Plan.pdf', meta: 'Sample notes • Updated Nov 2026', href: 'medrpov.html' }
+                ]
+            }
+        ];
+
+        function escapeHtml(str) {
+            return String(str || '').replace(/[&<>"']/g, m => ({
+                '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+            })[m]);
+        }
+
+        function loadPets() {
+            try {
+                const raw = sessionStorage.getItem(PEARLVETS_CONFIG.petsKey);
+                if (raw) {
+                    const parsed = JSON.parse(raw);
+                    if (Array.isArray(parsed) && parsed.length > 0) return parsed;
                 }
+            } catch (_) {}
+            return DEFAULT_PETS.map(p => Object.assign({}, p));
+        }
+
+        function savePets(list) {
+            try {
+                sessionStorage.setItem(PEARLVETS_CONFIG.petsKey, JSON.stringify(list));
+            } catch (_) {}
+        }
+
+        function loadSubmissions() {
+            try {
+                const raw = sessionStorage.getItem(PEARLVETS_CONFIG.submissionsKey);
+                if (raw) return JSON.parse(raw) || [];
+            } catch (_) {}
+            return [];
+        }
+
+        function saveSubmissions(list) {
+            try {
+                sessionStorage.setItem(PEARLVETS_CONFIG.submissionsKey, JSON.stringify(list));
+            } catch (_) {}
+        }
+
+        let pets = loadPets();
+        let activePetId = pets[0] ? pets[0].id : null;
+        let submissions = loadSubmissions();
+        let pendingPhotoDataUrl = '';
+
+        function getActivePet() {
+            return pets.find(p => p.id === activePetId) || pets[0] || null;
+        }
+
+        function statusBadgeClasses(status) {
+            const s = (status || 'Healthy').toLowerCase();
+            if (s.includes('monitor')) return 'bg-amber-50 text-amber-700 border-amber-200';
+            if (s.includes('med')) return 'bg-blue-50 text-blue-700 border-blue-200';
+            if (s.includes('due')) return 'bg-rose-50 text-rose-700 border-rose-200';
+            return 'bg-emerald-50 text-emerald-700 border-emerald-200';
+        }
+
+        function speciesIcon(species) {
+            const s = (species || '').toLowerCase();
+            if (s.includes('cat') || s.includes('feline')) return 'fa-cat';
+            if (s.includes('bird')) return 'fa-dove';
+            if (s.includes('dog') || s.includes('canine')) return 'fa-dog';
+            return 'fa-paw';
+        }
+
+        function formatAgeFromDob(dobStr) {
+            if (!dobStr) return 'Age not set';
+            const dob = new Date(dobStr);
+            if (isNaN(dob.getTime())) return dobStr;
+            const now = new Date();
+            let years = now.getFullYear() - dob.getFullYear();
+            let months = now.getMonth() - dob.getMonth();
+            if (months < 0) { years--; months += 12; }
+            if (years <= 0) return `${Math.max(1, months)} Month${months === 1 ? '' : 's'}`;
+            return months > 0 ? `${years} Yr${years === 1 ? '' : 's'} ${months} Mo` : `${years} Year${years === 1 ? '' : 's'}`;
+        }
+
+        function renderPetSelector() {
+            const countLabel = document.getElementById('pet-count-label');
+            const tabsEl = document.getElementById('pet-selector-tabs');
+            if (!tabsEl) return;
+
+            if (countLabel) countLabel.textContent = `My Pets (${pets.length}):`;
+            tabsEl.innerHTML = pets.map(pet => {
+                const isActive = pet.id === activePetId;
+                const ic = pet.icon || speciesIcon(pet.species);
+                if (isActive) {
+                    return `
+                        <button type="button" data-select-pet="${escapeHtml(pet.id)}" class="bg-brand-teal text-white px-4 py-2 rounded-xl text-xs font-semibold flex items-center gap-2 shadow-sm shrink-0 border border-brand-teal cursor-pointer">
+                            <i class="fa-solid ${ic} text-sm"></i>
+                            <span>${escapeHtml(pet.name)}</span>
+                            <span class="bg-white/20 text-white text-[10px] font-bold px-1.5 py-0.5 rounded-full">Selected</span>
+                        </button>`;
+                }
+                return `
+                    <button type="button" data-select-pet="${escapeHtml(pet.id)}" class="bg-slate-50 border border-slate-200 text-slate-700 hover:bg-slate-100 px-4 py-2 rounded-xl text-xs font-medium flex items-center gap-2 shrink-0 transition cursor-pointer">
+                        <i class="fa-solid ${ic} text-slate-400"></i>
+                        <span>${escapeHtml(pet.name)}</span>
+                    </button>`;
+            }).join('');
+
+            tabsEl.querySelectorAll('[data-select-pet]').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    activePetId = btn.getAttribute('data-select-pet');
+                    renderAll();
+                });
             });
         }
 
-        // Modal Open / Close Functions
+        function renderActivePet() {
+            const container = document.getElementById('active-pet-container');
+            if (!container) return;
+
+            const pet = getActivePet();
+            if (!pet) {
+                container.innerHTML = `
+                    <div class="custom-card p-10 text-center space-y-3">
+                        <div class="w-14 h-14 rounded-2xl bg-brand-tealLight text-brand-teal mx-auto flex items-center justify-center">
+                            <i class="fa-solid fa-paw text-2xl"></i>
+                        </div>
+                        <h2 class="text-lg font-bold text-slate-900">No pets in this session yet</h2>
+                        <p class="text-xs text-slate-500 max-w-sm mx-auto">Add a pet profile to track vitals, allergies, diet plans, and send details to Pearlvets.</p>
+                        <div class="flex items-center justify-center gap-2 pt-2">
+                            <button type="button" onclick="openModal('add-pet-modal')" class="bg-brand-teal hover:bg-brand-tealDark text-white px-4 py-2 rounded-xl text-xs font-semibold cursor-pointer">Add New Pet</button>
+                            <button type="button" onclick="resetSamplePets()" class="bg-slate-100 hover:bg-slate-200 text-slate-700 px-4 py-2 rounded-xl text-xs font-semibold cursor-pointer">Restore Samples</button>
+                        </div>
+                    </div>`;
+                return;
+            }
+
+            const avatarHtml = pet.photo
+                ? `<img src="${escapeHtml(pet.photo)}" alt="${escapeHtml(pet.name)}" class="w-full h-full object-cover">`
+                : `<i class="fa-solid ${pet.icon || speciesIcon(pet.species)} text-4xl text-brand-teal/60"></i>`;
+
+            const allergyHtml = pet.allergyTitle
+                ? `<div class="bg-rose-50/80 border border-rose-200 rounded-xl p-3.5 flex items-start gap-3">
+                        <i class="fa-solid fa-circle-exclamation text-rose-600 text-base mt-0.5"></i>
+                        <div>
+                            <h4 class="font-bold text-rose-900 text-xs">Sensitivity / Allergy Alert: ${escapeHtml(pet.allergyTitle)}</h4>
+                            <p class="text-xs text-rose-700 mt-0.5">${escapeHtml(pet.allergyNotes || 'Flagged on pet profile. Confirm with your vet before prescribing.')}</p>
+                        </div>
+                   </div>`
+                : `<div class="bg-emerald-50/70 border border-emerald-200 rounded-xl p-3.5 flex items-start gap-3">
+                        <i class="fa-solid fa-circle-check text-emerald-600 text-base mt-0.5"></i>
+                        <div>
+                            <h4 class="font-bold text-emerald-900 text-xs">No Known Allergies Recorded</h4>
+                            <p class="text-xs text-emerald-700 mt-0.5">Update via Edit Pet if your vet notes any food or medication sensitivities.</p>
+                        </div>
+                   </div>`;
+
+            const activitiesHtml = (pet.activities && pet.activities.length)
+                ? pet.activities.map(act => `
+                    <div class="py-3.5 flex items-start justify-between gap-4">
+                        <div class="flex items-start gap-3">
+                            <div class="w-9 h-9 rounded-xl bg-purple-50 text-brand-teal flex items-center justify-center shrink-0 mt-0.5">
+                                <i class="fa-solid ${escapeHtml(act.icon || 'fa-notes-medical')} text-sm"></i>
+                            </div>
+                            <div>
+                                <h4 class="font-semibold text-slate-800 text-xs">${escapeHtml(act.title)}</h4>
+                                <p class="text-[11px] text-slate-500 mt-0.5">${escapeHtml(act.meta)}</p>
+                                <span class="inline-block mt-1 bg-purple-50 text-brand-teal text-[10px] font-semibold px-2 py-0.5 rounded">${escapeHtml(act.badge)}</span>
+                            </div>
+                        </div>
+                        <span class="text-xs font-medium text-slate-400 shrink-0">${escapeHtml(act.date)}</span>
+                    </div>`).join('')
+                : `<p class="py-4 text-xs text-slate-500">No medical activity recorded in this session yet.</p>`;
+
+            const docsHtml = (pet.docs && pet.docs.length)
+                ? pet.docs.map(doc => `
+                    <a href="${escapeHtml(doc.href || 'medrpov.html')}" class="p-2.5 rounded-xl border border-slate-100 hover:bg-slate-50 transition flex items-center justify-between text-xs">
+                        <div class="flex items-center gap-2.5 truncate">
+                            <i class="fa-solid fa-file-pdf text-rose-500 text-base shrink-0"></i>
+                            <div class="truncate">
+                                <p class="font-semibold text-slate-800 truncate">${escapeHtml(doc.name)}</p>
+                                <p class="text-[10px] text-slate-400 truncate">${escapeHtml(doc.meta)}</p>
+                            </div>
+                        </div>
+                        <i class="fa-solid fa-arrow-up-right-from-square text-slate-400 text-xs shrink-0 ml-2"></i>
+                    </a>`).join('')
+                : `<p class="text-xs text-slate-500 py-2">No linked documents yet. Visit <a href="medrpov.html" class="text-brand-teal font-semibold hover:underline">Medical Records</a> to submit one.</p>`;
+
+            const weightDisplay = pet.weightKg ? `${pet.weightKg} kg` : 'Not set';
+            const allergyBadge = pet.allergyTitle
+                ? `<span class="text-[11px] bg-rose-50 text-rose-700 border border-rose-200 px-2.5 py-0.5 rounded-full font-bold">1 Allergy</span>`
+                : `<span class="text-[11px] bg-emerald-50 text-emerald-700 border border-emerald-200 px-2.5 py-0.5 rounded-full font-bold">No Allergies</span>`;
+
+            const whatsappText = encodeURIComponent(`Hello Pearlvets, I'm reaching out about my pet ${pet.name} (${pet.breed || pet.species}).`);
+
+            container.innerHTML = `
+                <!-- Active Pet Overview Header Card -->
+                <div class="custom-card p-6 md:p-8 bg-gradient-to-r from-white via-slate-50/50 to-purple-50/40 relative overflow-hidden">
+                    <div class="flex flex-col md:flex-row items-start md:items-center justify-between gap-6 relative z-10">
+                        <div class="flex flex-col sm:flex-row items-start sm:items-center gap-5">
+                            <div class="relative shrink-0">
+                                <div class="w-24 h-24 sm:w-28 sm:h-28 rounded-2xl bg-brand-tealLight overflow-hidden border-4 border-white shadow-md flex items-center justify-center">
+                                    ${avatarHtml}
+                                </div>
+                                <span class="absolute -bottom-2 -right-2 bg-brand-teal text-white w-7 h-7 rounded-full border-2 border-white flex items-center justify-center text-xs" title="Status: ${escapeHtml(pet.healthStatus || 'Healthy')}">
+                                    <i class="fa-solid fa-check"></i>
+                                </span>
+                            </div>
+
+                            <div>
+                                <div class="flex items-center gap-2.5 flex-wrap">
+                                    <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-900">${escapeHtml(pet.name)}</h1>
+                                    <span class="bg-brand-mint text-brand-teal border border-purple-200 text-xs font-bold px-3 py-0.5 rounded-full">${escapeHtml(pet.breed || 'Mixed Breed')}</span>
+                                    <span class="${statusBadgeClasses(pet.healthStatus)} border text-xs font-semibold px-2.5 py-0.5 rounded-full">${escapeHtml(pet.healthStatus || 'Healthy')}</span>
+                                </div>
+                                <p class="text-xs text-slate-500 mt-1.5 font-medium">${escapeHtml(pet.ageLabel || formatAgeFromDob(pet.dob))} • ${escapeHtml(pet.gender || 'Unknown')} • ${escapeHtml(pet.species || 'Pet')}</p>
+
+                                <div class="flex flex-wrap items-center gap-2 mt-3">
+                                    <span class="bg-slate-100 text-slate-700 text-[11px] font-medium px-2.5 py-1 rounded-lg flex items-center gap-1.5">
+                                        <i class="fa-solid fa-microchip text-brand-teal"></i>
+                                        <span>Chip ID: <strong>${escapeHtml(pet.microchip || 'Not recorded')}</strong></span>
+                                    </span>
+                                    <span class="bg-slate-100 text-slate-700 text-[11px] font-medium px-2.5 py-1 rounded-lg flex items-center gap-1.5">
+                                        <i class="fa-solid fa-id-card text-amber-500"></i>
+                                        <span>Rabies Tag: <strong>${escapeHtml(pet.rabiesTag || 'Pending')}</strong></span>
+                                    </span>
+                                    ${pet.sessionAdded ? `<span class="bg-emerald-50 text-emerald-700 border border-emerald-200 text-[11px] font-semibold px-2.5 py-1 rounded-lg">Added This Session</span>` : `<span class="bg-purple-50 text-brand-teal border border-purple-200 text-[11px] font-semibold px-2.5 py-1 rounded-lg">Sample Preview</span>`}
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="no-print w-full md:w-auto flex flex-col sm:flex-row md:flex-col gap-2 shrink-0">
+                            <a href="bookpov.html" class="w-full text-center bg-brand-teal hover:bg-brand-tealDark text-white px-5 py-2.5 rounded-xl transition text-xs font-semibold shadow-sm flex items-center justify-center gap-2">
+                                <i class="fa-regular fa-calendar-check"></i>
+                                <span>Book Appointment</span>
+                            </a>
+                            <button type="button" onclick="window.print()" class="w-full text-center bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 px-5 py-2.5 rounded-xl transition text-xs font-semibold flex items-center justify-center gap-2 cursor-pointer">
+                                <i class="fa-solid fa-print text-slate-400"></i>
+                                <span>Print Pet Card</span>
+                            </button>
+                            <a href="empov.html" class="w-full text-center bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 px-5 py-2.5 rounded-xl transition text-xs font-bold flex items-center justify-center gap-2">
+                                <i class="fa-solid fa-kit-medical"></i>
+                                <span>Emergency Triage</span>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Health Summary Vitals Cards -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4">
+                    <div class="custom-card p-4 flex items-center gap-4 border-l-4 border-l-[#8f1eae]">
+                        <div class="w-11 h-11 rounded-xl bg-purple-50 text-brand-teal flex items-center justify-center shrink-0">
+                            <i class="fa-solid fa-weight-scale text-lg"></i>
+                        </div>
+                        <div class="min-w-0">
+                            <p class="text-[11px] font-medium text-slate-400 uppercase tracking-wider">Weight</p>
+                            <p class="text-lg font-bold text-slate-900">${escapeHtml(weightDisplay)}</p>
+                            <p class="text-[10px] text-brand-teal font-semibold truncate mt-0.5">${escapeHtml(pet.weightNote || 'Recorded this session')}</p>
+                        </div>
+                    </div>
+
+                    <div class="custom-card p-4 flex items-center gap-4 border-l-4 border-l-amber-500">
+                        <div class="w-11 h-11 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center shrink-0">
+                            <i class="fa-solid fa-syringe text-lg"></i>
+                        </div>
+                        <div class="min-w-0">
+                            <p class="text-[11px] font-medium text-slate-400 uppercase tracking-wider">Next Vaccine</p>
+                            <p class="text-base font-bold text-slate-900 truncate">${escapeHtml(pet.nextVaccineDate || 'Schedule')}</p>
+                            <p class="text-[10px] text-amber-700 font-semibold truncate mt-0.5">${escapeHtml(pet.nextVaccineName || 'Check vapov.html')}</p>
+                        </div>
+                    </div>
+
+                    <div class="custom-card p-4 flex items-center gap-4 border-l-4 border-l-blue-500">
+                        <div class="w-11 h-11 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center shrink-0">
+                            <i class="fa-solid fa-pills text-lg"></i>
+                        </div>
+                        <div class="min-w-0">
+                            <p class="text-[11px] font-medium text-slate-400 uppercase tracking-wider">Active Meds</p>
+                            <p class="text-base font-bold text-slate-900 truncate">${escapeHtml(pet.activeMedsCount || 'None')}</p>
+                            <p class="text-[10px] text-slate-500 font-medium truncate mt-0.5">${escapeHtml(pet.activeMedsNote || 'No active Rx')}</p>
+                        </div>
+                    </div>
+
+                    <div class="custom-card p-4 flex items-center gap-4 border-l-4 border-l-[#8f1eae]">
+                        <div class="w-11 h-11 rounded-xl bg-purple-50 text-brand-teal flex items-center justify-center shrink-0">
+                            <i class="fa-solid fa-user-doctor text-lg"></i>
+                        </div>
+                        <div class="min-w-0">
+                            <p class="text-[11px] font-medium text-slate-400 uppercase tracking-wider">Primary Vet</p>
+                            <p class="text-sm font-bold text-slate-900 truncate">${escapeHtml(pet.primaryVet || 'Dr. Christopher Ngumu')}</p>
+                            <p class="text-[10px] text-brand-teal font-medium mt-0.5">Pearlvets</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Two Column Detailed Profile Grid -->
+                <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                    <!-- Left 2 Columns -->
+                    <div class="lg:col-span-2 space-y-6">
+                        <div class="custom-card p-6">
+                            <div class="flex items-center justify-between pb-4 border-b border-slate-100">
+                                <div class="flex items-center gap-3">
+                                    <div class="w-8 h-8 rounded-lg bg-purple-50 text-brand-teal flex items-center justify-center">
+                                        <i class="fa-solid fa-clipboard-user text-sm"></i>
+                                    </div>
+                                    <h2 class="font-bold text-slate-800 text-base">Basic &amp; Identification Info</h2>
+                                </div>
+                                <button type="button" onclick="openEditActivePet()" class="no-print text-xs font-semibold text-brand-teal hover:underline cursor-pointer">Edit</button>
+                            </div>
+                            <div class="grid grid-cols-2 sm:grid-cols-3 gap-4 pt-4 text-xs">
+                                <div><span class="text-slate-400 font-medium block">Full Name</span><span class="font-semibold text-slate-800 text-sm mt-0.5 block">${escapeHtml(pet.name)}</span></div>
+                                <div><span class="text-slate-400 font-medium block">Species</span><span class="font-semibold text-slate-800 text-sm mt-0.5 block">${escapeHtml(pet.species)}</span></div>
+                                <div><span class="text-slate-400 font-medium block">Primary Breed</span><span class="font-semibold text-slate-800 text-sm mt-0.5 block">${escapeHtml(pet.breed || 'Mixed')}</span></div>
+                                <div><span class="text-slate-400 font-medium block">Date of Birth</span><span class="font-semibold text-slate-800 text-sm mt-0.5 block">${escapeHtml(pet.dob || 'Not recorded')}</span></div>
+                                <div><span class="text-slate-400 font-medium block">Gender / Status</span><span class="font-semibold text-slate-800 text-sm mt-0.5 block">${escapeHtml(pet.gender || 'Unknown')}</span></div>
+                                <div><span class="text-slate-400 font-medium block">Coat Color</span><span class="font-semibold text-slate-800 text-sm mt-0.5 block">${escapeHtml(pet.color || 'Not specified')}</span></div>
+                                <div class="col-span-2 sm:col-span-2"><span class="text-slate-400 font-medium block">Microchip Registry</span><span class="font-semibold text-brand-teal text-sm mt-0.5 block">${escapeHtml(pet.chipRegistry || 'Pearlvets Record')} ${pet.microchip ? `(${escapeHtml(pet.microchip)})` : ''}</span></div>
+                                <div><span class="text-slate-400 font-medium block">Weight</span><span class="font-semibold text-slate-800 text-sm mt-0.5 block">${escapeHtml(weightDisplay)}</span></div>
+                            </div>
+                        </div>
+
+                        <div class="custom-card p-6">
+                            <div class="flex items-center justify-between pb-4 border-b border-slate-100">
+                                <div class="flex items-center gap-3">
+                                    <div class="w-8 h-8 rounded-lg bg-rose-50 text-rose-600 flex items-center justify-center">
+                                        <i class="fa-solid fa-triangle-exclamation text-sm"></i>
+                                    </div>
+                                    <h2 class="font-bold text-slate-800 text-base">Alerts, Allergies &amp; Diet</h2>
+                                </div>
+                                ${allergyBadge}
+                            </div>
+                            <div class="space-y-4 pt-4">
+                                ${allergyHtml}
+                                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
+                                    <div class="bg-slate-50 p-3.5 rounded-xl border border-slate-100">
+                                        <span class="text-slate-400 font-semibold uppercase text-[10px] tracking-wider block">Health Conditions</span>
+                                        <p class="font-semibold text-slate-800 text-xs mt-1">${escapeHtml(pet.conditionTitle || 'General Wellness Care')}</p>
+                                        <p class="text-slate-500 text-[11px] mt-0.5">${escapeHtml(pet.conditionNotes || 'No chronic conditions noted.')}</p>
+                                    </div>
+                                    <div class="bg-slate-50 p-3.5 rounded-xl border border-slate-100">
+                                        <span class="text-slate-400 font-semibold uppercase text-[10px] tracking-wider block">Dietary Plan</span>
+                                        <p class="font-semibold text-slate-800 text-xs mt-1">${escapeHtml(pet.dietTitle || 'Standard Balanced Diet')}</p>
+                                        <p class="text-slate-500 text-[11px] mt-0.5">${escapeHtml(pet.dietNotes || 'Update feeding schedule via Edit Pet.')}</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="custom-card p-6">
+                            <div class="flex items-center justify-between pb-4 border-b border-slate-100">
+                                <div class="flex items-center gap-3">
+                                    <div class="w-8 h-8 rounded-lg bg-purple-50 text-brand-teal flex items-center justify-center">
+                                        <i class="fa-solid fa-clock-rotate-left text-sm"></i>
+                                    </div>
+                                    <h2 class="font-bold text-slate-800 text-base">Recent Medical Activity</h2>
+                                </div>
+                                <a href="medrpov.html" class="no-print text-xs font-semibold text-brand-teal hover:underline">View All Records</a>
+                            </div>
+                            <div class="divide-y divide-slate-100 pt-2">
+                                ${activitiesHtml}
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Right 1 Column -->
+                    <div class="space-y-6">
+                        <div class="custom-card p-5">
+                            <h3 class="font-bold text-slate-800 text-sm pb-3 border-b border-slate-100 flex items-center justify-between">
+                                <span>Assigned Care Team</span>
+                                <i class="fa-solid fa-building-user text-slate-400 text-xs"></i>
+                            </h3>
+                            <div class="mt-4 flex items-start gap-3">
+                                <div class="w-10 h-10 rounded-xl bg-brand-mint text-brand-teal flex items-center justify-center shrink-0 font-bold text-sm">PV</div>
+                                <div>
+                                    <h4 class="font-semibold text-slate-900 text-xs">Pearlvets Veterinary Care</h4>
+                                    <p class="text-[11px] text-slate-500 mt-0.5">Dr. Christopher Ngumu</p>
+                                    <p class="text-[11px] text-slate-500">Nairobi &amp; Mobile House Calls</p>
+                                    <p class="text-[11px] text-slate-500 mt-0.5">Phone: <strong>${PEARLVETS_CONFIG.publicPhone}</strong></p>
+                                    <p class="text-[11px] text-slate-500">Email: ${PEARLVETS_CONFIG.publicEmail}</p>
+                                </div>
+                            </div>
+                            <div class="no-print mt-4 pt-3 border-t border-slate-100 space-y-2">
+                                <a href="tel:${PEARLVETS_CONFIG.publicPhoneTel}" class="w-full bg-slate-50 hover:bg-slate-100 text-slate-700 py-2 rounded-xl text-xs font-semibold transition flex items-center justify-center gap-2">
+                                    <i class="fa-solid fa-phone text-slate-400"></i>
+                                    <span>Call ${PEARLVETS_CONFIG.publicPhone}</span>
+                                </a>
+                                <a href="https://wa.me/${PEARLVETS_CONFIG.whatsappNumber}?text=${whatsappText}" target="_blank" rel="noopener noreferrer" class="w-full bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 py-2 rounded-xl text-xs font-semibold transition flex items-center justify-center gap-2">
+                                    <i class="fa-brands fa-whatsapp text-sm"></i>
+                                    <span>WhatsApp About ${escapeHtml(pet.name)}</span>
+                                </a>
+                                <a href="virtcpov.html" class="w-full bg-brand-teal hover:bg-brand-tealDark text-white py-2 rounded-xl text-xs font-semibold transition flex items-center justify-center gap-2">
+                                    <i class="fa-solid fa-video text-xs"></i>
+                                    <span>Virtual Consult</span>
+                                </a>
+                            </div>
+                        </div>
+
+                        <div class="custom-card p-5">
+                            <div class="flex items-center justify-between pb-3 border-b border-slate-100">
+                                <h3 class="font-bold text-slate-800 text-sm">Related Records</h3>
+                                <a href="medrpov.html" class="no-print text-[11px] text-brand-teal font-semibold hover:underline">Open Portal</a>
+                            </div>
+                            <div class="space-y-2.5 pt-3">
+                                ${docsHtml}
+                            </div>
+                        </div>
+
+                        <div class="custom-card p-5 border-l-4 border-l-rose-500 bg-rose-50/40">
+                            <h3 class="font-bold text-slate-900 text-sm flex items-center justify-between">
+                                <span>Emergency Helpline</span>
+                                <i class="fa-solid fa-truck-medical text-rose-500"></i>
+                            </h3>
+                            <p class="text-xs text-slate-600 mt-1">If ${escapeHtml(pet.name)} experiences sudden severe illness, breathing difficulty, or trauma:</p>
+                            <div class="mt-3 space-y-2 text-xs">
+                                <a href="tel:${PEARLVETS_CONFIG.publicPhoneTel}" class="p-2.5 rounded-xl bg-white border border-rose-200 text-rose-700 font-bold hover:bg-rose-50 transition flex items-center justify-between">
+                                    <span>Pearlvets ER Line</span>
+                                    <span>${PEARLVETS_CONFIG.publicPhone}</span>
+                                </a>
+                                <a href="empov.html" class="no-print p-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-semibold transition flex items-center justify-center gap-1.5">
+                                    <i class="fa-solid fa-triangle-exclamation text-[11px]"></i>
+                                    <span>Open Emergency Triage</span>
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function renderManagePetsList() {
+            const listEl = document.getElementById('manage-pets-list');
+            if (!listEl) return;
+
+            if (!pets.length) {
+                listEl.innerHTML = `<p class="text-center text-xs text-slate-500 py-6">No pets currently listed. Add a pet or restore samples below.</p>`;
+                return;
+            }
+
+            listEl.innerHTML = pets.map(pet => {
+                const isActive = pet.id === activePetId;
+                const ic = pet.icon || speciesIcon(pet.species);
+                const thumb = pet.photo
+                    ? `<img src="${escapeHtml(pet.photo)}" alt="${escapeHtml(pet.name)}" class="w-12 h-12 rounded-lg object-cover shrink-0">`
+                    : `<div class="w-12 h-12 rounded-lg bg-brand-tealLight text-brand-teal flex items-center justify-center shrink-0"><i class="fa-solid ${ic} text-lg"></i></div>`;
+
+                return `
+                    <div class="p-3.5 border ${isActive ? 'border-brand-teal bg-brand-mint/40' : 'border-slate-200 bg-white'} rounded-xl flex items-center justify-between gap-3">
+                        <div class="flex items-center gap-3 min-w-0">
+                            ${thumb}
+                            <div class="min-w-0">
+                                <div class="flex items-center gap-2 flex-wrap">
+                                    <h4 class="font-bold text-slate-900 text-xs">${escapeHtml(pet.name)}</h4>
+                                    ${isActive ? `<span class="bg-brand-mint text-brand-teal border border-purple-200 text-[10px] font-bold px-2 py-0.5 rounded-full">Active</span>` : ''}
+                                </div>
+                                <p class="text-[11px] text-slate-500 truncate">${escapeHtml(pet.breed || pet.species)} • ${pet.weightKg ? `${escapeHtml(pet.weightKg)} kg` : 'No weight'} • ${escapeHtml(pet.microchip ? `Chip: ${pet.microchip}` : 'No chip ID')}</p>
+                            </div>
+                        </div>
+                        <div class="flex items-center gap-1.5 shrink-0">
+                            <button type="button" data-manage-select="${escapeHtml(pet.id)}" class="text-xs bg-slate-100 hover:bg-slate-200 text-slate-700 px-3 py-1.5 rounded-lg font-medium transition cursor-pointer">Select</button>
+                            <button type="button" data-manage-remove="${escapeHtml(pet.id)}" class="text-rose-500 hover:text-rose-700 hover:bg-rose-50 p-2 rounded-lg transition cursor-pointer" title="Remove ${escapeHtml(pet.name)}">
+                                <i class="fa-solid fa-trash-can text-sm"></i>
+                            </button>
+                        </div>
+                    </div>`;
+            }).join('');
+
+            listEl.querySelectorAll('[data-manage-select]').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    activePetId = btn.getAttribute('data-manage-select');
+                    renderAll();
+                    closeModal('manage-pets-modal');
+                });
+            });
+
+            listEl.querySelectorAll('[data-manage-remove]').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const id = btn.getAttribute('data-manage-remove');
+                    const target = pets.find(p => p.id === id);
+                    if (!target) return;
+                    if (confirm(`Remove ${target.name} from this session's active pets list?`)) {
+                        pets = pets.filter(p => p.id !== id);
+                        savePets(pets);
+                        if (activePetId === id) {
+                            activePetId = pets[0] ? pets[0].id : null;
+                        }
+                        renderAll();
+                        renderManagePetsList();
+                    }
+                });
+            });
+        }
+
+        function renderSubmissions() {
+            const wrap = document.getElementById('session-submissions-wrap');
+            const listEl = document.getElementById('session-submissions-list');
+            const badge = document.getElementById('submission-count-badge');
+            if (!wrap || !listEl || !badge) return;
+
+            if (!submissions.length) {
+                wrap.classList.add('hidden');
+                return;
+            }
+            wrap.classList.remove('hidden');
+            badge.textContent = submissions.length;
+            listEl.innerHTML = submissions.map(s => `
+                <div class="py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs">
+                    <div>
+                        <span class="font-bold text-slate-900">${escapeHtml(s.petName)}</span>
+                        <span class="text-slate-400 mx-1">•</span>
+                        <span class="text-slate-600">${escapeHtml(s.action)}</span>
+                        <p class="text-[11px] text-slate-500 mt-0.5">${escapeHtml(s.summary)}</p>
+                    </div>
+                    <span class="text-[11px] font-medium text-emerald-700 bg-emerald-50 border border-emerald-200 px-2.5 py-1 rounded-lg shrink-0 self-start sm:self-center">
+                        <i class="fa-solid fa-check mr-1"></i>Sent ${escapeHtml(s.timeLabel)}
+                    </span>
+                </div>`).join('');
+        }
+
+        function renderAll() {
+            renderPetSelector();
+            renderActivePet();
+            renderSubmissions();
+        }
+
         function openModal(modalId) {
-            document.getElementById(modalId).classList.remove('hidden');
+            const el = document.getElementById(modalId);
+            if (el) el.classList.remove('hidden');
         }
-
         function closeModal(modalId) {
-            document.getElementById(modalId).classList.add('hidden');
+            const el = document.getElementById(modalId);
+            if (el) el.classList.add('hidden');
         }
 
-        // Remove Pet Action handler
-        function removePet(elementId, petName) {
-            if (confirm(`Are you sure you want to remove ${petName} from your account? This will archive their medical records.`)) {
-                const element = document.getElementById(elementId);
-                if (element) {
-                    element.remove();
-                    alert(`${petName} has been removed from your active pets list.`);
+        function openManagePetsModal() {
+            renderManagePetsList();
+            openModal('manage-pets-modal');
+        }
+
+        function openEditActivePet() {
+            const pet = getActivePet();
+            if (!pet) return;
+            document.getElementById('edit-pet-subtitle').textContent = `Updating ${pet.name} (${pet.breed || pet.species})`;
+            document.getElementById('edit-pet-name').value = pet.name || '';
+            document.getElementById('edit-pet-weight').value = pet.weightKg || '';
+            document.getElementById('edit-pet-chip').value = pet.microchip || '';
+            document.getElementById('edit-pet-status').value = pet.healthStatus || 'Healthy';
+            document.getElementById('edit-pet-allergy').value = pet.allergyTitle || '';
+            document.getElementById('edit-pet-diet').value = pet.dietNotes || '';
+            document.getElementById('edit-pet-sync').checked = false;
+            document.getElementById('edit-pet-feedback').className = 'hidden rounded-xl p-3 text-xs font-medium';
+            openModal('edit-pet-modal');
+        }
+
+        function resetSamplePets() {
+            pets = DEFAULT_PETS.map(p => Object.assign({}, p));
+            activePetId = pets[0].id;
+            savePets(pets);
+            renderAll();
+            renderManagePetsList();
+        }
+
+        window.openModal = openModal;
+        window.closeModal = closeModal;
+        window.openManagePetsModal = openManagePetsModal;
+        window.openEditActivePet = openEditActivePet;
+        window.resetSamplePets = resetSamplePets;
+
+        document.addEventListener('DOMContentLoaded', () => {
+            // Photo preview reader for Add Pet modal
+            const photoInput = document.getElementById('add-pet-photo');
+            const photoLabel = document.getElementById('add-pet-photo-label');
+            if (photoInput) {
+                photoInput.addEventListener('change', (e) => {
+                    const file = e.target.files && e.target.files[0];
+                    if (!file) {
+                        pendingPhotoDataUrl = '';
+                        if (photoLabel) photoLabel.textContent = 'Click to choose JPG or PNG photo';
+                        return;
+                    }
+                    if (photoLabel) photoLabel.textContent = file.name;
+                    const reader = new FileReader();
+                    reader.onload = () => { pendingPhotoDataUrl = String(reader.result || ''); };
+                    reader.readAsDataURL(file);
+                });
+            }
+
+            // Add Pet Form Submit
+            const addPetForm = document.getElementById('add-pet-form');
+            const addPetStatus = document.getElementById('add-pet-status');
+            const addPetSubmitBtn = document.getElementById('add-pet-submit-btn');
+
+            if (addPetForm) {
+                addPetForm.addEventListener('submit', async (e) => {
+                    e.preventDefault();
+                    const fd = new FormData(addPetForm);
+                    const name = (fd.get('name') || '').toString().trim();
+                    const species = (fd.get('species') || '').toString().trim();
+                    const breed = (fd.get('breed') || '').toString().trim();
+                    const gender = (fd.get('gender') || '').toString().trim();
+                    const dob = (fd.get('dob') || '').toString().trim();
+                    const weightRaw = (fd.get('weightKg') || '').toString().trim();
+                    const weightKg = weightRaw ? parseFloat(weightRaw) : '';
+                    const color = (fd.get('color') || '').toString().trim();
+                    const microchip = (fd.get('microchip') || '').toString().trim();
+                    const allergy = (fd.get('allergy') || '').toString().trim();
+                    const diet = (fd.get('diet') || '').toString().trim();
+                    const shouldSync = document.getElementById('add-pet-sync').checked;
+
+                    const newPet = {
+                        id: 'pet_' + Date.now(),
+                        name,
+                        species,
+                        icon: speciesIcon(species),
+                        breed,
+                        dob,
+                        ageLabel: formatAgeFromDob(dob),
+                        gender,
+                        color,
+                        healthStatus: 'Healthy',
+                        weightKg,
+                        weightNote: weightKg ? 'Added this session' : 'Update weight anytime',
+                        microchip,
+                        chipRegistry: microchip ? 'User Entered (Session)' : 'Not yet registered',
+                        rabiesTag: 'Pending',
+                        nextVaccineDate: 'To Schedule',
+                        nextVaccineName: 'Visit vapov.html',
+                        activeMedsCount: 'None',
+                        activeMedsNote: 'No active Rx logged',
+                        primaryVet: 'Dr. Christopher Ngumu',
+                        allergyTitle: allergy.toLowerCase() === 'none' ? '' : allergy,
+                        allergyNotes: allergy && allergy.toLowerCase() !== 'none' ? 'Reported by owner during registration.' : '',
+                        conditionTitle: 'New Pet Profile',
+                        conditionNotes: diet || 'Initial wellness profile created via portal.',
+                        dietTitle: 'Owner Feeding Notes',
+                        dietNotes: diet || 'Not specified yet.',
+                        photo: pendingPhotoDataUrl || '',
+                        sessionAdded: true,
+                        activities: [
+                            {
+                                icon: 'fa-paw',
+                                title: 'Pet Profile Created',
+                                meta: shouldSync ? 'Submitted to Pearlvets (General Inquiries)' : 'Saved to session locally',
+                                badge: 'Active',
+                                date: new Date().toLocaleDateString('en-KE', { day: 'numeric', month: 'short', year: 'numeric' })
+                            }
+                        ],
+                        docs: []
+                    };
+
+                    addPetStatus.className = 'hidden rounded-xl p-3 text-xs font-medium';
+                    addPetSubmitBtn.disabled = true;
+                    const prevBtn = addPetSubmitBtn.innerHTML;
+                    addPetSubmitBtn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i><span>Saving...</span>';
+
+                    try {
+                        if (shouldSync) {
+                            const session = PearlvetsAuth.getSession() || {};
+                            const notes = [
+                                `Action: New Pet Profile Registration`,
+                                `Pet: ${name} (${species})`,
+                                `Breed: ${breed}`,
+                                `Gender: ${gender}`,
+                                dob ? `DOB: ${dob}` : '',
+                                weightKg ? `Weight: ${weightKg} kg` : '',
+                                color ? `Color: ${color}` : '',
+                                microchip ? `Microchip: ${microchip}` : '',
+                                allergy ? `Allergy: ${allergy}` : '',
+                                diet ? `Diet/Notes: ${diet}` : ''
+                            ].filter(Boolean).join(' | ');
+
+                            await postToPortAPI({
+                                type: 'inquiry',
+                                sourcePage: 'petpov.html',
+                                serviceFocus: 'Pet Profile Registration',
+                                clientName: session.fullName || session.username || '',
+                                email: session.email || '',
+                                phone: session.phone || '',
+                                username: session.username || '',
+                                passwordHash: session.passwordHash || '',
+                                petName: name,
+                                petSpecies: `${species} - ${breed}`,
+                                appointmentDate: new Date().toISOString().slice(0, 10),
+                                notes
+                            });
+
+                            submissions.unshift({
+                                petName: name,
+                                action: 'New Profile Registration',
+                                summary: `${breed} (${species})${weightKg ? `, ${weightKg} kg` : ''}`,
+                                timeLabel: new Date().toLocaleTimeString('en-KE', { hour: '2-digit', minute: '2-digit' })
+                            });
+                            saveSubmissions(submissions);
+                        }
+
+                        pets.push(newPet);
+                        savePets(pets);
+                        activePetId = newPet.id;
+                        renderAll();
+
+                        addPetForm.reset();
+                        pendingPhotoDataUrl = '';
+                        if (photoLabel) photoLabel.textContent = 'Click to choose JPG or PNG photo';
+
+                        const waMsg = encodeURIComponent(`Hello Pearlvets, I just registered a new pet profile: ${name} (${breed}, ${species}).`);
+                        addPetStatus.innerHTML = shouldSync
+                            ? `Saved! <strong>${escapeHtml(name)}</strong> was added and logged to <em>General Inquiries</em>. <a href="https://wa.me/${PEARLVETS_CONFIG.whatsappNumber}?text=${waMsg}" target="_blank" rel="noopener noreferrer" class="underline font-bold">Send on WhatsApp</a>`
+                            : `Saved locally! <strong>${escapeHtml(name)}</strong> is now active in this session.`;
+                        addPetStatus.className = 'rounded-xl p-3 text-xs font-medium bg-emerald-50 text-emerald-700 border border-emerald-200';
+
+                        setTimeout(() => closeModal('add-pet-modal'), 1400);
+                    } catch (err) {
+                        addPetStatus.textContent = `Could not reach Pearlvets backend: ${err.message}. You can uncheck "Send profile to Pearlvets clinic" to save locally.`;
+                        addPetStatus.className = 'rounded-xl p-3 text-xs font-medium bg-rose-50 text-rose-700 border border-rose-200';
+                    } finally {
+                        addPetSubmitBtn.disabled = false;
+                        addPetSubmitBtn.innerHTML = prevBtn;
+                    }
+                });
+            }
+
+            // Edit Pet Form Submit
+            const editPetForm = document.getElementById('edit-pet-form');
+            const editFeedback = document.getElementById('edit-pet-feedback');
+            const editSubmitBtn = document.getElementById('edit-pet-submit-btn');
+
+            if (editPetForm) {
+                editPetForm.addEventListener('submit', async (e) => {
+                    e.preventDefault();
+                    const pet = getActivePet();
+                    if (!pet) return;
+
+                    const fd = new FormData(editPetForm);
+                    pet.name = (fd.get('name') || pet.name).toString().trim();
+                    const wRaw = (fd.get('weightKg') || '').toString().trim();
+                    pet.weightKg = wRaw ? parseFloat(wRaw) : '';
+                    pet.microchip = (fd.get('microchip') || '').toString().trim();
+                    pet.healthStatus = (fd.get('healthStatus') || 'Healthy').toString().trim();
+                    pet.allergyTitle = (fd.get('allergy') || '').toString().trim();
+                    pet.dietNotes = (fd.get('diet') || '').toString().trim();
+
+                    const shouldSync = document.getElementById('edit-pet-sync').checked;
+                    editSubmitBtn.disabled = true;
+                    const prevHtml = editSubmitBtn.innerHTML;
+                    editSubmitBtn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i><span>Saving...</span>';
+
+                    try {
+                        if (shouldSync) {
+                            const session = PearlvetsAuth.getSession() || {};
+                            const notes = [
+                                `Action: Pet Profile Update`,
+                                `Pet: ${pet.name} (${pet.species})`,
+                                pet.weightKg ? `Weight: ${pet.weightKg} kg` : '',
+                                `Status: ${pet.healthStatus}`,
+                                pet.microchip ? `Microchip: ${pet.microchip}` : '',
+                                `Allergy: ${pet.allergyTitle || 'None'}`,
+                                pet.dietNotes ? `Diet: ${pet.dietNotes}` : ''
+                            ].filter(Boolean).join(' | ');
+
+                            await postToPortAPI({
+                                type: 'inquiry',
+                                sourcePage: 'petpov.html',
+                                serviceFocus: 'Pet Profile Update',
+                                clientName: session.fullName || session.username || '',
+                                email: session.email || '',
+                                phone: session.phone || '',
+                                username: session.username || '',
+                                passwordHash: session.passwordHash || '',
+                                petName: pet.name,
+                                petSpecies: `${pet.species} - ${pet.breed}`,
+                                appointmentDate: new Date().toISOString().slice(0, 10),
+                                notes
+                            });
+
+                            submissions.unshift({
+                                petName: pet.name,
+                                action: 'Profile Update',
+                                summary: `Status: ${pet.healthStatus}${pet.weightKg ? `, ${pet.weightKg} kg` : ''}`,
+                                timeLabel: new Date().toLocaleTimeString('en-KE', { hour: '2-digit', minute: '2-digit' })
+                            });
+                            saveSubmissions(submissions);
+                        }
+
+                        savePets(pets);
+                        renderAll();
+
+                        editFeedback.textContent = shouldSync ? 'Updated and sent to Pearlvets!' : 'Profile updated for this session.';
+                        editFeedback.className = 'rounded-xl p-3 text-xs font-medium bg-emerald-50 text-emerald-700 border border-emerald-200';
+                        setTimeout(() => closeModal('edit-pet-modal'), 900);
+                    } catch (err) {
+                        editFeedback.textContent = `Saved locally, but clinic sync failed: ${err.message}`;
+                        editFeedback.className = 'rounded-xl p-3 text-xs font-medium bg-amber-50 text-amber-800 border border-amber-200';
+                        savePets(pets);
+                        renderAll();
+                    } finally {
+                        editSubmitBtn.disabled = false;
+                        editSubmitBtn.innerHTML = prevHtml;
+                    }
+                });
+            }
+
+            // Navigation Toggle
+            const btn = document.getElementById('mobile-menu-btn');
+            const menu = document.getElementById('mobile-menu');
+            const icon = btn ? btn.querySelector('i') : null;
+
+            if (btn && menu && icon) {
+                btn.addEventListener('click', () => {
+                    if (!PearlvetsAuth.getSession()) {
+                        openAuthModal('login', true);
+                        return;
+                    }
+                    menu.classList.toggle('hidden');
+                    icon.classList.toggle('fa-bars', menu.classList.contains('hidden'));
+                    icon.classList.toggle('fa-xmark', !menu.classList.contains('hidden'));
+                });
+            }
+
+            // ============================================================
+            // AUTH MODAL LOGIC (Strict sessionStorage, Case 2)
+            // ============================================================
+            const authModal = document.getElementById('auth-modal');
+            const authModalPanel = document.getElementById('auth-modal-panel');
+            const authModalClose = document.getElementById('auth-modal-close');
+            const authTrigger = document.getElementById('auth-modal-trigger');
+            const tabLoginBtn = document.getElementById('tab-login-btn');
+            const tabRegisterBtn = document.getElementById('tab-register-btn');
+            const loginForm = document.getElementById('login-form');
+            const registerForm = document.getElementById('register-form');
+            const loginStatus = document.getElementById('login-status');
+            const registerStatus = document.getElementById('register-status');
+            const loginSubmitBtn = document.getElementById('login-submit-btn');
+            const registerSubmitBtn = document.getElementById('register-submit-btn');
+            const activeBanner = document.getElementById('auth-active-banner');
+            const activeUserLabel = document.getElementById('auth-active-user');
+            const activeMetaLabel = document.getElementById('auth-active-meta');
+            const logoutBtn = document.getElementById('auth-logout-btn');
+
+            let forceLoginRequired = false;
+
+            function setAuthMode(mode) {
+                const isRegister = mode === 'register';
+                tabRegisterBtn.className = isRegister
+                    ? 'py-2 px-3 rounded-xl text-xs font-bold bg-white text-brand-teal shadow-sm transition cursor-pointer'
+                    : 'py-2 px-3 rounded-xl text-xs font-bold text-slate-600 hover:text-slate-900 transition cursor-pointer';
+                tabLoginBtn.className = !isRegister
+                    ? 'py-2 px-3 rounded-xl text-xs font-bold bg-white text-brand-teal shadow-sm transition cursor-pointer'
+                    : 'py-2 px-3 rounded-xl text-xs font-bold text-slate-600 hover:text-slate-900 transition cursor-pointer';
+                registerForm.classList.toggle('hidden', !isRegister);
+                loginForm.classList.toggle('hidden', isRegister);
+                document.getElementById('auth-modal-title').textContent = isRegister ? 'Create Client Account' : 'Client Portal Sign In';
+                document.getElementById('auth-modal-subtitle').textContent = isRegister ? 'Register once and use across Pearlvets' : 'Login required to view Pet Profiles';
+            }
+
+            function syncSessionUI() {
+                const session = PearlvetsAuth.getSession();
+                const dot = document.getElementById('auth-status-dot');
+                const ownerLabel = document.getElementById('session-owner-label');
+
+                if (session && session.username) {
+                    forceLoginRequired = false;
+                    document.body.classList.remove('auth-locked');
+                    if (authModalClose) authModalClose.classList.remove('hidden');
+
+                    const displayName = session.fullName || session.username;
+                    if (dot) dot.classList.remove('hidden');
+                    if (authTrigger) authTrigger.title = `Signed in as ${displayName} (@${session.username})`;
+                    if (ownerLabel) ownerLabel.textContent = displayName;
+                    if (activeBanner) {
+                        activeBanner.classList.remove('hidden');
+                        activeUserLabel.textContent = `${displayName} (@${session.username})`;
+                        activeMetaLabel.textContent = session.email || 'Session synced for this tab';
+                    }
+                } else {
+                    forceLoginRequired = true;
+                    document.body.classList.add('auth-locked');
+                    if (authModalClose) authModalClose.classList.add('hidden');
+                    if (dot) dot.classList.add('hidden');
+                    if (ownerLabel) ownerLabel.textContent = 'Sign in required';
+                    if (activeBanner) activeBanner.classList.add('hidden');
                 }
             }
-        }
+
+            function openAuthModal(mode = 'login', required = false) {
+                forceLoginRequired = required || !PearlvetsAuth.getSession();
+                if (authModalClose) authModalClose.classList.toggle('hidden', forceLoginRequired);
+                setAuthMode(mode);
+                loginStatus.className = 'hidden rounded-xl p-3 text-xs font-medium';
+                registerStatus.className = 'hidden rounded-xl p-3 text-xs font-medium';
+                authModal.classList.remove('hidden');
+                setTimeout(() => {
+                    authModal.classList.remove('opacity-0');
+                    authModalPanel.classList.remove('scale-95');
+                }, 10);
+                document.body.classList.add('overflow-hidden');
+            }
+
+            function closeAuthModal() {
+                if (forceLoginRequired && !PearlvetsAuth.getSession()) return;
+                authModalPanel.classList.add('scale-95');
+                authModal.classList.add('opacity-0');
+                document.body.classList.remove('overflow-hidden');
+                setTimeout(() => authModal.classList.add('hidden'), 300);
+            }
+
+            if (authTrigger) authTrigger.addEventListener('click', () => openAuthModal('login', false));
+            if (tabLoginBtn) tabLoginBtn.addEventListener('click', () => setAuthMode('login'));
+            if (tabRegisterBtn) tabRegisterBtn.addEventListener('click', () => setAuthMode('register'));
+            if (authModalClose) authModalClose.addEventListener('click', closeAuthModal);
+            if (authModal) {
+                authModal.addEventListener('click', (e) => {
+                    if (e.target === authModal && !forceLoginRequired) closeAuthModal();
+                });
+            }
+
+            document.querySelectorAll('[data-toggle-pass]').forEach(toggleBtn => {
+                toggleBtn.addEventListener('click', () => {
+                    const input = document.getElementById(toggleBtn.getAttribute('data-toggle-pass'));
+                    const ic = toggleBtn.querySelector('i');
+                    if (!input) return;
+                    const show = input.type === 'password';
+                    input.type = show ? 'text' : 'password';
+                    if (ic) {
+                        ic.classList.toggle('fa-eye', !show);
+                        ic.classList.toggle('fa-eye-slash', show);
+                    }
+                });
+            });
+
+            if (logoutBtn) {
+                logoutBtn.addEventListener('click', () => {
+                    PearlvetsAuth.clearSession();
+                    syncSessionUI();
+                    openAuthModal('login', true);
+                    loginStatus.textContent = 'You have signed out. Please sign in to view Pet Profiles.';
+                    loginStatus.className = 'rounded-xl p-3 text-xs font-medium bg-slate-100 text-slate-700';
+                });
+            }
+
+            if (loginForm) {
+                loginForm.addEventListener('submit', async (e) => {
+                    e.preventDefault();
+                    loginStatus.className = 'hidden rounded-xl p-3 text-xs font-medium';
+                    const fd = new FormData(loginForm);
+                    loginSubmitBtn.disabled = true;
+                    const prev = loginSubmitBtn.innerHTML;
+                    loginSubmitBtn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i><span>Verifying...</span>';
+                    try {
+                        const session = await PearlvetsAuth.login(fd.get('username'), fd.get('password'));
+                        loginForm.reset();
+                        syncSessionUI();
+                        loginStatus.textContent = `Welcome, ${session.fullName || session.username}!`;
+                        loginStatus.className = 'rounded-xl p-3 text-xs font-medium bg-emerald-50 text-emerald-700 border border-emerald-200';
+                        setTimeout(closeAuthModal, 600);
+                    } catch (err) {
+                        loginStatus.textContent = err.message || 'Invalid username or password.';
+                        loginStatus.className = 'rounded-xl p-3 text-xs font-medium bg-rose-50 text-rose-700 border border-rose-200';
+                    } finally {
+                        loginSubmitBtn.disabled = false;
+                        loginSubmitBtn.innerHTML = prev;
+                    }
+                });
+            }
+
+            if (registerForm) {
+                registerForm.addEventListener('submit', async (e) => {
+                    e.preventDefault();
+                    registerStatus.className = 'hidden rounded-xl p-3 text-xs font-medium';
+                    const fd = new FormData(registerForm);
+                    registerSubmitBtn.disabled = true;
+                    const prev = registerSubmitBtn.innerHTML;
+                    registerSubmitBtn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i><span>Creating account...</span>';
+                    try {
+                        const session = await PearlvetsAuth.register({
+                            username: fd.get('username'),
+                            fullName: fd.get('fullName'),
+                            email: fd.get('email'),
+                            phone: fd.get('phone'),
+                            password: fd.get('password')
+                        });
+                        registerForm.reset();
+                        syncSessionUI();
+                        registerStatus.textContent = `Welcome, ${session.fullName || session.username}!`;
+                        registerStatus.className = 'rounded-xl p-3 text-xs font-medium bg-emerald-50 text-emerald-700 border border-emerald-200';
+                        setTimeout(closeAuthModal, 600);
+                    } catch (err) {
+                        registerStatus.textContent = err.message || 'Unable to register account.';
+                        registerStatus.className = 'rounded-xl p-3 text-xs font-medium bg-rose-50 text-rose-700 border border-rose-200';
+                    } finally {
+                        registerSubmitBtn.disabled = false;
+                        registerSubmitBtn.innerHTML = prev;
+                    }
+                });
+            }
+
+            document.addEventListener('keydown', (e) => {
+                if (e.key === 'Escape') {
+                    if (authModal && !authModal.classList.contains('hidden') && !forceLoginRequired) {
+                        closeAuthModal();
+                    }
+                    closeModal('add-pet-modal');
+                    closeModal('edit-pet-modal');
+                    closeModal('manage-pets-modal');
+                }
+            });
+
+            function enforcePageAccess() {
+                syncSessionUI();
+                if (!PearlvetsAuth.getSession()) {
+                    openAuthModal('login', true);
+                }
+            }
+
+            renderAll();
+            window.addEventListener('pageshow', enforcePageAccess);
+            enforcePageAccess();
+        });
     </script>
 </body>
 </html>
