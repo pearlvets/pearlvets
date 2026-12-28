@@ -5,233 +5,398 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Virtual Consultations | Pearlvets</title>
 
-    <!-- Tailwind CSS for styling -->
-    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 
     <!-- Font Awesome for icons -->
-    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
-
-    <!-- Google Fonts -->
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link rel="stylesheet" href="style.css">
 
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        brand: {
+                            teal: '#8f1eae',
+                            tealDark: '#6f1488',
+                            tealLight: '#f5e8ff',
+                            bgLight: '#f8fafc',
+                            cardBg: '#ffffff',
+                            textDark: '#0f172a',
+                            textMuted: '#64748b'
+                        }
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
     <style>
         body {
-            font-family: 'Inter', sans-serif;
             background-color: #f8fafc;
+            color: #0f172a;
         }
-
-        /* Updated brand colors to #8f1eae */
-        .text-brand-teal {
-            color: #8f1eae; /* Deep purple accent */
-        }
-
-        .bg-brand-teal {
-            background-color: #8f1eae;
-        }
-
-        .bg-brand-tealhover:hover {
-            background-color: #791794; /* Darker purple for hover state */
-        }
-
         .bg-brand-mint {
-            background-color: #fbf2fc; /* Very light purple for card accents */
+            background-color: #fbf2fc;
         }
-
-        .border-brand-teal {
-            border-color: #8f1eae;
+        .hide-scrollbar::-webkit-scrollbar {
+            display: none;
         }
-
+        .hide-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
         .custom-card {
             background: #ffffff;
-            border-radius: 1.25rem;
-            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.03);
-            border: 1px solid rgba(0, 0, 0, 0.02);
+            border-radius: 1.5rem;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.04);
+            border: 1px solid #f1f5f9;
         }
-
         .input-field {
             width: 100%;
-            padding: 0.75rem 1rem;
+            padding: 0.7rem 0.95rem;
             border-radius: 0.75rem;
             border: 1px solid #e2e8f0;
+            font-size: 0.875rem;
             outline: none;
             transition: all 0.2s ease;
+            background-color: #ffffff;
         }
         .input-field:focus {
             border-color: #8f1eae;
-            box-shadow: 0 0 0 3px rgba(143, 30, 174, 0.1);
+            box-shadow: 0 0 0 3px rgba(143, 30, 174, 0.12);
+        }
+        /* Locked state when viewing virtcpov.html without an active tab session */
+        body.auth-locked #protected-page-shell {
+            filter: blur(8px);
+            pointer-events: none;
+            user-select: none;
+        }
+        .dropzone-active {
+            border-color: #8f1eae !important;
+            background-color: #fbf2fc !important;
         }
     </style>
 </head>
-<body class="min-h-screen flex flex-col text-slate-800">
+<body class="auth-locked font-sans antialiased selection:bg-brand-teal selection:text-white min-h-screen flex flex-col">
 
-    <!-- Light Navigation Header -->
-    <nav class="bg-white sticky top-0 z-40 shadow-sm border-b border-slate-100 relative">
-        <div class="max-w-[90rem] mx-auto px-4 sm:px-6 py-2 flex justify-between items-center gap-4">
-            
-            <!-- Logo (Fixed height 72px) -->
-            <a href="index.html" class="flex items-center shrink-0"> 
-                <img src="images/logo.png" alt="Pearlvets Logo" class="h-[72px] w-auto object-contain"> 
-            </a>
+    <!-- Protected Page Shell (Blurred & locked while unauthenticated) -->
+    <div id="protected-page-shell" class="min-h-screen flex flex-col">
 
-            <!-- Header Action Items: User Avatar & Universal Hamburger Button -->
-            <div class="flex items-center space-x-2.5 sm:space-x-3 shrink-0">
-                <!-- User Profile Avatar -->
-                <div class="w-10 h-10 rounded-full bg-slate-100 text-slate-500 flex items-center justify-center cursor-pointer hover:bg-slate-200 transition shrink-0" title="My Account">
-                    <i class="fa-solid fa-user text-base"></i>
-                </div>
+        <!-- Light Navigation Header (Exact match with virthosp.html) -->
+        <nav class="bg-white sticky top-0 z-40 shadow-sm border-b border-slate-100 relative">
+            <div class="max-w-[90rem] mx-auto px-4 sm:px-6 py-2 flex justify-between items-center gap-4">
 
-                <!-- Hamburger Menu Button (Visible across ALL screen sizes) -->
-                <button id="mobile-menu-btn" aria-label="Toggle Navigation Menu" class="p-2.5 rounded-xl text-slate-700 bg-slate-100 hover:bg-slate-200 hover:text-brand-teal focus:outline-none transition flex items-center justify-center shrink-0">
-                    <i class="fa-solid fa-bars text-xl sm:text-2xl"></i>
-                </button>
-            </div>
-        </div>
+                <!-- Logo (Fixed height 72px) -->
+                <a href="index.html" class="flex items-center shrink-0">
+                    <img src="images/logo.png" alt="Pearlvets Logo" class="h-[72px] w-auto object-contain">
+                </a>
 
-        <!-- Universal Collapsible Centered & Scrollable Menu Dropdown -->
-        <div id="mobile-menu" class="hidden bg-white border-t border-slate-100 px-4 sm:px-8 py-6 absolute top-full left-0 w-full shadow-2xl z-50 max-h-[calc(100vh-90px)] overflow-y-auto">
-            <div class="max-w-3xl mx-auto space-y-6 text-center flex flex-col items-center pb-12">
-                
-                <!-- 24/7 Hotline Call CTA inside menu dropdown -->
-                <div class="pb-4 border-b border-slate-100 w-full flex flex-col items-center justify-center gap-2 text-center">
-                    <a href="virtcpov.html" class="bg-rose-600 hover:bg-rose-700 text-white px-6 py-3 rounded-xl transition font-semibold text-sm shadow-sm flex items-center justify-center space-x-2 w-full sm:w-auto">
-                        <i class="fa-solid fa-phone-volume"></i>
-                        <span>24/7 Hotline Consultation</span>
-                    </a>
-                    <span class="text-xs text-slate-400">Pearlvets Quick Navigation</span>
-                </div>
+                <!-- Header Action Items: User Avatar & Universal Hamburger Button -->
+                <div class="flex items-center space-x-2.5 sm:space-x-3 shrink-0">
+                    <!-- User Profile Avatar (Opens Login / Registration Modal) -->
+                    <button id="auth-modal-trigger" type="button" class="relative w-10 h-10 rounded-full bg-slate-100 text-slate-600 flex items-center justify-center cursor-pointer hover:bg-brand-tealLight hover:text-brand-teal transition shrink-0 focus:outline-none focus:ring-2 focus:ring-brand-teal" title="Sign In or Register">
+                        <i class="fa-solid fa-user text-base"></i>
+                        <span id="auth-status-dot" class="hidden absolute top-0.5 right-0.5 w-2.5 h-2.5 rounded-full bg-emerald-500 ring-2 ring-white"></span>
+                    </button>
 
-                <!-- Navigation Links Grid (Centered Content) -->
-                <div class="w-full grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-2 text-slate-600 text-sm font-medium text-center">
-                    <a href="index.html" class="hover:text-brand-teal transition p-3 rounded-xl hover:bg-slate-50 block text-center">Home</a>
-                    <a href="about.html" class="hover:text-brand-teal transition p-3 rounded-xl hover:bg-slate-50 block text-center">About</a>
-                    <a href="services.html" class="hover:text-brand-teal transition p-3 rounded-xl hover:bg-slate-50 block text-center">Services</a>
-                    <a href="virthosp.html" class="hover:text-brand-teal transition p-3 rounded-xl hover:bg-slate-50 block text-center">Virtual Hospital</a>
-
-                    <!-- Highlighted active page link for Virtual Consultations (Moved higher) -->
-                    <a href="virtcpov.html" class="text-brand-teal font-semibold transition p-3 rounded-xl bg-brand-mint flex items-center justify-center space-x-2 text-center">
-                        <span class="w-2 h-2 rounded-full bg-brand-teal"></span>
-                        <span>Virtual Consultations</span>
-                    </a>
-
-                    <a href="medrpov.html" class="hover:text-brand-teal transition p-3 rounded-xl hover:bg-slate-50 block text-center">Medical Records</a>
-                    <a href="bookpov.html" class="hover:text-brand-teal transition p-3 rounded-xl hover:bg-slate-50 block text-center">Book Appointments</a>
-                    <a href="petpov.html" class="hover:text-brand-teal transition p-3 rounded-xl hover:bg-slate-50 block text-center">Pet Profile</a>
-                    <a href="prepov.html" class="hover:text-brand-teal transition p-3 rounded-xl hover:bg-slate-50 block text-center">Prescriptions</a>
-                    <a href="lapov.html" class="hover:text-brand-teal transition p-3 rounded-xl hover:bg-slate-50 block text-center">Lab Results</a>
-                    <a href="vapov.html" class="hover:text-brand-teal transition p-3 rounded-xl hover:bg-slate-50 block text-center">Vaccinations</a>
-                    <a href="repov.html" class="hover:text-brand-teal transition p-3 rounded-xl hover:bg-slate-50 block text-center">Reminders</a>
-                    <a href="empov.html" class="text-rose-600 hover:text-rose-700 transition p-3 rounded-xl hover:bg-rose-50 flex items-center justify-center space-x-2 font-semibold text-center">
-                        <i class="fa-solid fa-triangle-exclamation text-xs"></i>
-                        <span>Emergency Help</span>
-                    </a>
-                    <a href="bipov.html" class="hover:text-brand-teal transition p-3 rounded-xl hover:bg-slate-50 block text-center">Payments</a>
-                    <a href="contact.html" class="hover:text-brand-teal transition p-3 rounded-xl hover:bg-slate-50 block text-center">Contact</a>
+                    <!-- Hamburger Menu Button (Visible across ALL screen sizes) -->
+                    <button id="mobile-menu-btn" type="button" aria-label="Toggle Navigation Menu" class="p-2.5 rounded-xl text-slate-700 bg-slate-100 hover:bg-slate-200 hover:text-brand-teal focus:outline-none transition flex items-center justify-center shrink-0">
+                        <i class="fa-solid fa-bars text-xl sm:text-2xl"></i>
+                    </button>
                 </div>
             </div>
-        </div>
-    </nav>
-    <!-- Global Floating Book Appointment Button -->
-<a href="bookpov.html" class="global-floating-book-btn" aria-label="Book an Appointment with PearlVets">
-    <i class="fa-regular fa-calendar-check"></i> Book Appointment
-</a>
 
-    <!-- Main Content Container -->
-    <main class="flex-grow p-6">
-        <div class="max-w-2xl mx-auto">
+            <!-- Universal Collapsible Centered & Scrollable Menu Dropdown -->
+            <div id="mobile-menu" class="hidden bg-white border-t border-slate-100 px-4 sm:px-8 py-6 absolute top-full left-0 w-full shadow-2xl z-50 max-h-[calc(100vh-90px)] overflow-y-auto">
+                <div class="max-w-3xl mx-auto space-y-6 text-center flex flex-col items-center pb-12">
+
+                    <!-- 24/7 Hotline Call CTA inside menu dropdown -->
+                    <div class="pb-4 border-b border-slate-100 w-full flex flex-col items-center justify-center gap-2 text-center">
+                        <a href="virtcpov.html" class="bg-rose-600 hover:bg-rose-700 text-white px-6 py-3 rounded-xl transition font-semibold text-sm shadow-sm flex items-center justify-center space-x-2 w-full sm:w-auto">
+                            <i class="fa-solid fa-phone-volume"></i>
+                            <span>24/7 Hotline Consultation</span>
+                        </a>
+                        <span class="text-xs text-slate-400">Pearlvets Quick Navigation</span>
+                    </div>
+
+                    <!-- Navigation Links Grid (Centered Content) -->
+                    <div class="w-full grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-2 text-slate-600 text-sm font-medium text-center">
+                        <a href="index.html" class="hover:text-brand-teal transition p-3 rounded-xl hover:bg-slate-50 block text-center">Home</a>
+                        <a href="about.html" class="hover:text-brand-teal transition p-3 rounded-xl hover:bg-slate-50 block text-center">About</a>
+                        <a href="services.html" class="hover:text-brand-teal transition p-3 rounded-xl hover:bg-slate-50 block text-center">Services</a>
+                        <a href="virthosp.html" class="hover:text-brand-teal transition p-3 rounded-xl hover:bg-slate-50 block text-center">Virtual Hospital</a>
+
+                        <!-- Highlighted active page link for Virtual Consultations -->
+                        <a href="virtcpov.html" class="text-brand-teal font-semibold transition p-3 rounded-xl bg-brand-mint flex items-center justify-center space-x-2 text-center">
+                            <span class="w-2 h-2 rounded-full bg-brand-teal"></span>
+                            <span>Virtual Consultations</span>
+                        </a>
+
+                        <a href="medrpov.html" class="hover:text-brand-teal transition p-3 rounded-xl hover:bg-slate-50 block text-center">Medical Records</a>
+                        <a href="bookpov.html" class="hover:text-brand-teal transition p-3 rounded-xl hover:bg-slate-50 block text-center">Book Appointments</a>
+                        <a href="petpov.html" class="hover:text-brand-teal transition p-3 rounded-xl hover:bg-slate-50 block text-center">Pet Profile</a>
+                        <a href="prepov.html" class="hover:text-brand-teal transition p-3 rounded-xl hover:bg-slate-50 block text-center">Prescriptions</a>
+                        <a href="lapov.html" class="hover:text-brand-teal transition p-3 rounded-xl hover:bg-slate-50 block text-center">Lab Results</a>
+                        <a href="vapov.html" class="hover:text-brand-teal transition p-3 rounded-xl hover:bg-slate-50 block text-center">Vaccinations</a>
+                        <a href="repov.html" class="hover:text-brand-teal transition p-3 rounded-xl hover:bg-slate-50 block text-center">Reminders</a>
+                        <a href="empov.html" class="text-rose-600 hover:text-rose-700 transition p-3 rounded-xl hover:bg-rose-50 flex items-center justify-center space-x-2 font-semibold text-center">
+                            <i class="fa-solid fa-triangle-exclamation text-xs"></i>
+                            <span>Emergency Help</span>
+                        </a>
+                        <a href="bipov.html" class="hover:text-brand-teal transition p-3 rounded-xl hover:bg-slate-50 block text-center">Payments</a>
+                        <a href="contact.html" class="hover:text-brand-teal transition p-3 rounded-xl hover:bg-slate-50 block text-center">Contact</a>
+                    </div>
+                </div>
+            </div>
+        </nav>
+
+        <!-- Global Floating Book Appointment Button -->
+        <a href="bookpov.html" class="global-floating-book-btn" aria-label="Book an Appointment with PearlVets">
+            <i class="fa-regular fa-calendar-check"></i> Book Appointment
+        </a>
+
+        <!-- Main Content Container -->
+        <main class="flex-grow max-w-3xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-10 lg:py-14 space-y-6">
 
             <!-- Page Header -->
-            <div class="mb-8 mt-4 flex items-center space-x-4">
-                <div class="w-12 h-12 rounded-xl bg-brand-mint flex items-center justify-center">
-                    <i class="fa-solid fa-video text-brand-teal text-xl"></i>
+            <div class="flex items-start sm:items-center justify-between gap-4 flex-wrap">
+                <div class="flex items-center space-x-4">
+                    <div class="w-12 h-12 rounded-2xl bg-brand-mint text-brand-teal flex items-center justify-center shrink-0">
+                        <i class="fa-solid fa-video text-xl"></i>
+                    </div>
+                    <div>
+                        <h1 class="text-2xl sm:text-3xl font-extrabold text-brand-textDark tracking-tight">Virtual Consultations</h1>
+                        <p class="text-brand-textMuted text-sm">Connect with a veterinarian online from the comfort of home</p>
+                    </div>
                 </div>
-                <div>
-                    <h1 class="text-2xl font-bold text-slate-800">Virtual Consultations</h1>
-                    <p class="text-slate-500 text-sm">Connect with a veterinarian from the comfort of home</p>
+
+                <!-- Session Status Shortcut -->
+                <button id="inline-auth-btn" type="button" class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-white border border-slate-200 hover:border-purple-200 hover:bg-brand-mint text-xs font-semibold text-slate-700 hover:text-brand-teal shadow-sm transition cursor-pointer">
+                    <i class="fa-solid fa-user-check text-brand-teal"></i>
+                    <span id="inline-auth-label">Client Login / Register</span>
+                </button>
+            </div>
+
+            <!-- Active Session Strip -->
+            <div id="session-info-strip" class="hidden rounded-2xl bg-emerald-50 border border-emerald-200 px-4 py-3 flex items-center justify-between gap-3">
+                <div class="flex items-center gap-2.5 min-w-0">
+                    <i class="fa-solid fa-circle-check text-emerald-600 shrink-0"></i>
+                    <p class="text-xs sm:text-sm text-emerald-800 truncate">
+                        Signed in as <strong id="session-info-name">Client</strong> (<span id="session-info-user">@user</span>) — session active until this tab closes.
+                    </p>
+                </div>
+                <button id="inline-logout-btn" type="button" class="text-xs font-semibold text-rose-600 hover:text-rose-700 shrink-0 cursor-pointer">Sign Out</button>
+            </div>
+
+            <!-- Quick How-It-Works Strip -->
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                <div class="bg-white rounded-2xl border border-slate-100 p-4 shadow-sm flex items-start gap-3">
+                    <div class="w-8 h-8 rounded-lg bg-brand-mint text-brand-teal flex items-center justify-center shrink-0 text-xs font-bold">1</div>
+                    <div>
+                        <p class="text-xs font-bold text-slate-800">Pick a 20-Min Slot</p>
+                        <p class="text-[11px] text-slate-500 mt-0.5">Choose Google Meet, WhatsApp Video, or phone.</p>
+                    </div>
+                </div>
+                <div class="bg-white rounded-2xl border border-slate-100 p-4 shadow-sm flex items-start gap-3">
+                    <div class="w-8 h-8 rounded-lg bg-brand-mint text-brand-teal flex items-center justify-center shrink-0 text-xs font-bold">2</div>
+                    <div>
+                        <p class="text-xs font-bold text-slate-800">Instant Confirmation</p>
+                        <p class="text-[11px] text-slate-500 mt-0.5">Logged directly with our vet team &amp; emailed to you.</p>
+                    </div>
+                </div>
+                <div class="bg-white rounded-2xl border border-slate-100 p-4 shadow-sm flex items-start gap-3">
+                    <div class="w-8 h-8 rounded-lg bg-brand-mint text-brand-teal flex items-center justify-center shrink-0 text-xs font-bold">3</div>
+                    <div>
+                        <p class="text-xs font-bold text-slate-800">Join via Meet Link</p>
+                        <p class="text-[11px] text-slate-500 mt-0.5">Add to Google Calendar or receive our link by email.</p>
+                    </div>
                 </div>
             </div>
 
-            <!-- Booking Form Card -->
-            <div class="custom-card p-6 md:p-8">
-                <form action="#" method="POST" class="space-y-6">
+            <!-- Consultation Booking Form Card -->
+            <div class="custom-card p-6 sm:p-8">
+                <form id="consult-form" class="space-y-6">
+
+                    <!-- Client Details (Auto-filled from active session) -->
+                    <div class="space-y-4">
+                        <h2 class="text-xs font-bold uppercase tracking-wider text-brand-teal">Your Contact Details</h2>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                            <div>
+                                <label for="clientName" class="block text-xs font-semibold text-slate-700 mb-1.5">Full Name *</label>
+                                <input id="clientName" name="clientName" type="text" required autocomplete="name" placeholder="e.g. Sarah Wanjiku" class="input-field">
+                            </div>
+                            <div>
+                                <label for="phone" class="block text-xs font-semibold text-slate-700 mb-1.5">Phone / WhatsApp Number *</label>
+                                <input id="phone" name="phone" type="tel" required autocomplete="tel" placeholder="+2547..." class="input-field">
+                            </div>
+                        </div>
+                        <div>
+                            <label for="email" class="block text-xs font-semibold text-slate-700 mb-1.5">Email Address * <span class="text-slate-400 font-normal">(for Google Meet invite &amp; confirmation)</span></label>
+                            <input id="email" name="email" type="email" required autocomplete="email" placeholder="you@example.com" class="input-field">
+                        </div>
+                    </div>
 
                     <!-- Pet Selection -->
-                    <div>
-                        <label class="block text-sm font-semibold text-slate-700 mb-2">Select Pet</label>
-                        <div class="grid grid-cols-2 gap-4">
-                            <label class="cursor-pointer group">
-                                <input type="radio" name="pet" class="peer sr-only" checked>
-                                <div class="p-4 rounded-xl border border-slate-200 peer-checked:border-[#8f1eae] peer-checked:bg-brand-mint hover:bg-slate-50 transition flex items-center space-x-3">
-                                    <div class="w-10 h-10 rounded-full bg-white flex items-center justify-center shadow-sm">
-                                        <i class="fa-solid fa-dog text-slate-400 group-hover:text-brand-teal peer-checked:text-brand-teal transition text-lg"></i>
-                                    </div>
-                                    <div class="font-medium text-slate-800 peer-checked:text-[#8f1eae]">Buddy (Dog)</div>
+                    <div class="space-y-4 pt-4 border-t border-slate-100">
+                        <h2 class="text-xs font-bold uppercase tracking-wider text-brand-teal">Pet Details</h2>
+                        <div class="grid grid-cols-3 gap-3">
+                            <label class="cursor-pointer">
+                                <input type="radio" name="speciesChoice" value="Dog" class="peer sr-only" checked>
+                                <div class="p-3 rounded-xl border border-slate-200 peer-checked:border-[#8f1eae] peer-checked:bg-brand-mint hover:bg-slate-50 transition flex items-center justify-center gap-2">
+                                    <i class="fa-solid fa-dog text-brand-teal"></i>
+                                    <span class="text-xs sm:text-sm font-semibold text-slate-800">Dog</span>
                                 </div>
                             </label>
-                            <label class="cursor-pointer group">
-                                <input type="radio" name="pet" class="peer sr-only">
-                                <div class="p-4 rounded-xl border border-slate-200 peer-checked:border-[#8f1eae] peer-checked:bg-brand-mint hover:bg-slate-50 transition flex items-center space-x-3">
-                                    <div class="w-10 h-10 rounded-full bg-white flex items-center justify-center shadow-sm">
-                                        <i class="fa-solid fa-cat text-slate-400 group-hover:text-brand-teal peer-checked:text-brand-teal transition text-lg"></i>
-                                    </div>
-                                    <div class="font-medium text-slate-800 peer-checked:text-[#8f1eae]">Luna (Cat)</div>
+                            <label class="cursor-pointer">
+                                <input type="radio" name="speciesChoice" value="Cat" class="peer sr-only">
+                                <div class="p-3 rounded-xl border border-slate-200 peer-checked:border-[#8f1eae] peer-checked:bg-brand-mint hover:bg-slate-50 transition flex items-center justify-center gap-2">
+                                    <i class="fa-solid fa-cat text-brand-teal"></i>
+                                    <span class="text-xs sm:text-sm font-semibold text-slate-800">Cat</span>
+                                </div>
+                            </label>
+                            <label class="cursor-pointer">
+                                <input type="radio" name="speciesChoice" value="Other" class="peer sr-only">
+                                <div class="p-3 rounded-xl border border-slate-200 peer-checked:border-[#8f1eae] peer-checked:bg-brand-mint hover:bg-slate-50 transition flex items-center justify-center gap-2">
+                                    <i class="fa-solid fa-paw text-brand-teal"></i>
+                                    <span class="text-xs sm:text-sm font-semibold text-slate-800">Other</span>
                                 </div>
                             </label>
                         </div>
-                    </div>
 
-                    <!-- Consultation Topic -->
-                    <div>
-                        <label class="block text-sm font-semibold text-slate-700 mb-2">Consultation Topic</label>
-                        <select class="input-field bg-white text-slate-700" required>
-                            <option value="" disabled selected>What do you need help with?</option>
-                            <option value="skin">Skin & Coat Issues</option>
-                            <option value="diet">Diet & Nutrition Advice</option>
-                            <option value="behavior">Behavioral Concerns</option>
-                            <option value="post-op">Post-Operative Follow-up</option>
-                            <option value="general">General Wellness Advice</option>
-                        </select>
-                    </div>
-
-                    <!-- Date & Time Selection -->
-                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-                        <div>
-                            <label class="block text-sm font-semibold text-slate-700 mb-2">Date</label>
-                            <input type="date" class="input-field bg-white text-slate-700" required>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                            <div>
+                                <label for="petName" class="block text-xs font-semibold text-slate-700 mb-1.5">Pet's Name *</label>
+                                <input id="petName" name="petName" type="text" required placeholder="e.g. Buddy or Luna" class="input-field">
+                            </div>
+                            <div>
+                                <label for="petSpecies" class="block text-xs font-semibold text-slate-700 mb-1.5">Species / Breed</label>
+                                <input id="petSpecies" name="petSpecies" type="text" value="Dog" placeholder="e.g. Dog - Golden Retriever" class="input-field">
+                            </div>
                         </div>
+                    </div>
+
+                    <!-- Consultation Topic, Platform & Slot -->
+                    <div class="space-y-4 pt-4 border-t border-slate-100">
+                        <h2 class="text-xs font-bold uppercase tracking-wider text-brand-teal">Consultation Schedule</h2>
+
                         <div>
-                            <label class="block text-sm font-semibold text-slate-700 mb-2">Time Slot</label>
-                            <select class="input-field bg-white text-slate-700" required>
-                                <option value="" disabled selected>Select available time...</option>
-                                <option value="1000">10:00 AM - 10:20 AM</option>
-                                <option value="1030">10:30 AM - 10:50 AM</option>
-                                <option value="1400">2:00 PM - 2:20 PM</option>
-                                <option value="1530">3:30 PM - 3:50 PM</option>
+                            <label for="consultTopic" class="block text-xs font-semibold text-slate-700 mb-1.5">Consultation Topic *</label>
+                            <select id="consultTopic" name="consultTopic" class="input-field text-slate-700" required>
+                                <option value="" disabled selected>What do you need help with?</option>
+                                <option value="Skin & Coat Issues">Skin &amp; Coat Issues</option>
+                                <option value="Diet & Nutrition Advice">Diet &amp; Nutrition Advice</option>
+                                <option value="Behavioral Concerns">Behavioral Concerns</option>
+                                <option value="Post-Operative Follow-up">Post-Operative Follow-up</option>
+                                <option value="Lab Results Review">Lab Results Review</option>
+                                <option value="Medication / Prescription Follow-up">Medication / Prescription Follow-up</option>
+                                <option value="General Wellness Advice">General Wellness Advice</option>
                             </select>
                         </div>
-                    </div>
 
-                    <!-- Media Upload -->
-                    <div>
-                        <label class="block text-sm font-semibold text-slate-700 mb-2">Upload Photos/Videos (Optional)</label>
-                        <p class="text-xs text-slate-500 mb-3">Help our vets understand the issue before the call starts.</p>
-                        <div class="border-2 border-dashed border-slate-200 rounded-xl p-6 text-center hover:bg-slate-50 hover:border-[#8f1eae] transition cursor-pointer">
-                            <i class="fa-solid fa-cloud-arrow-up text-2xl text-slate-400 mb-2"></i>
-                            <p class="text-sm text-slate-600 font-medium">Click to upload or drag and drop</p>
-                            <p class="text-xs text-slate-400 mt-1">PNG, JPG, or MP4 (Max 20MB)</p>
-                            <input type="file" class="hidden" accept="image/*,video/*" multiple>
+                        <!-- Preferred Call Platform -->
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 mb-1.5">Preferred Call Platform *</label>
+                            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                                <label class="cursor-pointer">
+                                    <input type="radio" name="callPlatform" value="Google Meet" class="peer sr-only" checked>
+                                    <div class="p-3 rounded-xl border border-slate-200 peer-checked:border-[#8f1eae] peer-checked:bg-brand-mint hover:bg-slate-50 transition flex items-center gap-2.5">
+                                        <i class="fa-solid fa-video text-emerald-600 text-sm"></i>
+                                        <div class="min-w-0">
+                                            <p class="text-xs font-bold text-slate-800">Google Meet</p>
+                                            <p class="text-[10px] text-slate-500">Recommended</p>
+                                        </div>
+                                    </div>
+                                </label>
+                                <label class="cursor-pointer">
+                                    <input type="radio" name="callPlatform" value="WhatsApp Video" class="peer sr-only">
+                                    <div class="p-3 rounded-xl border border-slate-200 peer-checked:border-[#8f1eae] peer-checked:bg-brand-mint hover:bg-slate-50 transition flex items-center gap-2.5">
+                                        <i class="fa-brands fa-whatsapp text-emerald-500 text-base"></i>
+                                        <div class="min-w-0">
+                                            <p class="text-xs font-bold text-slate-800">WhatsApp Video</p>
+                                            <p class="text-[10px] text-slate-500">0714802661</p>
+                                        </div>
+                                    </div>
+                                </label>
+                                <label class="cursor-pointer">
+                                    <input type="radio" name="callPlatform" value="Phone Call" class="peer sr-only">
+                                    <div class="p-3 rounded-xl border border-slate-200 peer-checked:border-[#8f1eae] peer-checked:bg-brand-mint hover:bg-slate-50 transition flex items-center gap-2.5">
+                                        <i class="fa-solid fa-phone text-brand-teal text-sm"></i>
+                                        <div class="min-w-0">
+                                            <p class="text-xs font-bold text-slate-800">Phone Call</p>
+                                            <p class="text-[10px] text-slate-500">Audio only</p>
+                                        </div>
+                                    </div>
+                                </label>
+                            </div>
+                        </div>
+
+                        <!-- Date & Time Slot -->
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                            <div>
+                                <label for="appointmentDate" class="block text-xs font-semibold text-slate-700 mb-1.5">Preferred Date *</label>
+                                <input id="appointmentDate" name="appointmentDate" type="date" class="input-field text-slate-700" required>
+                            </div>
+                            <div>
+                                <label for="appointmentTime" class="block text-xs font-semibold text-slate-700 mb-1.5">Time Slot (EAT) *</label>
+                                <select id="appointmentTime" name="appointmentTime" class="input-field text-slate-700" required>
+                                    <option value="" disabled selected>Select available time...</option>
+                                    <option value="10:00 AM - 10:20 AM" data-start="1000" data-end="1020">10:00 AM - 10:20 AM</option>
+                                    <option value="10:30 AM - 10:50 AM" data-start="1030" data-end="1050">10:30 AM - 10:50 AM</option>
+                                    <option value="11:30 AM - 11:50 AM" data-start="1130" data-end="1150">11:30 AM - 11:50 AM</option>
+                                    <option value="2:00 PM - 2:20 PM" data-start="1400" data-end="1420">2:00 PM - 2:20 PM</option>
+                                    <option value="3:30 PM - 3:50 PM" data-start="1530" data-end="1550">3:30 PM - 3:50 PM</option>
+                                    <option value="5:00 PM - 5:20 PM" data-start="1700" data-end="1720">5:00 PM - 5:20 PM</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <!-- Optional Google Meet Link Provided by Client -->
+                        <div id="meet-link-wrapper">
+                            <label for="meetLink" class="block text-xs font-semibold text-slate-700 mb-1.5">
+                                Your Google Meet Link <span class="text-slate-400 font-normal">(Optional — leave blank if you'd like us to send one)</span>
+                            </label>
+                            <div class="relative">
+                                <input id="meetLink" name="meetLink" type="url" placeholder="https://meet.google.com/xxx-xxxx-xxx" class="input-field pr-10">
+                                <i class="fa-solid fa-link text-slate-400 text-xs absolute right-3.5 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+                            </div>
                         </div>
                     </div>
 
-                    <!-- Additional Notes -->
-                    <div>
-                        <label class="block text-sm font-semibold text-slate-700 mb-2">Detailed Description</label>
-                        <textarea class="input-field bg-white text-slate-700 h-24 resize-none" placeholder="Please describe the symptoms, when they started, and any other relevant details..."></textarea>
+                    <!-- Media Upload (Interactive selection + honest handoff for sharing media files) -->
+                    <div class="pt-4 border-t border-slate-100">
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Photos / Videos Reference <span class="text-slate-400 font-normal">(Optional)</span></label>
+                        <p class="text-[11px] text-slate-500 mb-3">Select files to log them with your request, then send the actual files via WhatsApp or by replying to your confirmation email.</p>
+
+                        <div id="media-dropzone" role="button" tabindex="0" class="border-2 border-dashed border-slate-200 rounded-xl p-5 text-center hover:bg-slate-50 hover:border-[#8f1eae] transition cursor-pointer">
+                            <i class="fa-solid fa-cloud-arrow-up text-2xl text-slate-400 mb-1.5"></i>
+                            <p class="text-xs sm:text-sm text-slate-600 font-medium">Click to select files or drag &amp; drop</p>
+                            <p class="text-[11px] text-slate-400 mt-0.5">PNG, JPG, or MP4 (Max 20MB per file)</p>
+                            <input id="media-input" type="file" class="hidden" accept="image/*,video/*" multiple>
+                        </div>
+
+                        <div id="media-list" class="hidden mt-3 space-y-2"></div>
                     </div>
+
+                    <!-- Detailed Description -->
+                    <div>
+                        <label for="notes" class="block text-xs font-semibold text-slate-700 mb-1.5">Detailed Description *</label>
+                        <textarea id="notes" name="notes" required class="input-field text-slate-700 h-28 resize-y" placeholder="Describe the symptoms, when they started, current diet/medications, and any questions for the vet..."></textarea>
+                    </div>
+
+                    <!-- Status / Confirmation Card -->
+                    <div id="consult-status" class="hidden rounded-2xl p-4 sm:p-5 text-sm"></div>
 
                     <!-- Submit Button -->
                     <div class="pt-4 border-t border-slate-100">
-                        <button type="submit" class="w-full bg-brand-teal hover:bg-brand-tealhover text-white font-semibold py-3.5 px-6 rounded-xl transition duration-200 shadow-md flex items-center justify-center space-x-2">
+                        <button id="consult-submit-btn" type="submit" class="w-full bg-brand-teal hover:bg-brand-tealDark text-white font-semibold py-3.5 px-6 rounded-xl transition duration-200 shadow-md flex items-center justify-center space-x-2 cursor-pointer">
                             <i class="fa-solid fa-video text-sm"></i>
                             <span>Schedule Virtual Consult</span>
                         </button>
@@ -239,24 +404,814 @@
 
                 </form>
             </div>
+
+            <!-- Urgent / Direct Hotline Notice -->
+            <div class="bg-brand-mint rounded-2xl p-4 sm:p-5 border border-purple-100 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
+                <p class="text-xs sm:text-sm text-slate-700">
+                    <i class="fa-solid fa-phone-volume text-rose-600 mr-1.5"></i>
+                    Need urgent help right now? Call <a href="tel:+254714802661" class="font-bold text-brand-teal hover:underline">0714802661</a> or <a href="https://wa.me/254714802661" target="_blank" rel="noopener" class="font-bold text-emerald-700 hover:underline">WhatsApp us</a>.
+                </p>
+                <a href="empov.html" class="text-xs font-semibold text-rose-600 hover:text-rose-700 shrink-0">Emergency Help →</a>
+            </div>
+        </main>
+
+    </div><!-- /#protected-page-shell -->
+
+    <!-- Login & Registration Modal (Exact match with virthosp.html) -->
+    <div id="auth-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden opacity-0 transition-opacity duration-300 flex items-center justify-center p-4">
+        <div id="auth-modal-panel" class="bg-white rounded-3xl border border-slate-100 shadow-2xl max-w-md w-full max-h-[90vh] overflow-y-auto p-6 sm:p-8 transform scale-95 transition-transform duration-300">
+
+            <!-- Modal Header -->
+            <div class="flex items-center justify-between pb-4 border-b border-slate-100">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-xl bg-brand-tealLight text-brand-teal flex items-center justify-center">
+                        <i class="fa-solid fa-paw text-lg"></i>
+                    </div>
+                    <div>
+                        <h3 id="auth-modal-title" class="text-lg font-bold text-slate-900">Client Portal Sign In</h3>
+                        <p id="auth-modal-subtitle" class="text-xs text-slate-500">Login required to view Virtual Consultations</p>
+                    </div>
+                </div>
+                <button id="auth-modal-close" type="button" aria-label="Close login modal" class="hidden w-9 h-9 rounded-xl bg-slate-50 text-slate-500 hover:text-slate-800 border border-slate-200 flex items-center justify-center transition-colors cursor-pointer">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+
+            <!-- Active Session Banner -->
+            <div id="auth-active-banner" class="hidden mt-4 p-3.5 rounded-2xl bg-emerald-50 border border-emerald-200 flex items-center justify-between gap-3">
+                <div class="min-w-0">
+                    <p class="text-xs font-bold text-emerald-800 truncate" id="auth-active-user">Logged in</p>
+                    <p class="text-[11px] text-emerald-600 truncate" id="auth-active-meta">Active for this browser tab</p>
+                </div>
+                <button id="auth-logout-btn" type="button" class="px-3 py-1.5 rounded-xl bg-white text-rose-600 border border-rose-200 text-xs font-semibold hover:bg-rose-50 transition shrink-0 cursor-pointer">
+                    Sign Out
+                </button>
+            </div>
+
+            <!-- Mode Switcher Tabs -->
+            <div class="grid grid-cols-2 gap-1.5 bg-slate-100 p-1 rounded-2xl mt-5">
+                <button id="tab-login-btn" type="button" class="py-2 px-3 rounded-xl text-xs font-bold bg-white text-brand-teal shadow-sm transition cursor-pointer">
+                    Sign In
+                </button>
+                <button id="tab-register-btn" type="button" class="py-2 px-3 rounded-xl text-xs font-bold text-slate-600 hover:text-slate-900 transition cursor-pointer">
+                    Create Account
+                </button>
+            </div>
+
+            <!-- Login Form -->
+            <form id="login-form" class="mt-5 space-y-4">
+                <div>
+                    <label for="login-username" class="block text-xs font-semibold text-slate-700 mb-1">Username or Email *</label>
+                    <input id="login-username" name="username" type="text" required autocomplete="username" placeholder="Enter your username or email" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-brand-teal">
+                </div>
+
+                <div>
+                    <label for="login-password" class="block text-xs font-semibold text-slate-700 mb-1">Password *</label>
+                    <div class="relative">
+                        <input id="login-password" name="password" type="password" required autocomplete="current-password" placeholder="Enter your password" class="w-full px-3.5 py-2.5 pr-10 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-brand-teal">
+                        <button type="button" data-toggle-pass="login-password" aria-label="Toggle password visibility" class="absolute inset-y-0 right-0 px-3 text-slate-400 hover:text-slate-600 cursor-pointer">
+                            <i class="fa-regular fa-eye text-sm"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <div id="login-status" class="hidden rounded-xl p-3 text-xs font-medium"></div>
+
+                <button id="login-submit-btn" type="submit" class="w-full py-3 px-4 rounded-xl bg-brand-teal hover:bg-brand-tealDark text-white text-sm font-semibold shadow-md transition flex items-center justify-center gap-2 cursor-pointer">
+                    <i class="fa-solid fa-right-to-bracket"></i>
+                    <span>Sign In</span>
+                </button>
+            </form>
+
+            <!-- Registration Form -->
+            <form id="register-form" class="hidden mt-5 space-y-3.5">
+                <div class="grid sm:grid-cols-2 gap-3.5">
+                    <div>
+                        <label for="reg-username" class="block text-xs font-semibold text-slate-700 mb-1">Username *</label>
+                        <input id="reg-username" name="username" type="text" required autocomplete="username" placeholder="Choose username" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-brand-teal">
+                    </div>
+                    <div>
+                        <label for="reg-fullName" class="block text-xs font-semibold text-slate-700 mb-1">Full Name *</label>
+                        <input id="reg-fullName" name="fullName" type="text" required autocomplete="name" placeholder="Your full name" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-brand-teal">
+                    </div>
+                </div>
+
+                <div class="grid sm:grid-cols-2 gap-3.5">
+                    <div>
+                        <label for="reg-email" class="block text-xs font-semibold text-slate-700 mb-1">Email Address *</label>
+                        <input id="reg-email" name="email" type="email" required autocomplete="email" placeholder="you@example.com" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-brand-teal">
+                    </div>
+                    <div>
+                        <label for="reg-phone" class="block text-xs font-semibold text-slate-700 mb-1">Phone Number *</label>
+                        <input id="reg-phone" name="phone" type="tel" required autocomplete="tel" placeholder="+2547..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-brand-teal">
+                    </div>
+                </div>
+
+                <div>
+                    <label for="reg-password" class="block text-xs font-semibold text-slate-700 mb-1">Password *</label>
+                    <div class="relative">
+                        <input id="reg-password" name="password" type="password" required minlength="6" autocomplete="new-password" placeholder="Create password (min. 6 chars)" class="w-full px-3.5 py-2.5 pr-10 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-brand-teal">
+                        <button type="button" data-toggle-pass="reg-password" aria-label="Toggle password visibility" class="absolute inset-y-0 right-0 px-3 text-slate-400 hover:text-slate-600 cursor-pointer">
+                            <i class="fa-regular fa-eye text-sm"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <div id="register-status" class="hidden rounded-xl p-3 text-xs font-medium"></div>
+
+                <button id="register-submit-btn" type="submit" class="w-full py-3 px-4 rounded-xl bg-brand-teal hover:bg-brand-tealDark text-white text-sm font-semibold shadow-md transition flex items-center justify-center gap-2 cursor-pointer">
+                    <i class="fa-solid fa-user-plus"></i>
+                    <span>Create Account &amp; Continue</span>
+                </button>
+            </form>
+
         </div>
-    </main>
+    </div>
 
-    <!-- Mobile Menu Toggle Script -->
     <script>
-        const btn = document.getElementById('mobile-menu-btn');
-        const menu = document.getElementById('mobile-menu');
-        const icon = btn.querySelector('i');
+        const PEARLVETS_CONFIG = {
+            apiUrl: window.PEARLVETS_API_URL || localStorage.getItem('pearlvets_api_url') || 'https://script.google.com/macros/s/AKfycbx3iOIZQsRw_hQEGvYpCjh1RuTkQWPqATYXnaUarp1j_LAealHwhtlgrLfIKZH9YcCxXg/exec',
+            sourcePage: 'virtcpov.html',
+            clinicEmail: 'pearlvets@gmail.com',
+            clinicPhone: '0714802661',
+            clinicWhatsApp: '254714802661',
+            authSessionKey: 'pearlvets_auth_session_v1',
+            profileKey: 'pearlvets_client_profile',
+            redirectKey: 'pearlvets_post_login_redirect'
+        };
 
-        btn.addEventListener('click', () => {
-            menu.classList.toggle('hidden');
-            if (menu.classList.contains('hidden')) {
-                icon.classList.remove('fa-xmark');
-                icon.classList.add('fa-bars');
-            } else {
-                icon.classList.remove('fa-bars');
-                icon.classList.add('fa-xmark');
+        async function postToPortAPI(payload) {
+            if (!PEARLVETS_CONFIG.apiUrl || !PEARLVETS_CONFIG.apiUrl.startsWith('https://')) {
+                throw new Error('PortAPI URL is not configured.');
             }
+
+            const response = await fetch(PEARLVETS_CONFIG.apiUrl, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'text/plain;charset=utf-8'
+                },
+                body: JSON.stringify(Object.assign({ sourcePage: PEARLVETS_CONFIG.sourcePage }, payload))
+            });
+
+            const text = await response.text();
+            let result;
+            try {
+                result = JSON.parse(text);
+            } catch (_) {
+                if (!response.ok) {
+                    throw new Error(`Server returned HTTP ${response.status}`);
+                }
+                result = { status: 'error', message: 'Invalid response from server.' };
+            }
+
+            if (result.status === 'error') {
+                throw new Error(result.message || 'Request failed.');
+            }
+            return result;
+        }
+
+        const PearlvetsAuth = {
+            getSession() {
+                try {
+                    // Tab-scoped session: stays signed in until this browser tab is closed
+                    const raw = sessionStorage.getItem(PEARLVETS_CONFIG.authSessionKey);
+                    if (raw) {
+                        const parsed = JSON.parse(raw);
+                        if (parsed && parsed.username && parsed.authenticated !== false) return parsed;
+                    }
+                    const legacyUser = sessionStorage.getItem('pearlvets_username');
+                    const legacyHash = sessionStorage.getItem('pearlvets_password_hash');
+                    if (legacyUser && legacyUser.trim() !== '') {
+                        return { authenticated: true, username: legacyUser.trim(), passwordHash: legacyHash || '' };
+                    }
+                } catch (_) {}
+                return null;
+            },
+
+            saveSession(sessionData) {
+                const normalized = {
+                    authenticated: true,
+                    username: (sessionData.username || '').trim(),
+                    passwordHash: (sessionData.passwordHash || '').trim(),
+                    fullName: (sessionData.fullName || '').trim(),
+                    email: (sessionData.email || '').trim(),
+                    phone: (sessionData.phone || '').trim(),
+                    role: (sessionData.role || 'client').trim(),
+                    loggedInAt: new Date().toISOString()
+                };
+                try {
+                    sessionStorage.setItem(PEARLVETS_CONFIG.authSessionKey, JSON.stringify(normalized));
+                    sessionStorage.setItem('pearlvets_username', normalized.username);
+                    if (normalized.passwordHash) {
+                        sessionStorage.setItem('pearlvets_password_hash', normalized.passwordHash);
+                    }
+                    // Clear any legacy persistent auth tokens from localStorage
+                    localStorage.removeItem(PEARLVETS_CONFIG.authSessionKey);
+                    localStorage.removeItem('pearlvets_username');
+                    localStorage.removeItem('pearlvets_password_hash');
+
+                    const existingProfile = JSON.parse(sessionStorage.getItem(PEARLVETS_CONFIG.profileKey) || '{}');
+                    sessionStorage.setItem(PEARLVETS_CONFIG.profileKey, JSON.stringify(Object.assign({}, existingProfile, {
+                        clientName: normalized.fullName || existingProfile.clientName || '',
+                        email: normalized.email || existingProfile.email || '',
+                        phone: normalized.phone || existingProfile.phone || ''
+                    })));
+                } catch (_) {}
+                return normalized;
+            },
+
+            clearSession() {
+                try {
+                    sessionStorage.removeItem(PEARLVETS_CONFIG.authSessionKey);
+                    sessionStorage.removeItem('pearlvets_username');
+                    sessionStorage.removeItem('pearlvets_password_hash');
+                    sessionStorage.removeItem(PEARLVETS_CONFIG.profileKey);
+                    localStorage.removeItem(PEARLVETS_CONFIG.authSessionKey);
+                    localStorage.removeItem('pearlvets_username');
+                    localStorage.removeItem('pearlvets_password_hash');
+                } catch (_) {}
+            },
+
+            async login(username, password) {
+                const res = await postToPortAPI({
+                    action: 'login',
+                    username: String(username || '').trim(),
+                    password: String(password || '')
+                });
+                if (res && res.authenticated) {
+                    return this.saveSession(res);
+                }
+                throw new Error((res && res.message) || 'Invalid username or password.');
+            },
+
+            async register({ username, password, fullName, email, phone }) {
+                const res = await postToPortAPI({
+                    action: 'register',
+                    username: String(username || '').trim(),
+                    password: String(password || ''),
+                    fullName: String(fullName || '').trim(),
+                    email: String(email || '').trim(),
+                    phone: String(phone || '').trim()
+                });
+                if (res && res.authenticated) {
+                    return this.saveSession(res);
+                }
+                throw new Error((res && res.message) || 'Registration failed.');
+            }
+        };
+        window.PearlvetsAuth = PearlvetsAuth;
+
+        function escapeHtml(str) {
+            return String(str || '').replace(/[&<>"']/g, ch => ({
+                '&': '&amp;',
+                '<': '&lt;',
+                '>': '&gt;',
+                '"': '&quot;',
+                "'": '&#39;'
+            }[ch]));
+        }
+
+        function formatFileSize(bytes) {
+            if (bytes < 1024) return `${bytes} B`;
+            if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
+            return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
+        }
+
+        function buildGoogleCalendarUrl({ title, dateStr, startHHMM, endHHMM, details, meetLink }) {
+            const compactDate = dateStr.replace(/-/g, '');
+            const dates = `${compactDate}T${startHHMM}00/${compactDate}T${endHHMM}00`;
+            const params = new URLSearchParams({
+                action: 'TEMPLATE',
+                text: title,
+                dates: dates,
+                ctz: 'Africa/Nairobi',
+                details: details,
+                add: PEARLVETS_CONFIG.clinicEmail
+            });
+            if (meetLink) {
+                params.set('location', meetLink);
+            }
+            return `https://calendar.google.com/calendar/render?${params.toString()}`;
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            // Navigation Toggle Script
+            const btn = document.getElementById('mobile-menu-btn');
+            const menu = document.getElementById('mobile-menu');
+            const icon = btn.querySelector('i');
+
+            btn.addEventListener('click', () => {
+                if (!PearlvetsAuth.getSession()) {
+                    openAuthModal('login', true);
+                    return;
+                }
+                menu.classList.toggle('hidden');
+                if (menu.classList.contains('hidden')) {
+                    icon.classList.remove('fa-xmark');
+                    icon.classList.add('fa-bars');
+                } else {
+                    icon.classList.remove('fa-bars');
+                    icon.classList.add('fa-xmark');
+                }
+            });
+
+            // Min date = today
+            const dateInput = document.getElementById('appointmentDate');
+            if (dateInput) {
+                dateInput.min = new Date().toISOString().split('T')[0];
+            }
+
+            // Species radio sync
+            const petSpeciesInput = document.getElementById('petSpecies');
+            document.querySelectorAll('input[name="speciesChoice"]').forEach(radio => {
+                radio.addEventListener('change', () => {
+                    if (!petSpeciesInput) return;
+                    const current = petSpeciesInput.value.trim();
+                    if (!current || ['Dog', 'Cat', 'Other'].includes(current)) {
+                        petSpeciesInput.value = radio.value;
+                    }
+                });
+            });
+
+            // Show Meet link input only when Google Meet is selected
+            const meetLinkWrapper = document.getElementById('meet-link-wrapper');
+            const meetLinkInput = document.getElementById('meetLink');
+            function syncPlatformUI() {
+                const platform = document.querySelector('input[name="callPlatform"]:checked')?.value || 'Google Meet';
+                const isMeet = platform === 'Google Meet';
+                if (meetLinkWrapper) meetLinkWrapper.classList.toggle('hidden', !isMeet);
+                if (!isMeet && meetLinkInput) meetLinkInput.value = '';
+            }
+            document.querySelectorAll('input[name="callPlatform"]').forEach(r => r.addEventListener('change', syncPlatformUI));
+            syncPlatformUI();
+
+            // Interactive Media Selection Zone
+            const dropzone = document.getElementById('media-dropzone');
+            const mediaInput = document.getElementById('media-input');
+            const mediaList = document.getElementById('media-list');
+            let selectedFiles = [];
+
+            function renderSelectedFiles() {
+                if (!selectedFiles.length) {
+                    mediaList.classList.add('hidden');
+                    mediaList.innerHTML = '';
+                    return;
+                }
+                mediaList.classList.remove('hidden');
+                mediaList.innerHTML = selectedFiles.map((file, idx) => `
+                    <div class="flex items-center justify-between gap-3 px-3.5 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs">
+                        <div class="flex items-center gap-2 min-w-0">
+                            <i class="fa-solid ${file.type.startsWith('video/') ? 'fa-film' : 'fa-image'} text-brand-teal shrink-0"></i>
+                            <span class="font-medium text-slate-700 truncate">${escapeHtml(file.name)}</span>
+                            <span class="text-slate-400 shrink-0">(${formatFileSize(file.size)})</span>
+                        </div>
+                        <button type="button" data-remove-file="${idx}" class="text-slate-400 hover:text-rose-600 cursor-pointer shrink-0" aria-label="Remove file">
+                            <i class="fa-solid fa-xmark"></i>
+                        </button>
+                    </div>
+                `).join('');
+
+                mediaList.querySelectorAll('[data-remove-file]').forEach(rmBtn => {
+                    rmBtn.addEventListener('click', () => {
+                        const i = Number(rmBtn.getAttribute('data-remove-file'));
+                        selectedFiles.splice(i, 1);
+                        renderSelectedFiles();
+                    });
+                });
+            }
+
+            function addFiles(fileList) {
+                const maxBytes = 20 * 1024 * 1024;
+                Array.from(fileList || []).forEach(file => {
+                    if (file.size <= maxBytes && !selectedFiles.some(f => f.name === file.name && f.size === file.size)) {
+                        selectedFiles.push(file);
+                    }
+                });
+                renderSelectedFiles();
+            }
+
+            if (dropzone && mediaInput) {
+                dropzone.addEventListener('click', () => mediaInput.click());
+                dropzone.addEventListener('keydown', (e) => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                        e.preventDefault();
+                        mediaInput.click();
+                    }
+                });
+                mediaInput.addEventListener('change', () => {
+                    addFiles(mediaInput.files);
+                    mediaInput.value = '';
+                });
+                ['dragenter', 'dragover'].forEach(evt => {
+                    dropzone.addEventListener(evt, (e) => {
+                        e.preventDefault();
+                        dropzone.classList.add('dropzone-active');
+                    });
+                });
+                ['dragleave', 'drop'].forEach(evt => {
+                    dropzone.addEventListener(evt, (e) => {
+                        e.preventDefault();
+                        dropzone.classList.remove('dropzone-active');
+                    });
+                });
+                dropzone.addEventListener('drop', (e) => addFiles(e.dataTransfer.files));
+            }
+
+            // Auth Modal Elements
+            const authModal = document.getElementById('auth-modal');
+            const authModalPanel = document.getElementById('auth-modal-panel');
+            const authModalClose = document.getElementById('auth-modal-close');
+            const authTriggers = [
+                document.getElementById('auth-modal-trigger'),
+                document.getElementById('inline-auth-btn')
+            ].filter(Boolean);
+
+            const tabLoginBtn = document.getElementById('tab-login-btn');
+            const tabRegisterBtn = document.getElementById('tab-register-btn');
+            const loginForm = document.getElementById('login-form');
+            const registerForm = document.getElementById('register-form');
+            const loginStatus = document.getElementById('login-status');
+            const registerStatus = document.getElementById('register-status');
+            const loginSubmitBtn = document.getElementById('login-submit-btn');
+            const registerSubmitBtn = document.getElementById('register-submit-btn');
+            const activeBanner = document.getElementById('auth-active-banner');
+            const activeUserLabel = document.getElementById('auth-active-user');
+            const activeMetaLabel = document.getElementById('auth-active-meta');
+            const logoutBtn = document.getElementById('auth-logout-btn');
+            const inlineLogoutBtn = document.getElementById('inline-logout-btn');
+
+            let forceLoginRequired = false;
+
+            function setAuthMode(mode) {
+                const isRegister = mode === 'register';
+                if (isRegister) {
+                    tabRegisterBtn.className = 'py-2 px-3 rounded-xl text-xs font-bold bg-white text-brand-teal shadow-sm transition cursor-pointer';
+                    tabLoginBtn.className = 'py-2 px-3 rounded-xl text-xs font-bold text-slate-600 hover:text-slate-900 transition cursor-pointer';
+                    registerForm.classList.remove('hidden');
+                    loginForm.classList.add('hidden');
+                    document.getElementById('auth-modal-title').textContent = 'Create Client Account';
+                    document.getElementById('auth-modal-subtitle').textContent = 'Register once and use across Pearlvets';
+                } else {
+                    tabLoginBtn.className = 'py-2 px-3 rounded-xl text-xs font-bold bg-white text-brand-teal shadow-sm transition cursor-pointer';
+                    tabRegisterBtn.className = 'py-2 px-3 rounded-xl text-xs font-bold text-slate-600 hover:text-slate-900 transition cursor-pointer';
+                    loginForm.classList.remove('hidden');
+                    registerForm.classList.add('hidden');
+                    document.getElementById('auth-modal-title').textContent = 'Client Portal Sign In';
+                    document.getElementById('auth-modal-subtitle').textContent = 'Login required to view Virtual Consultations';
+                }
+            }
+
+            function syncSessionAndAutofill() {
+                const session = PearlvetsAuth.getSession();
+                const dot = document.getElementById('auth-status-dot');
+                const trigger = document.getElementById('auth-modal-trigger');
+                const inlineAuthLabel = document.getElementById('inline-auth-label');
+                const sessionInfoStrip = document.getElementById('session-info-strip');
+                const sessionInfoName = document.getElementById('session-info-name');
+                const sessionInfoUser = document.getElementById('session-info-user');
+
+                const clientNameEl = document.getElementById('clientName');
+                const phoneEl = document.getElementById('phone');
+                const emailEl = document.getElementById('email');
+
+                if (session && session.username) {
+                    forceLoginRequired = false;
+                    document.body.classList.remove('auth-locked');
+                    if (authModalClose) authModalClose.classList.remove('hidden');
+
+                    const displayName = session.fullName || session.username;
+                    if (dot) dot.classList.remove('hidden');
+                    if (trigger) trigger.title = `Signed in as ${displayName} (${session.username})`;
+                    if (inlineAuthLabel) inlineAuthLabel.textContent = `Account: @${session.username}`;
+                    if (sessionInfoStrip) {
+                        sessionInfoStrip.classList.remove('hidden');
+                        sessionInfoName.textContent = displayName;
+                        sessionInfoUser.textContent = `@${session.username}`;
+                    }
+                    if (activeBanner) {
+                        activeBanner.classList.remove('hidden');
+                        activeUserLabel.textContent = `${displayName} (@${session.username})`;
+                        activeMetaLabel.textContent = session.email || 'Active for this browser tab';
+                    }
+
+                    // Auto-fill empty fields from active tab session
+                    if (clientNameEl && !clientNameEl.value.trim() && session.fullName) clientNameEl.value = session.fullName;
+                    if (emailEl && !emailEl.value.trim() && session.email) emailEl.value = session.email;
+                    if (phoneEl && !phoneEl.value.trim() && session.phone) phoneEl.value = session.phone;
+                } else {
+                    forceLoginRequired = true;
+                    document.body.classList.add('auth-locked');
+                    if (authModalClose) authModalClose.classList.add('hidden');
+
+                    if (dot) dot.classList.add('hidden');
+                    if (trigger) trigger.title = 'Sign In or Register';
+                    if (inlineAuthLabel) inlineAuthLabel.textContent = 'Client Login / Register';
+                    if (sessionInfoStrip) sessionInfoStrip.classList.add('hidden');
+                    if (activeBanner) activeBanner.classList.add('hidden');
+                }
+            }
+
+            function openAuthModal(mode = 'login', required = false) {
+                forceLoginRequired = required || !PearlvetsAuth.getSession();
+                if (authModalClose) {
+                    authModalClose.classList.toggle('hidden', forceLoginRequired);
+                }
+                setAuthMode(mode);
+                loginStatus.className = 'hidden rounded-xl p-3 text-xs font-medium';
+                registerStatus.className = 'hidden rounded-xl p-3 text-xs font-medium';
+                authModal.classList.remove('hidden');
+                setTimeout(() => {
+                    authModal.classList.remove('opacity-0');
+                    authModalPanel.classList.remove('scale-95');
+                }, 10);
+                document.body.classList.add('overflow-hidden');
+            }
+
+            function closeAuthModal() {
+                if (forceLoginRequired && !PearlvetsAuth.getSession()) {
+                    return;
+                }
+                authModalPanel.classList.add('scale-95');
+                authModal.classList.add('opacity-0');
+                document.body.classList.remove('overflow-hidden');
+                setTimeout(() => {
+                    authModal.classList.add('hidden');
+                }, 300);
+            }
+
+            authTriggers.forEach(el => {
+                el.addEventListener('click', (e) => {
+                    e.preventDefault();
+                    openAuthModal('login', false);
+                });
+            });
+
+            if (tabLoginBtn) tabLoginBtn.addEventListener('click', () => setAuthMode('login'));
+            if (tabRegisterBtn) tabRegisterBtn.addEventListener('click', () => setAuthMode('register'));
+            if (authModalClose) authModalClose.addEventListener('click', closeAuthModal);
+            if (authModal) {
+                authModal.addEventListener('click', (e) => {
+                    if (e.target === authModal && !forceLoginRequired) closeAuthModal();
+                });
+            }
+
+            document.querySelectorAll('[data-toggle-pass]').forEach(toggleBtn => {
+                toggleBtn.addEventListener('click', () => {
+                    const inputId = toggleBtn.getAttribute('data-toggle-pass');
+                    const input = document.getElementById(inputId);
+                    const iconEl = toggleBtn.querySelector('i');
+                    if (!input) return;
+                    const show = input.type === 'password';
+                    input.type = show ? 'text' : 'password';
+                    if (iconEl) {
+                        iconEl.classList.toggle('fa-eye', !show);
+                        iconEl.classList.toggle('fa-eye-slash', show);
+                    }
+                });
+            });
+
+            function handleLogout() {
+                PearlvetsAuth.clearSession();
+                ['clientName', 'phone', 'email'].forEach(id => {
+                    const el = document.getElementById(id);
+                    if (el) el.value = '';
+                });
+                syncSessionAndAutofill();
+                openAuthModal('login', true);
+                loginStatus.textContent = 'You have signed out. Please sign in to view Virtual Consultations.';
+                loginStatus.className = 'rounded-xl p-3 text-xs font-medium bg-slate-100 text-slate-700';
+            }
+            if (logoutBtn) logoutBtn.addEventListener('click', handleLogout);
+            if (inlineLogoutBtn) inlineLogoutBtn.addEventListener('click', handleLogout);
+
+            if (loginForm) {
+                loginForm.addEventListener('submit', async (e) => {
+                    e.preventDefault();
+                    loginStatus.className = 'hidden rounded-xl p-3 text-xs font-medium';
+                    const data = new FormData(loginForm);
+                    loginSubmitBtn.disabled = true;
+                    const prevHtml = loginSubmitBtn.innerHTML;
+                    loginSubmitBtn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i><span>Verifying...</span>';
+                    try {
+                        const session = await PearlvetsAuth.login(data.get('username'), data.get('password'));
+                        loginForm.reset();
+                        syncSessionAndAutofill();
+                        loginStatus.textContent = `Welcome, ${session.fullName || session.username}! Credentials matched and saved for this tab.`;
+                        loginStatus.className = 'rounded-xl p-3 text-xs font-medium bg-emerald-50 text-emerald-700 border border-emerald-200';
+                        setTimeout(closeAuthModal, 700);
+                    } catch (err) {
+                        loginStatus.textContent = err.message || 'Invalid username or password.';
+                        loginStatus.className = 'rounded-xl p-3 text-xs font-medium bg-rose-50 text-rose-700 border border-rose-200';
+                    } finally {
+                        loginSubmitBtn.disabled = false;
+                        loginSubmitBtn.innerHTML = prevHtml;
+                    }
+                });
+            }
+
+            if (registerForm) {
+                registerForm.addEventListener('submit', async (e) => {
+                    e.preventDefault();
+                    registerStatus.className = 'hidden rounded-xl p-3 text-xs font-medium';
+                    const data = new FormData(registerForm);
+                    registerSubmitBtn.disabled = true;
+                    const prevHtml = registerSubmitBtn.innerHTML;
+                    registerSubmitBtn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i><span>Creating account...</span>';
+                    try {
+                        const session = await PearlvetsAuth.register({
+                            username: data.get('username'),
+                            fullName: data.get('fullName'),
+                            email: data.get('email'),
+                            phone: data.get('phone'),
+                            password: data.get('password')
+                        });
+                        registerForm.reset();
+                        syncSessionAndAutofill();
+                        registerStatus.textContent = `Welcome, ${session.fullName || session.username}! Account created for this tab.`;
+                        registerStatus.className = 'rounded-xl p-3 text-xs font-medium bg-emerald-50 text-emerald-700 border border-emerald-200';
+                        setTimeout(closeAuthModal, 700);
+                    } catch (err) {
+                        registerStatus.textContent = err.message || 'Unable to register account.';
+                        registerStatus.className = 'rounded-xl p-3 text-xs font-medium bg-rose-50 text-rose-700 border border-rose-200';
+                    } finally {
+                        registerSubmitBtn.disabled = false;
+                        registerSubmitBtn.innerHTML = prevHtml;
+                    }
+                });
+            }
+
+            document.addEventListener('keydown', (e) => {
+                if (e.key === 'Escape' && authModal && !authModal.classList.contains('hidden') && !forceLoginRequired) {
+                    closeAuthModal();
+                }
+            });
+
+            // Virtual Consultation Submission -> PearlvetsAPI.txt (Consultations tab)
+            const consultForm = document.getElementById('consult-form');
+            const consultStatus = document.getElementById('consult-status');
+            const consultSubmitBtn = document.getElementById('consult-submit-btn');
+
+            if (consultForm) {
+                consultForm.addEventListener('submit', async (e) => {
+                    e.preventDefault();
+                    consultStatus.className = 'hidden rounded-2xl p-4 sm:p-5 text-sm';
+
+                    const session = PearlvetsAuth.getSession();
+                    if (!session) {
+                        openAuthModal('login', true);
+                        return;
+                    }
+
+                    const clientName = document.getElementById('clientName').value.trim();
+                    const phone = document.getElementById('phone').value.trim();
+                    const email = document.getElementById('email').value.trim();
+                    const petName = document.getElementById('petName').value.trim();
+                    const petSpecies = document.getElementById('petSpecies').value.trim() || (document.querySelector('input[name="speciesChoice"]:checked')?.value || '');
+                    const topic = document.getElementById('consultTopic').value;
+                    const platform = document.querySelector('input[name="callPlatform"]:checked')?.value || 'Google Meet';
+                    const appointmentDate = document.getElementById('appointmentDate').value;
+                    const timeSelect = document.getElementById('appointmentTime');
+                    const selectedSlot = timeSelect.options[timeSelect.selectedIndex];
+                    const appointmentTime = timeSelect.value;
+                    const meetLink = (document.getElementById('meetLink')?.value || '').trim();
+                    const description = document.getElementById('notes').value.trim();
+
+                    const fileSummary = selectedFiles.length
+                        ? selectedFiles.map(f => `${f.name} (${formatFileSize(f.size)})`).join(', ')
+                        : '';
+
+                    // Keep topic inside notes (NOT serviceName) so PearlvetsAPI resolveTabKey always routes to "Consultations"
+                    const composedNotes = [
+                        `Topic: ${topic}`,
+                        `Platform: ${platform}`,
+                        meetLink ? `Google Meet Link: ${meetLink}` : (platform === 'Google Meet' ? 'Google Meet Link: To be confirmed / added via calendar invite' : ''),
+                        fileSummary ? `Media to share (email/WhatsApp): ${fileSummary}` : '',
+                        `Description: ${description}`
+                    ].filter(Boolean).join(' | ');
+
+                    try {
+                        sessionStorage.setItem(PEARLVETS_CONFIG.profileKey, JSON.stringify({
+                            clientName,
+                            phone,
+                            email
+                        }));
+                    } catch (_) {}
+
+                    const payload = {
+                        type: 'consultation',
+                        sourcePage: PEARLVETS_CONFIG.sourcePage,
+                        clientName,
+                        phone,
+                        email,
+                        petName,
+                        petSpecies,
+                        appointmentDate,
+                        appointmentTime,
+                        notes: composedNotes,
+                        username: session.username,
+                        passwordHash: session.passwordHash || ''
+                    };
+
+                    consultSubmitBtn.disabled = true;
+                    const prevHtml = consultSubmitBtn.innerHTML;
+                    consultSubmitBtn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i><span>Scheduling Consultation...</span>';
+
+                    try {
+                        const result = await postToPortAPI(payload);
+
+                        const calStart = selectedSlot?.getAttribute('data-start') || '1000';
+                        const calEnd = selectedSlot?.getAttribute('data-end') || '1020';
+                        const calTitle = `Pearlvets Virtual Consult: ${petName} (${topic})`;
+                        const calDetails = [
+                            `Client: ${clientName} (${phone})`,
+                            `Pet: ${petName}${petSpecies ? ` (${petSpecies})` : ''}`,
+                            `Topic: ${topic}`,
+                            `Platform: ${platform}`,
+                            meetLink ? `Meet Link: ${meetLink}` : 'Tip: Click "Add Google Meet video conferencing" before saving this invite.',
+                            `Notes: ${description}`
+                        ].join('\n');
+                        const calendarUrl = buildGoogleCalendarUrl({
+                            title: calTitle,
+                            dateStr: appointmentDate,
+                            startHHMM: calStart,
+                            endHHMM: calEnd,
+                            details: calDetails,
+                            meetLink
+                        });
+
+                        const waMsg = encodeURIComponent(
+                            `Hello Pearlvets! I just scheduled a virtual consultation:\n` +
+                            `• Name: ${clientName}\n` +
+                            `• Pet: ${petName}${petSpecies ? ` (${petSpecies})` : ''}\n` +
+                            `• Topic: ${topic}\n` +
+                            `• When: ${appointmentDate}, ${appointmentTime} (EAT)\n` +
+                            `• Platform: ${platform}` +
+                            (meetLink ? `\n• Meet Link: ${meetLink}` : '') +
+                            (fileSummary ? `\n(Sending pet photos/videos next!)` : '')
+                        );
+                        const waUrl = `https://wa.me/${PEARLVETS_CONFIG.clinicWhatsApp}?text=${waMsg}`;
+
+                        consultStatus.innerHTML = `
+                            <div class="space-y-3">
+                                <div class="flex items-start gap-2.5">
+                                    <i class="fa-solid fa-circle-check text-emerald-600 mt-0.5 text-base"></i>
+                                    <div>
+                                        <p class="font-bold text-emerald-900">Virtual consultation scheduled!</p>
+                                        <p class="text-xs text-emerald-800 mt-0.5">${escapeHtml(result.message || 'Saved successfully.')} A confirmation receipt has been sent to <strong>${escapeHtml(email)}</strong>.</p>
+                                    </div>
+                                </div>
+                                <div class="flex flex-wrap gap-2 pt-1">
+                                    <a href="${calendarUrl}" target="_blank" rel="noopener" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-brand-teal hover:bg-brand-tealDark text-white text-xs font-semibold shadow-sm transition">
+                                        <i class="fa-regular fa-calendar-plus"></i>
+                                        <span>${platform === 'Google Meet' ? 'Add to Google Calendar + Meet' : 'Add to Google Calendar'}</span>
+                                    </a>
+                                    ${meetLink ? `
+                                    <a href="${escapeHtml(meetLink)}" target="_blank" rel="noopener" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white border border-emerald-300 text-emerald-800 hover:bg-emerald-100 text-xs font-semibold transition">
+                                        <i class="fa-solid fa-video"></i>
+                                        <span>Open Meet Link</span>
+                                    </a>` : ''}
+                                    <a href="${waUrl}" target="_blank" rel="noopener" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold shadow-sm transition">
+                                        <i class="fa-brands fa-whatsapp text-sm"></i>
+                                        <span>${fileSummary ? 'Send Photos / Confirm on WhatsApp' : 'Confirm on WhatsApp'}</span>
+                                    </a>
+                                </div>
+                                ${fileSummary ? `<p class="text-[11px] text-emerald-700"><i class="fa-solid fa-paperclip mr-1"></i>To share your selected file(s) (<strong>${escapeHtml(fileSummary)}</strong>), use the WhatsApp button above or reply to your confirmation email at <strong>${PEARLVETS_CONFIG.clinicEmail}</strong>.</p>` : ''}
+                            </div>
+                        `;
+                        consultStatus.className = 'rounded-2xl p-4 sm:p-5 text-sm bg-emerald-50 border border-emerald-200';
+
+                        consultForm.reset();
+                        selectedFiles = [];
+                        renderSelectedFiles();
+                        syncPlatformUI();
+                        syncSessionAndAutofill();
+                    } catch (err) {
+                        consultStatus.innerHTML = `
+                            <div class="flex items-start gap-2.5">
+                                <i class="fa-solid fa-triangle-exclamation text-rose-600 mt-0.5"></i>
+                                <div>
+                                    <strong class="text-rose-800">Could not schedule consultation.</strong>
+                                    <p class="text-xs text-rose-700 mt-0.5">${escapeHtml(err.message || 'Please check your connection and try again.')} You can also call or WhatsApp <strong>${PEARLVETS_CONFIG.clinicPhone}</strong>.</p>
+                                </div>
+                            </div>
+                        `;
+                        consultStatus.className = 'rounded-2xl p-4 sm:p-5 text-sm bg-rose-50 border border-rose-200';
+                    } finally {
+                        consultSubmitBtn.disabled = false;
+                        consultSubmitBtn.innerHTML = prevHtml;
+                    }
+                });
+            }
+
+            function enforcePageAccess() {
+                syncSessionAndAutofill();
+                if (!PearlvetsAuth.getSession()) {
+                    openAuthModal('login', true);
+                }
+            }
+
+            window.addEventListener('pageshow', enforcePageAccess);
+            enforcePageAccess();
         });
     </script>
 </body>
