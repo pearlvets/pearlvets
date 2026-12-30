@@ -210,8 +210,12 @@
                         </div>
                     </div>
 
-                    <!-- Export / Log Record Actions -->
+                    <!-- Export / Sync / Log Record Actions -->
                     <div class="no-print flex flex-wrap items-center gap-2.5">
+                        <button id="sync-records-btn" type="button" class="bg-white border border-slate-200 text-slate-700 hover:bg-slate-50 font-medium text-xs sm:text-sm px-4 py-2.5 rounded-xl transition shadow-sm flex items-center gap-2 cursor-pointer">
+                            <i id="sync-records-icon" class="fa-solid fa-rotate text-brand-teal"></i>
+                            <span>Sync</span>
+                        </button>
                         <button id="export-pdf-btn" type="button" class="bg-white border border-slate-200 text-slate-700 hover:bg-slate-50 font-medium text-xs sm:text-sm px-4 py-2.5 rounded-xl transition shadow-sm flex items-center gap-2 cursor-pointer">
                             <i class="fa-solid fa-file-arrow-down text-slate-500"></i>
                             <span>Export PDF</span>
@@ -235,10 +239,10 @@
                 </div>
 
                 <!-- Sync Status Notice -->
-                <div class="no-print rounded-2xl bg-amber-50 border border-amber-200 px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs text-amber-900">
+                <div id="sync-notice-banner" class="no-print rounded-2xl bg-amber-50 border border-amber-200 px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs text-amber-900">
                     <div class="flex items-start sm:items-center gap-2">
-                        <i class="fa-solid fa-circle-info text-amber-600 mt-0.5 sm:mt-0 shrink-0"></i>
-                        <span>Showing <strong>sample preview records</strong> below while live clinic-record sync is being finalized. Any new records or copy requests you submit are logged immediately with the Pearlvets team.</span>
+                        <i id="sync-notice-icon" class="fa-solid fa-circle-info text-amber-600 mt-0.5 sm:mt-0 shrink-0"></i>
+                        <span id="sync-notice-text">Showing <strong>sample preview records</strong> below until your clinic records are added. Any new records, refills, or copy requests you submit sync straight to Google Sheets.</span>
                     </div>
                     <button id="request-copy-banner-btn" type="button" class="font-bold text-amber-900 underline hover:text-brand-teal shrink-0 cursor-pointer text-left sm:text-right">Request My Official File →</button>
                 </div>
@@ -250,7 +254,7 @@
                     <div class="custom-card p-5 space-y-4">
                         <div class="flex items-center justify-between">
                             <h2 class="text-xs font-bold uppercase tracking-wider text-slate-400">Select Pet Profile</h2>
-                            <span class="text-[10px] font-semibold bg-slate-100 text-slate-500 px-2 py-0.5 rounded-full">Preview</span>
+                            <span id="pet-sync-badge" class="text-[10px] font-semibold bg-slate-100 text-slate-500 px-2 py-0.5 rounded-full">Preview</span>
                         </div>
                         <div id="pet-selector-list" class="space-y-3"></div>
 
@@ -556,7 +560,13 @@
                     <i class="fa-solid fa-xmark"></i>
                 </button>
             </div>
-            <p id="detail-body" class="text-sm text-slate-700 leading-relaxed"></p>
+            <p id="detail-body" class="text-sm text-slate-700 leading-relaxed whitespace-pre-line"></p>
+            <div id="detail-file-wrap" class="hidden">
+                <a id="detail-file-link" href="#" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 text-xs font-semibold text-brand-teal bg-brand-mint hover:bg-purple-100 px-3 py-2 rounded-xl transition">
+                    <i class="fa-solid fa-paperclip"></i>
+                    <span id="detail-file-label">Open Attached File</span>
+                </a>
+            </div>
             <div class="pt-3 border-t border-slate-100 flex items-center justify-end gap-2">
                 <button id="detail-request-copy-btn" type="button" class="px-4 py-2 rounded-xl bg-brand-teal hover:bg-brand-tealDark text-white text-xs font-semibold cursor-pointer">Request Official Copy</button>
             </div>
@@ -906,8 +916,14 @@
                 icon.classList.toggle('fa-bars', menu.classList.contains('hidden'));
             });
 
-            // State
-            let activePetId = SAMPLE_PETS[0].id;
+            // State (live backend data with graceful sample preview fallback)
+            let petsState = SAMPLE_PETS.slice();
+            let backendRecords = [];
+            let backendVaccinations = [];
+            let backendPrescriptions = [];
+            let isLiveSynced = false;
+            let hasRealPets = false;
+            let activePetId = petsState[0].id;
             let activeFilter = 'All';
             let searchQuery = '';
 
@@ -927,15 +943,163 @@
                 } catch (_) {}
             }
 
+            function mapCategoryMeta(category, status) {
+                const c = String(category || '').toLowerCase();
+                const s = String(status || '').toLowerCase();
+                if (c.includes('vaccin')) return { category: 'Vaccinations', badge: status || 'Vaccine', icon: 'fa-syringe', color: 'bg-purple-50 text-brand-teal', actionLabel: 'Certificate' };
+                if (c.includes('lab') || c.includes('diag')) return { category: 'Lab Results', badge: status || 'Lab Result', icon: 'fa-vial', color: 'bg-purple-50 text-purple-600', actionLabel: 'Lab Report' };
+                if (c.includes('prescrip') || c.includes('rx') || c.includes('refill') || c.includes('med')) return { category: 'Prescriptions', badge: status || 'Prescription', icon: 'fa-pills', color: 'bg-emerald-50 text-emerald-600', actionLabel: 'View Note' };
+                if (c.includes('proced') || c.includes('surg') || c.includes('dental')) return { category: 'Procedures', badge: status || 'Procedure', icon: 'fa-tooth', color: 'bg-amber-50 text-amber-600', actionLabel: 'Discharge Notes' };
+                if (s.includes('copy') || s.includes('pending')) return { category: 'Consultations', badge: status || 'Submitted', icon: 'fa-clock', color: 'bg-emerald-50 text-emerald-600', actionLabel: 'Details' };
+                return { category: 'Consultations', badge: status || 'Record', icon: 'fa-file-medical', color: 'bg-blue-50 text-blue-600', actionLabel: 'View Summary' };
+            }
+
+            function formatShortDate(val) {
+                if (!val) return '';
+                const d = new Date(val);
+                if (isNaN(d.getTime())) return String(val);
+                return d.toLocaleDateString('en-US', { month: 'short', day: '2-digit', year: 'numeric' });
+            }
+
+            function updateSyncBanner(state, message) {
+                const banner = document.getElementById('sync-notice-banner');
+                const iconEl = document.getElementById('sync-notice-icon');
+                const textEl = document.getElementById('sync-notice-text');
+                const copyBtn = document.getElementById('request-copy-banner-btn');
+                const petBadge = document.getElementById('pet-sync-badge');
+                if (!banner || !iconEl || !textEl) return;
+
+                if (state === 'live') {
+                    banner.className = 'no-print rounded-2xl bg-emerald-50 border border-emerald-200 px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs text-emerald-900';
+                    iconEl.className = 'fa-solid fa-circle-check text-emerald-600 mt-0.5 sm:mt-0 shrink-0';
+                    textEl.innerHTML = message || 'Synced with your <strong>live Pearlvets Google Sheets records</strong>. New submissions and copy requests save directly to your account.';
+                    if (copyBtn) copyBtn.className = 'font-bold text-emerald-900 underline hover:text-brand-teal shrink-0 cursor-pointer text-left sm:text-right';
+                } else {
+                    banner.className = 'no-print rounded-2xl bg-amber-50 border border-amber-200 px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs text-amber-900';
+                    iconEl.className = 'fa-solid fa-circle-info text-amber-600 mt-0.5 sm:mt-0 shrink-0';
+                    textEl.innerHTML = message || 'Showing <strong>sample preview records</strong> below until your clinic records are added. Any new records, refills, or copy requests you submit sync straight to Google Sheets.';
+                    if (copyBtn) copyBtn.className = 'font-bold text-amber-900 underline hover:text-brand-teal shrink-0 cursor-pointer text-left sm:text-right';
+                }
+                if (petBadge) {
+                    if (hasRealPets) {
+                        petBadge.textContent = 'Live Sync';
+                        petBadge.className = 'text-[10px] font-semibold bg-emerald-100 text-emerald-700 px-2 py-0.5 rounded-full';
+                    } else {
+                        petBadge.textContent = 'Preview';
+                        petBadge.className = 'text-[10px] font-semibold bg-slate-100 text-slate-500 px-2 py-0.5 rounded-full';
+                    }
+                }
+            }
+
+            async function loadMedicalDataFromBackend() {
+                const session = PearlvetsAuth.getSession();
+                if (!session || !session.username) return;
+
+                const syncIcon = document.getElementById('sync-records-icon');
+                const syncBtn = document.getElementById('sync-records-btn');
+                if (syncIcon) syncIcon.classList.add('fa-spin');
+                if (syncBtn) syncBtn.disabled = true;
+
+                try {
+                    const res = await postToPortAPI({
+                        action: 'get_user_data',
+                        username: session.username,
+                        passwordHash: session.passwordHash || ''
+                    });
+
+                    const rawPets = Array.isArray(res.pets) ? res.pets : [];
+                    const rawRecords = Array.isArray(res.medicalRecords) ? res.medicalRecords : [];
+                    backendVaccinations = Array.isArray(res.vaccinations) ? res.vaccinations : [];
+                    backendPrescriptions = Array.isArray(res.prescriptions) ? res.prescriptions : [];
+
+                    backendRecords = rawRecords.map((rec, idx) => {
+                        const meta = mapCategoryMeta(rec.category, rec.status);
+                        const visitStr = formatShortDate(rec.visitDate || rec.timestamp);
+                        return {
+                            id: rec.recordId || ('cloud-rec-' + idx),
+                            petName: String(rec.petName || '').trim(),
+                            category: meta.category,
+                            badge: meta.badge,
+                            status: rec.status || '',
+                            icon: meta.icon,
+                            color: meta.color,
+                            title: rec.title || rec.category || 'Medical Record',
+                            vet: rec.vetLab || 'Pearlvets Veterinary Team',
+                            date: visitStr || 'Recent',
+                            note: rec.summaryNotes || 'No additional notes provided.',
+                            fileUrlRef: rec.fileUrlRef || '',
+                            actionLabel: meta.actionLabel,
+                            isCloud: true
+                        };
+                    });
+
+                    if (rawPets.length > 0) {
+                        hasRealPets = true;
+                        petsState = rawPets.map((p, idx) => {
+                            const sp = String(p.species || '').toLowerCase();
+                            const icon = sp.includes('cat') ? 'fa-cat' : (sp.includes('bird') ? 'fa-dove' : 'fa-dog');
+                            return {
+                                id: p.petId || ('pet-' + idx),
+                                name: p.petName || 'Unnamed Pet',
+                                species: p.species || 'Pet',
+                                breed: p.breed || p.species || 'Mixed',
+                                age: p.dateOfBirthAge || 'Age not set',
+                                icon,
+                                microchip: p.microchipId || 'Not recorded',
+                                weight: p.weightKg ? `${p.weightKg} kg` : 'Not recorded',
+                                vet: p.primaryVet || 'Pearlvets Team',
+                                vaxBadge: 'Synced',
+                                vaxDesc: 'No clinic vaccination records logged yet for this pet.',
+                                vaxDue: '—',
+                                rxBadge: 'No Active Meds',
+                                rxDesc: 'No active prescriptions logged for this pet.',
+                                rxRefills: '—',
+                                records: []
+                            };
+                        });
+                        if (!petsState.some(p => p.id === activePetId)) {
+                            activePetId = petsState[0].id;
+                        }
+                    } else {
+                        hasRealPets = false;
+                        petsState = SAMPLE_PETS.slice();
+                        if (!petsState.some(p => p.id === activePetId)) {
+                            activePetId = petsState[0].id;
+                        }
+                    }
+
+                    isLiveSynced = hasRealPets || backendRecords.length > 0 || backendVaccinations.length > 0 || backendPrescriptions.length > 0;
+                    if (isLiveSynced) {
+                        const counts = [];
+                        if (hasRealPets) counts.push(`${petsState.length} pet${petsState.length === 1 ? '' : 's'}`);
+                        if (backendRecords.length) counts.push(`${backendRecords.length} record${backendRecords.length === 1 ? '' : 's'}`);
+                        if (backendVaccinations.length) counts.push(`${backendVaccinations.length} vaccine${backendVaccinations.length === 1 ? '' : 's'}`);
+                        if (backendPrescriptions.length) counts.push(`${backendPrescriptions.length} prescription${backendPrescriptions.length === 1 ? '' : 's'}`);
+                        updateSyncBanner('live', `Synced with Google Sheets (${counts.join(' • ')}). Any new records, refills, or copy requests save straight to your account.`);
+                    } else {
+                        updateSyncBanner('preview');
+                    }
+
+                    renderPets();
+                    renderRecords();
+                } catch (err) {
+                    console.warn('Medical records sync failed:', err);
+                    updateSyncBanner('preview', `Showing sample preview records (could not reach live sync: ${escapeHtml(err.message || 'network error')}). Click <strong>Sync</strong> to retry.`);
+                } finally {
+                    if (syncIcon) syncIcon.classList.remove('fa-spin');
+                    if (syncBtn) syncBtn.disabled = false;
+                }
+            }
+
             function renderPets() {
                 const listEl = document.getElementById('pet-selector-list');
                 const detailsEl = document.getElementById('pet-quick-details');
-                const activePet = SAMPLE_PETS.find(p => p.id === activePetId) || SAMPLE_PETS[0];
+                const activePet = petsState.find(p => p.id === activePetId) || petsState[0];
 
-                listEl.innerHTML = SAMPLE_PETS.map(pet => {
+                listEl.innerHTML = petsState.map(pet => {
                     const isSelected = pet.id === activePet.id;
                     return `
-                        <button type="button" data-pet-id="${pet.id}" class="w-full p-3.5 rounded-xl border-2 ${isSelected ? 'border-brand-teal bg-brand-mint' : 'border-slate-200 hover:border-slate-300 bg-white'} flex items-center justify-between cursor-pointer transition text-left">
+                        <button type="button" data-pet-id="${escapeHtml(pet.id)}" class="w-full p-3.5 rounded-xl border-2 ${isSelected ? 'border-brand-teal bg-brand-mint' : 'border-slate-200 hover:border-slate-300 bg-white'} flex items-center justify-between cursor-pointer transition text-left">
                             <div class="flex items-center space-x-3">
                                 <div class="w-10 h-10 rounded-full ${isSelected ? 'bg-white text-brand-teal shadow-sm' : 'bg-slate-100 text-slate-400'} flex items-center justify-center font-bold">
                                     <i class="fa-solid ${pet.icon} text-lg"></i>
@@ -964,21 +1128,53 @@
                     <div class="flex justify-between"><span class="text-slate-400">Primary Vet:</span><span class="font-medium text-slate-700">${escapeHtml(activePet.vet)}</span></div>
                 `;
 
-                document.getElementById('summary-vax-badge').textContent = activePet.vaxBadge;
-                document.getElementById('summary-vax-desc').textContent = activePet.vaxDesc;
-                document.getElementById('summary-vax-due').innerHTML = `Next Due: <strong>${escapeHtml(activePet.vaxDue)}</strong>`;
-                document.getElementById('summary-rx-badge').textContent = activePet.rxBadge;
-                document.getElementById('summary-rx-desc').textContent = activePet.rxDesc;
-                document.getElementById('summary-rx-refills').innerHTML = `Refills Left: <strong>${escapeHtml(activePet.rxRefills)}</strong>`;
+                const activeNameLow = String(activePet.name || '').trim().toLowerCase();
+                const petVax = backendVaccinations.filter(v => {
+                    const vn = String(v.petName || '').trim().toLowerCase();
+                    return !vn || vn === activeNameLow;
+                });
+                if (petVax.length > 0) {
+                    const latestVax = petVax[0];
+                    document.getElementById('summary-vax-badge').textContent = latestVax.status || `${petVax.length} Logged`;
+                    document.getElementById('summary-vax-desc').textContent = `${latestVax.vaccineName || 'Vaccination'} (${formatShortDate(latestVax.dateGiven) || 'date recorded'}).`;
+                    document.getElementById('summary-vax-due').innerHTML = `Next Due: <strong>${escapeHtml(formatShortDate(latestVax.nextDueDate) || '—')}</strong>`;
+                } else {
+                    document.getElementById('summary-vax-badge').textContent = activePet.vaxBadge;
+                    document.getElementById('summary-vax-desc').textContent = activePet.vaxDesc;
+                    document.getElementById('summary-vax-due').innerHTML = `Next Due: <strong>${escapeHtml(activePet.vaxDue)}</strong>`;
+                }
+
+                const petRx = backendPrescriptions.filter(rx => {
+                    const rn = String(rx.petName || '').trim().toLowerCase();
+                    return !rn || rn === activeNameLow;
+                });
+                if (petRx.length > 0) {
+                    const activeRx = petRx[0];
+                    document.getElementById('summary-rx-badge').textContent = `${petRx.length} Active Med${petRx.length === 1 ? '' : 's'}`;
+                    document.getElementById('summary-rx-desc').textContent = `${activeRx.medication || 'Medication'}${activeRx.dosageInstructions ? ' - ' + activeRx.dosageInstructions : ''}`;
+                    const refillsLeft = activeRx.refillsRemaining !== undefined && activeRx.refillsRemaining !== '' ? activeRx.refillsRemaining : '—';
+                    document.getElementById('summary-rx-refills').innerHTML = `Refills Left: <strong>${escapeHtml(refillsLeft)}</strong>`;
+                } else {
+                    document.getElementById('summary-rx-badge').textContent = activePet.rxBadge;
+                    document.getElementById('summary-rx-desc').textContent = activePet.rxDesc;
+                    document.getElementById('summary-rx-refills').innerHTML = `Refills Left: <strong>${escapeHtml(activePet.rxRefills)}</strong>`;
+                }
             }
 
             function renderRecords() {
                 const container = document.getElementById('records-list');
                 const countEl = document.getElementById('records-count');
-                const activePet = SAMPLE_PETS.find(p => p.id === activePetId) || SAMPLE_PETS[0];
+                const activePet = petsState.find(p => p.id === activePetId) || petsState[0];
+                const activeNameLow = String(activePet.name || '').trim().toLowerCase();
+
+                const matchingCloud = backendRecords.filter(r => {
+                    const rn = String(r.petName || '').trim().toLowerCase();
+                    return !hasRealPets || !rn || rn === activeNameLow;
+                });
 
                 const userSubmitted = getSessionSubmittedRecords();
-                const allRecords = [...userSubmitted, ...activePet.records];
+                const baseRecords = hasRealPets ? [] : activePet.records;
+                const allRecords = [...matchingCloud, ...userSubmitted, ...baseRecords];
 
                 const q = searchQuery.trim().toLowerCase();
                 const filtered = allRecords.filter(r => {
@@ -999,7 +1195,7 @@
                                 <div class="min-w-0">
                                     <div class="flex flex-wrap items-center gap-2">
                                         <h4 class="font-semibold text-slate-800 text-sm">${escapeHtml(r.title)}</h4>
-                                        <span class="text-[10px] ${r.isSubmitted ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' : 'bg-slate-100 text-slate-600'} px-2 py-0.5 rounded font-medium">${escapeHtml(r.badge)}</span>
+                                        <span class="text-[10px] ${(r.isSubmitted || r.isCloud) ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' : 'bg-slate-100 text-slate-600'} px-2 py-0.5 rounded font-medium">${escapeHtml(r.badge)}</span>
                                     </div>
                                     <p class="text-xs text-slate-500 mt-0.5">${escapeHtml(r.vet)}</p>
                                     <p class="text-xs text-slate-400 mt-1 line-clamp-2">${escapeHtml(r.note)}</p>
@@ -1052,6 +1248,8 @@
 
             // Export PDF via Print
             document.getElementById('export-pdf-btn').addEventListener('click', () => window.print());
+            const syncRecordsBtn = document.getElementById('sync-records-btn');
+            if (syncRecordsBtn) syncRecordsBtn.addEventListener('click', () => loadMedicalDataFromBackend());
 
             // Modals Helper
             function showOverlay(overlay, panel) {
@@ -1080,6 +1278,17 @@
                 document.getElementById('detail-title').textContent = rec.title;
                 document.getElementById('detail-meta').textContent = `${rec.date} • ${rec.vet}`;
                 document.getElementById('detail-body').textContent = rec.note;
+                const fileWrap = document.getElementById('detail-file-wrap');
+                const fileLink = document.getElementById('detail-file-link');
+                const fileLabel = document.getElementById('detail-file-label');
+                const ref = String(rec.fileUrlRef || '').trim();
+                if (fileWrap && fileLink && /^https?:\/\//i.test(ref)) {
+                    fileLink.href = ref;
+                    if (fileLabel) fileLabel.textContent = 'Open Attached File';
+                    fileWrap.classList.remove('hidden');
+                } else if (fileWrap) {
+                    fileWrap.classList.add('hidden');
+                }
                 showOverlay(detailModal, detailPanel);
             }
             document.getElementById('detail-modal-close').addEventListener('click', () => hideOverlay(detailModal, detailPanel));
@@ -1107,6 +1316,15 @@
                 const catSelect = document.getElementById('req-category');
                 if (catSelect) catSelect.value = defaultCategory;
                 if (prefillNotes) document.getElementById('req-notes').value = prefillNotes;
+                const activePet = petsState.find(p => p.id === activePetId);
+                const petNameInput = document.getElementById('req-petName');
+                const petSpeciesInput = document.getElementById('req-petSpecies');
+                if (activePet && petNameInput && !petNameInput.value.trim()) {
+                    petNameInput.value = activePet.name;
+                }
+                if (activePet && petSpeciesInput && !petSpeciesInput.value.trim() && activePet.species) {
+                    petSpeciesInput.value = activePet.breed ? `${activePet.species} - ${activePet.breed}` : activePet.species;
+                }
                 recordReqStatus.className = 'hidden rounded-xl p-3.5 text-xs font-medium';
                 showOverlay(recordModal, recordPanel);
             }
@@ -1147,35 +1365,62 @@
                 recordReqSubmit.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i><span>Submitting...</span>';
 
                 try {
-                    const result = await postToPortAPI({
-                        type: 'inquiry',
+                    let apiAction = 'add_medical_record';
+                    let mappedCategory = 'Client Upload';
+                    if (category === 'Request Official Medical Record Copy') {
+                        apiAction = 'request_record_copy';
+                        mappedCategory = 'Copy Request';
+                    } else if (category === 'Request Prescription Refill') {
+                        apiAction = 'request_refill';
+                        mappedCategory = 'Prescriptions';
+                    } else if (category.includes('Vaccination')) {
+                        mappedCategory = 'Vaccinations';
+                    } else if (category.includes('Lab')) {
+                        mappedCategory = 'Lab Results';
+                    }
+
+                    const payload = {
+                        action: apiAction,
                         sourcePage: PEARLVETS_CONFIG.sourcePage,
+                        title: `${category} — ${petName}`,
+                        category: mappedCategory,
                         serviceFocus: category,
                         clientName: session.fullName || session.username,
                         phone: session.phone || '',
                         email: session.email || '',
                         petName,
                         petSpecies,
-                        appointmentDate: recordDate || new Date().toISOString().split('T')[0],
+                        visitDate: recordDate || new Date().toISOString().split('T')[0],
+                        recordDate: recordDate || new Date().toISOString().split('T')[0],
+                        fileName: fileInfo,
+                        fileRef: fileInfo,
+                        medication: apiAction === 'request_refill' ? notes.slice(0, 120) : '',
                         notes: composedNotes,
+                        summary: composedNotes,
                         username: session.username,
                         passwordHash: session.passwordHash || ''
-                    });
+                    };
 
-                    saveSessionSubmittedRecord({
-                        id: 'sub-' + Date.now(),
-                        category: 'Consultations',
-                        badge: 'Submitted',
-                        isSubmitted: true,
-                        icon: 'fa-clock',
-                        color: 'bg-emerald-50 text-emerald-600',
-                        title: `${category} — ${petName}`,
-                        vet: `Submitted by @${session.username}`,
-                        date: recordDate || new Date().toLocaleDateString('en-US', { month: 'short', day: '2-digit', year: 'numeric' }),
-                        note: composedNotes,
-                        actionLabel: 'Details'
-                    });
-                    renderRecords();
+                    const result = await postToPortAPI(payload);
+
+                    if (apiAction === 'request_refill') {
+                        saveSessionSubmittedRecord({
+                            id: 'sub-' + Date.now(),
+                            category: 'Prescriptions',
+                            badge: 'Refill Requested',
+                            isSubmitted: true,
+                            icon: 'fa-pills',
+                            color: 'bg-emerald-50 text-emerald-600',
+                            title: `${category} — ${petName}`,
+                            vet: `Submitted by @${session.username}`,
+                            date: recordDate || new Date().toLocaleDateString('en-US', { month: 'short', day: '2-digit', year: 'numeric' }),
+                            note: composedNotes,
+                            actionLabel: 'Details'
+                        });
+                        renderRecords();
+                    } else {
+                        await loadMedicalDataFromBackend();
+                    }
 
                     const waMsg = encodeURIComponent(
                         `Hello Pearlvets! I just submitted a medical record request:\n• Type: ${category}\n• Pet: ${petName}\n• Account: ${session.fullName || session.username}` +
@@ -1317,6 +1562,15 @@
 
             function handleLogout() {
                 PearlvetsAuth.clearSession();
+                petsState = SAMPLE_PETS.slice();
+                backendRecords = [];
+                backendVaccinations = [];
+                backendPrescriptions = [];
+                isLiveSynced = false;
+                hasRealPets = false;
+                activePetId = petsState[0].id;
+                updateSyncBanner('preview');
+                renderPets();
                 renderRecords();
                 syncSessionUI();
                 openAuthModal('login', true);
@@ -1337,6 +1591,7 @@
                     const session = await PearlvetsAuth.login(data.get('username'), data.get('password'));
                     loginForm.reset();
                     syncSessionUI();
+                    loadMedicalDataFromBackend();
                     loginStatus.textContent = `Welcome, ${session.fullName || session.username}! Credentials matched for this tab.`;
                     loginStatus.className = 'rounded-xl p-3 text-xs font-medium bg-emerald-50 text-emerald-700 border border-emerald-200';
                     setTimeout(closeAuthModal, 700);
@@ -1366,6 +1621,7 @@
                     });
                     registerForm.reset();
                     syncSessionUI();
+                    loadMedicalDataFromBackend();
                     registerStatus.textContent = `Welcome, ${session.fullName || session.username}! Account created for this tab.`;
                     registerStatus.className = 'rounded-xl p-3 text-xs font-medium bg-emerald-50 text-emerald-700 border border-emerald-200';
                     setTimeout(closeAuthModal, 700);
@@ -1394,6 +1650,8 @@
                 syncSessionUI();
                 if (!PearlvetsAuth.getSession()) {
                     openAuthModal('login', true);
+                } else {
+                    loadMedicalDataFromBackend();
                 }
             }
 

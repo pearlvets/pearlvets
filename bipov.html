@@ -214,6 +214,10 @@
                     </div>
 
                     <div class="flex flex-wrap items-center gap-2.5 no-print">
+                        <button id="sync-billing-btn" type="button" class="bg-white border border-slate-200 text-slate-700 hover:bg-slate-50 font-medium text-sm px-4 py-2.5 rounded-xl transition shadow-sm flex items-center space-x-2 cursor-pointer">
+                            <i id="sync-billing-icon" class="fa-solid fa-rotate text-brand-teal"></i>
+                            <span>Sync</span>
+                        </button>
                         <button id="print-summary-btn" type="button" class="bg-white border border-slate-200 text-slate-700 hover:bg-slate-50 font-medium text-sm px-4 py-2.5 rounded-xl transition shadow-sm flex items-center space-x-2 cursor-pointer">
                             <i class="fa-solid fa-print text-slate-500"></i>
                             <span>Print Statement</span>
@@ -226,10 +230,10 @@
                 </div>
 
                 <!-- Sample Preview & Backend Sync Notice -->
-                <div class="rounded-2xl bg-purple-50/80 border border-purple-200 px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs text-purple-900 no-print">
+                <div id="sync-notice-banner" class="rounded-2xl bg-purple-50/80 border border-purple-200 px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs text-purple-900 no-print">
                     <div class="flex items-start sm:items-center gap-2.5">
-                        <i class="fa-solid fa-circle-info text-brand-teal mt-0.5 sm:mt-0 shrink-0"></i>
-                        <span><strong>Sample preview:</strong> Displaying example invoice records while live billing read sync is pending. Use <strong>Confirm Payment / Inquire</strong> to send M-Pesa transaction codes or billing questions directly to our clinic team.</span>
+                        <i id="sync-notice-icon" class="fa-solid fa-circle-info text-brand-teal mt-0.5 sm:mt-0 shrink-0"></i>
+                        <span id="sync-notice-text"><strong>Sample preview:</strong> Displaying example invoice records until your live billing entries are logged. Use <strong>Confirm Payment / Inquire</strong> to send M-Pesa transaction codes straight to Google Sheets.</span>
                     </div>
                     <span id="signed-in-pill" class="hidden inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white text-emerald-700 border border-emerald-200 font-semibold whitespace-nowrap shrink-0">
                         <i class="fa-solid fa-circle-check"></i>
@@ -935,8 +939,107 @@
         }
 
         document.addEventListener('DOMContentLoaded', () => {
+            let backendInvoices = [];
+            let hasCloudBilling = false;
+            let activeInvoiceId = '';
             let activeFilter = 'All';
             let searchQuery = '';
+
+            function formatShortDate(val) {
+                if (!val) return '';
+                const d = new Date(val);
+                if (isNaN(d.getTime())) return String(val);
+                return d.toLocaleDateString('en-US', { month: 'short', day: '2-digit', year: 'numeric' });
+            }
+
+            function updateSyncBanner(state, message) {
+                const banner = document.getElementById('sync-notice-banner');
+                const iconEl = document.getElementById('sync-notice-icon');
+                const textEl = document.getElementById('sync-notice-text');
+                if (!banner || !iconEl || !textEl) return;
+
+                if (state === 'live') {
+                    banner.className = 'rounded-2xl bg-emerald-50 border border-emerald-200 px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs text-emerald-900 no-print';
+                    iconEl.className = 'fa-solid fa-circle-check text-emerald-600 mt-0.5 sm:mt-0 shrink-0';
+                    textEl.innerHTML = message || 'Synced with your <strong>live Pearlvets Billing & Payments sheet</strong>.';
+                } else {
+                    banner.className = 'rounded-2xl bg-purple-50/80 border border-purple-200 px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs text-purple-900 no-print';
+                    iconEl.className = 'fa-solid fa-circle-info text-brand-teal mt-0.5 sm:mt-0 shrink-0';
+                    textEl.innerHTML = message || '<strong>Sample preview:</strong> Displaying example invoice records until your live billing entries are logged. Use <strong>Confirm Payment / Inquire</strong> to send M-Pesa transaction codes straight to Google Sheets.';
+                }
+            }
+
+            async function loadBillingFromBackend() {
+                const session = PearlvetsAuth.getSession();
+                if (!session || !session.username) return;
+
+                const syncIcon = document.getElementById('sync-billing-icon');
+                const syncBtn = document.getElementById('sync-billing-btn');
+                if (syncIcon) syncIcon.classList.add('fa-spin');
+                if (syncBtn) syncBtn.disabled = true;
+
+                try {
+                    const res = await postToPortAPI({
+                        action: 'get_billing',
+                        username: session.username,
+                        passwordHash: session.passwordHash || ''
+                    });
+                    const rawInvoices = Array.isArray(res.invoices) ? res.invoices : [];
+                    if (rawInvoices.length > 0) {
+                        hasCloudBilling = true;
+                        backendInvoices = rawInvoices.map((inv, idx) => {
+                            const statusRaw = String(inv.status || 'Unpaid').trim();
+                            const statusLow = statusRaw.toLowerCase();
+                            let bucket = 'Unpaid';
+                            let icon = 'fa-clock';
+                            let iconWrap = 'bg-amber-50 text-amber-600 border-amber-100';
+                            if (statusLow.includes('paid') && !statusLow.includes('unpaid')) {
+                                bucket = 'Paid';
+                                icon = 'fa-circle-check';
+                                iconWrap = 'bg-purple-50 text-brand-teal border-purple-100';
+                            } else if (statusLow.includes('verif') || statusLow.includes('pending') || statusLow.includes('submitted')) {
+                                bucket = 'Submitted';
+                                icon = 'fa-paper-plane';
+                                iconWrap = 'bg-blue-50 text-blue-600 border-blue-100';
+                            }
+                            const amtNum = Number(String(inv.amountKes || '').replace(/,/g, ''));
+                            const refCode = inv.mPesaRefCode || '';
+                            const descParts = [inv.serviceDescription || 'Veterinary Services'];
+                            if (refCode) descParts.push(`Ref: ${refCode}`);
+                            if (inv.notes) descParts.push(inv.notes);
+
+                            return {
+                                id: inv.invoiceId || ('INV-' + (idx + 1)),
+                                pet: inv.petName || 'Account',
+                                service: descParts.join(' • '),
+                                status: bucket,
+                                rawStatus: statusRaw,
+                                amount: Number.isFinite(amtNum) && amtNum > 0 ? amtNum : 0,
+                                billedDate: formatShortDate(inv.paidDate || inv.timestamp) || 'Recent',
+                                dueDate: formatShortDate(inv.dueDate) || '—',
+                                method: inv.paymentMethod || 'Pending',
+                                provider: 'Pearlvets Billing Desk',
+                                icon,
+                                iconWrap,
+                                items: [],
+                                isCloud: true
+                            };
+                        });
+                        updateSyncBanner('live', `Synced with Google Sheets (${backendInvoices.length} invoice${backendInvoices.length === 1 ? '' : 's'} / payment record${backendInvoices.length === 1 ? '' : 's'}). New confirmations update directly.`);
+                    } else {
+                        hasCloudBilling = false;
+                        backendInvoices = [];
+                        updateSyncBanner('preview');
+                    }
+                    renderAll();
+                } catch (err) {
+                    console.warn('Billing sync failed:', err);
+                    updateSyncBanner('preview', `<strong>Sample preview:</strong> Could not reach live Billing sync (${escapeHtml(err.message || 'network error')}). Click <strong>Sync</strong> to retry.`);
+                } finally {
+                    if (syncIcon) syncIcon.classList.remove('fa-spin');
+                    if (syncBtn) syncBtn.disabled = false;
+                }
+            }
 
             // Menu Toggle
             const menuBtn = document.getElementById('mobile-menu-btn');
@@ -953,6 +1056,7 @@
             });
 
             function getAllRecords() {
+                if (hasCloudBilling) return backendInvoices;
                 return [...loadSessionConfirmations(), ...BASE_INVOICES];
             }
 
@@ -1144,6 +1248,8 @@
                 renderAll();
             });
             document.getElementById('print-summary-btn').addEventListener('click', () => window.print());
+            const syncBillingBtn = document.getElementById('sync-billing-btn');
+            if (syncBillingBtn) syncBillingBtn.addEventListener('click', () => loadBillingFromBackend());
 
             // Invoice Detail Modal
             const detailModal = document.getElementById('detail-modal');
@@ -1230,6 +1336,7 @@
 
             function openPayModal(inv = null) {
                 const session = PearlvetsAuth.getSession() || {};
+                activeInvoiceId = (inv && inv.isCloud && inv.id) ? inv.id : '';
                 document.getElementById('pay-client-name').value = session.fullName || session.username || '';
                 document.getElementById('pay-phone').value = session.phone || '';
                 document.getElementById('pay-email').value = session.email || '';
@@ -1296,35 +1403,24 @@
 
                 try {
                     const result = await postToPortAPI({
-                        type: 'inquiry',
+                        action: 'submit_payment_confirmation',
                         sourcePage: 'bipov.html',
-                        clientName,
+                        invoiceId: activeInvoiceId,
                         petName,
-                        phone,
-                        email,
-                        appointmentDate,
-                        serviceFocus: 'Billing / Payment Confirmation',
+                        method,
+                        paymentMethod: method,
+                        amount: amountRaw,
+                        amountKes: amountRaw,
+                        mpesaCode: txCode,
+                        referenceCode: txCode,
+                        description: extraNotes || `Payment confirmation (${method})`,
                         notes: combinedNotes,
                         username: session.username || '',
                         passwordHash: session.passwordHash || ''
                     });
 
-                    const parsedNum = Number(amountRaw.replace(/,/g, ''));
-                    const refId = txCode || `PAY-${String(Date.now()).slice(-5)}`;
-                    saveSessionConfirmation({
-                        id: refId,
-                        pet: petName || 'Account',
-                        service: combinedNotes,
-                        status: 'Submitted',
-                        amount: Number.isFinite(parsedNum) && parsedNum > 0 ? parsedNum : 0,
-                        billedDate: appointmentDate || new Date().toLocaleDateString(),
-                        dueDate: '—',
-                        method,
-                        provider: 'Pearlvets Billing Desk',
-                        icon: 'fa-paper-plane',
-                        iconWrap: 'bg-blue-50 text-blue-600 border-blue-100',
-                        items: []
-                    });
+                    const refId = result.invoiceId || txCode || `PAY-${String(Date.now()).slice(-5)}`;
+                    await loadBillingFromBackend();
 
                     const waMsg = encodeURIComponent(
                         `Hello Pearlvets Billing, I submitted a payment/billing update (${refId}) for ${petName}. ${combinedNotes}`
@@ -1332,9 +1428,8 @@
                     payWhatsappBtn.href = `https://wa.me/${PEARLVETS_CONFIG.publicWhatsapp}?text=${waMsg}`;
                     payWhatsappBtn.classList.remove('hidden');
 
-                    payStatus.textContent = result.message || 'Payment confirmation sent! Our billing desk will verify and send your receipt.';
+                    payStatus.textContent = result.message || 'Payment confirmation logged! Our team will verify and update your receipt.';
                     payStatus.className = 'rounded-xl p-3.5 text-xs font-medium bg-emerald-50 text-emerald-800 border border-emerald-200';
-                    renderAll();
                 } catch (err) {
                     payStatus.textContent = err.message || 'Could not send billing details. Please try again or call 0714802661.';
                     payStatus.className = 'rounded-xl p-3.5 text-xs font-medium bg-rose-50 text-rose-700 border border-rose-200';
@@ -1453,6 +1548,11 @@
 
             logoutBtn.addEventListener('click', () => {
                 PearlvetsAuth.clearSession();
+                backendInvoices = [];
+                hasCloudBilling = false;
+                activeInvoiceId = '';
+                updateSyncBanner('preview');
+                renderAll();
                 syncSessionUI();
                 openAuthModal('login', true);
                 loginStatus.textContent = 'You have signed out. Please sign in to view Billing & Payments.';
@@ -1470,6 +1570,7 @@
                     const session = await PearlvetsAuth.login(data.get('username'), data.get('password'));
                     loginForm.reset();
                     syncSessionUI();
+                    loadBillingFromBackend();
                     loginStatus.textContent = `Welcome, ${session.fullName || session.username}!`;
                     loginStatus.className = 'rounded-xl p-3 text-xs font-medium bg-emerald-50 text-emerald-700 border border-emerald-200';
                     setTimeout(closeAuthModal, 600);
@@ -1499,6 +1600,7 @@
                     });
                     registerForm.reset();
                     syncSessionUI();
+                    loadBillingFromBackend();
                     registerStatus.textContent = `Welcome, ${session.fullName || session.username}!`;
                     registerStatus.className = 'rounded-xl p-3 text-xs font-medium bg-emerald-50 text-emerald-700 border border-emerald-200';
                     setTimeout(closeAuthModal, 600);
@@ -1525,6 +1627,8 @@
                 syncSessionUI();
                 if (!PearlvetsAuth.getSession()) {
                     openAuthModal('login', true);
+                } else {
+                    loadBillingFromBackend();
                 }
             }
 

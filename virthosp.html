@@ -255,6 +255,48 @@
 
                     </div>
 
+                    <!-- Live Account Summary Strip (`get_dashboard`) -->
+                    <div id="live-summary-strip" class="hidden pt-2">
+                        <div class="bg-white rounded-2xl border border-slate-100 shadow-sm p-4 space-y-3">
+                            <div class="flex items-center justify-between gap-2">
+                                <h2 class="text-xs font-bold uppercase tracking-wider text-brand-teal flex items-center gap-1.5">
+                                    <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+                                    <span>Live Account Overview</span>
+                                </h2>
+                                <button id="refresh-dashboard-btn" type="button" class="text-[11px] font-semibold text-slate-500 hover:text-brand-teal flex items-center gap-1 cursor-pointer">
+                                    <i class="fa-solid fa-rotate text-[10px]"></i>
+                                    <span>Refresh</span>
+                                </button>
+                            </div>
+                            <div class="grid grid-cols-3 sm:grid-cols-6 gap-2 text-center">
+                                <a href="petpov.html" class="p-2 rounded-xl bg-slate-50 hover:bg-brand-mint transition">
+                                    <p id="stat-pets" class="text-base font-extrabold text-slate-900">0</p>
+                                    <p class="text-[10px] font-semibold text-slate-500">Pets</p>
+                                </a>
+                                <a href="virtcpov.html" class="p-2 rounded-xl bg-slate-50 hover:bg-brand-mint transition">
+                                    <p id="stat-appts" class="text-base font-extrabold text-slate-900">0</p>
+                                    <p class="text-[10px] font-semibold text-slate-500">Consults</p>
+                                </a>
+                                <a href="prepov.html" class="p-2 rounded-xl bg-slate-50 hover:bg-brand-mint transition">
+                                    <p id="stat-rx" class="text-base font-extrabold text-slate-900">0</p>
+                                    <p class="text-[10px] font-semibold text-slate-500">Active Rx</p>
+                                </a>
+                                <a href="vapov.html" class="p-2 rounded-xl bg-slate-50 hover:bg-brand-mint transition">
+                                    <p id="stat-vax" class="text-base font-extrabold text-slate-900">0</p>
+                                    <p class="text-[10px] font-semibold text-slate-500">Vaccines</p>
+                                </a>
+                                <a href="repov.html" class="p-2 rounded-xl bg-slate-50 hover:bg-brand-mint transition">
+                                    <p id="stat-reminders" class="text-base font-extrabold text-slate-900">0</p>
+                                    <p class="text-[10px] font-semibold text-slate-500">Reminders</p>
+                                </a>
+                                <a href="bipov.html" class="p-2 rounded-xl bg-slate-50 hover:bg-brand-mint transition">
+                                    <p id="stat-billing" class="text-base font-extrabold text-slate-900">0</p>
+                                    <p class="text-[10px] font-semibold text-slate-500">Invoices</p>
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+
                 </div>
 
                 <div class="lg:col-span-5 flex justify-center">
@@ -277,7 +319,7 @@
 
                                 <div class="mt-2">
                                     <h3 class="text-xs font-bold text-slate-700 mb-2">My Pets</h3>
-                                    <div class="flex gap-2 overflow-x-auto hide-scrollbar pb-1">
+                                    <div id="preview-pets-list" class="flex gap-2 overflow-x-auto hide-scrollbar pb-1">
                                         
                                         <div class="flex-shrink-0 w-24 bg-white p-2 rounded-xl border border-slate-100 shadow-sm text-center">
                                             <img src="https://images.unsplash.com/photo-1552053831-71594a27632d?ixlib=rb-4.0.3&auto=format&fit=crop&w=200&q=80" 
@@ -305,6 +347,7 @@
 
                                 <div class="mt-5 space-y-3">
                                     <h3 class="text-xs font-bold text-slate-700">Upcoming</h3>
+                                    <div id="preview-upcoming-list" class="space-y-3">
                                     
                                     <div class="bg-white p-3 rounded-xl border border-slate-100 shadow-sm flex items-center gap-3">
                                         <div class="w-10 h-10 rounded-full bg-amber-100 flex-shrink-0 overflow-hidden">
@@ -337,6 +380,7 @@
                                             <h4 class="text-xs font-bold text-slate-800 truncate">Lab Results Ready - Luna</h4>
                                             <p class="text-[10px] text-slate-500 truncate">Blood Test - CBC</p>
                                         </div>
+                                    </div>
                                     </div>
 
                                 </div>
@@ -565,6 +609,10 @@
                     </div>
                 </div>
 
+                <div class="flex justify-end -mt-1">
+                    <button id="toggle-forgot-btn" type="button" class="text-[11px] font-semibold text-brand-teal hover:underline cursor-pointer">Forgot password?</button>
+                </div>
+
                 <div id="login-status" class="hidden rounded-xl p-3 text-xs font-medium"></div>
 
                 <button id="login-submit-btn" type="submit" class="w-full py-3 px-4 rounded-xl bg-brand-teal hover:bg-brand-tealDark text-white text-sm font-semibold shadow-md transition flex items-center justify-center gap-2 cursor-pointer">
@@ -614,6 +662,52 @@
                     <span>Create Account & Continue</span>
                 </button>
             </form>
+
+            <!-- Forgot Password / Reset Form (`request_password_reset` & `reset_password`) -->
+            <form id="forgot-form" class="hidden mt-5 space-y-3.5">
+                <p class="text-xs text-slate-600">Enter your username or email to receive a 6-digit reset code, then set a new password below.</p>
+                <div>
+                    <label for="forgot-identifier" class="block text-xs font-semibold text-slate-700 mb-1">Username or Email *</label>
+                    <input id="forgot-identifier" type="text" required placeholder="you@example.com or username" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-brand-teal">
+                </div>
+                <button id="send-reset-code-btn" type="button" class="w-full py-2.5 px-4 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold transition cursor-pointer">
+                    Send 6-Digit Reset Code
+                </button>
+                <div class="grid sm:grid-cols-2 gap-3">
+                    <input id="reset-code" type="text" placeholder="6-digit code" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-brand-teal">
+                    <input id="reset-new-password" type="password" minlength="6" placeholder="New password (6+ chars)" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-brand-teal">
+                </div>
+                <div id="forgot-status" class="hidden rounded-xl p-3 text-xs font-medium"></div>
+                <button id="confirm-reset-btn" type="submit" class="w-full py-2.5 px-4 rounded-xl bg-brand-teal hover:bg-brand-tealDark text-white text-sm font-semibold transition cursor-pointer">
+                    Reset Password
+                </button>
+                <button id="back-to-login-btn" type="button" class="w-full text-xs font-semibold text-slate-500 hover:text-brand-teal cursor-pointer">
+                    ← Back to Sign In
+                </button>
+            </form>
+
+            <!-- Logged-in Account Settings (`update_profile` & `change_password`) -->
+            <div id="account-settings-section" class="hidden mt-5 pt-4 border-t border-slate-100 space-y-3">
+                <button id="toggle-settings-btn" type="button" class="w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl bg-slate-50 hover:bg-slate-100 text-xs font-bold text-slate-700 cursor-pointer">
+                    <span><i class="fa-solid fa-user-gear mr-1.5 text-brand-teal"></i>Edit Profile &amp; Change Password</span>
+                    <i class="fa-solid fa-chevron-down text-[10px]"></i>
+                </button>
+                <div id="account-settings-panel" class="hidden space-y-3 pt-1">
+                    <form id="profile-update-form" class="space-y-2.5">
+                        <input id="prof-fullName" type="text" placeholder="Full Name" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs focus:outline-none focus:ring-2 focus:ring-brand-teal">
+                        <div class="grid grid-cols-2 gap-2">
+                            <input id="prof-email" type="email" placeholder="Email" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs focus:outline-none focus:ring-2 focus:ring-brand-teal">
+                            <input id="prof-phone" type="tel" placeholder="Phone" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs focus:outline-none focus:ring-2 focus:ring-brand-teal">
+                        </div>
+                        <button type="submit" class="w-full py-2 rounded-xl bg-brand-teal hover:bg-brand-tealDark text-white text-xs font-semibold cursor-pointer">Save Profile</button>
+                    </form>
+                    <form id="password-change-form" class="space-y-2 pt-2 border-t border-slate-100">
+                        <input id="change-new-pass" type="password" minlength="6" placeholder="New password (min. 6 chars)" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs focus:outline-none focus:ring-2 focus:ring-brand-teal">
+                        <button type="submit" class="w-full py-2 rounded-xl bg-slate-800 hover:bg-slate-900 text-white text-xs font-semibold cursor-pointer">Update Password</button>
+                    </form>
+                    <div id="settings-status" class="hidden rounded-xl p-2.5 text-xs font-medium"></div>
+                </div>
+            </div>
 
         </div>
     </div>
@@ -999,6 +1093,8 @@
 
             function finishAuthAndNavigate(session, statusEl) {
                 syncSessionUI();
+                syncSettingsVisibility();
+                loadLiveDashboard();
                 statusEl.textContent = `Welcome, ${session.fullName || session.username}! Credentials matched and saved.`;
                 statusEl.className = 'rounded-xl p-3 text-xs font-medium bg-emerald-50 text-emerald-700 border border-emerald-200';
 
@@ -1083,10 +1179,265 @@
                 }
             });
 
+            function esc(str) {
+                return String(str || '').replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
+            }
+
+            async function loadLiveDashboard() {
+                const session = PearlvetsAuth.getSession();
+                const strip = document.getElementById('live-summary-strip');
+                if (!session) {
+                    if (strip) strip.classList.add('hidden');
+                    return;
+                }
+                if (strip) strip.classList.remove('hidden');
+
+                try {
+                    const res = await postToPortAPI({
+                        action: 'get_dashboard',
+                        username: session.username,
+                        passwordHash: session.passwordHash || ''
+                    });
+
+                    const pets = Array.isArray(res.pets) ? res.pets : [];
+                    const appts = Array.isArray(res.appointments) ? res.appointments : [];
+                    const rx = Array.isArray(res.prescriptions) ? res.prescriptions : [];
+                    const vax = Array.isArray(res.vaccinations) ? res.vaccinations : [];
+                    const rems = Array.isArray(res.reminders) ? res.reminders : [];
+                    const bills = Array.isArray(res.billing) ? res.billing : [];
+                    const labs = Array.isArray(res.labResults) ? res.labResults : [];
+
+                    const setText = (id, val) => { const el = document.getElementById(id); if (el) el.textContent = String(val); };
+                    setText('stat-pets', pets.length);
+                    setText('stat-appts', appts.filter(a => String(a.status || '').toLowerCase() !== 'cancelled').length);
+                    setText('stat-rx', rx.filter(r => String(r.status || '').toLowerCase() !== 'completed').length);
+                    setText('stat-vax', vax.length);
+                    setText('stat-reminders', rems.filter(r => String(r.status || '').toLowerCase() !== 'completed').length);
+                    setText('stat-billing', bills.length);
+
+                    // Hydrate phone preview Pets strip if real pets exist
+                    const petsListEl = document.getElementById('preview-pets-list');
+                    if (petsListEl && pets.length > 0) {
+                        petsListEl.innerHTML = pets.slice(0, 6).map(p => {
+                            const species = String(p.species || '').toLowerCase();
+                            const ic = species.includes('cat') ? 'fa-cat' : 'fa-dog';
+                            const photo = p.photoUrl
+                                ? `<img src="${esc(p.photoUrl)}" alt="${esc(p.petName)}" class="w-14 h-14 rounded-lg object-cover mx-auto mb-1">`
+                                : `<div class="w-14 h-14 rounded-lg bg-brand-mint text-brand-teal flex items-center justify-center mx-auto mb-1"><i class="fa-solid ${ic} text-xl"></i></div>`;
+                            return `
+                                <a href="petpov.html" class="flex-shrink-0 w-24 bg-white p-2 rounded-xl border border-slate-100 shadow-sm text-center hover:border-purple-200 transition">
+                                    ${photo}
+                                    <p class="font-bold text-xs text-slate-800 truncate">${esc(p.petName || 'Pet')}</p>
+                                    <p class="text-[9px] text-slate-400 truncate">${esc(p.breed || p.species || '')}</p>
+                                </a>`;
+                        }).join('');
+                    }
+
+                    // Hydrate phone preview Upcoming feed if real items exist
+                    const upcomingEl = document.getElementById('preview-upcoming-list');
+                    const feedItems = [];
+                    const activeAppt = appts.find(a => String(a.status || '').toLowerCase() !== 'cancelled');
+                    if (activeAppt) {
+                        feedItems.push(`
+                            <div class="bg-white p-3 rounded-xl border border-slate-100 shadow-sm flex items-center gap-3">
+                                <div class="w-10 h-10 rounded-full bg-amber-100 flex-shrink-0 overflow-hidden">
+                                    <img src="images/vidcon.jpeg" alt="Doctor" class="w-full h-full object-cover">
+                                </div>
+                                <div class="flex-1 min-w-0">
+                                    <span class="text-[10px] font-semibold text-slate-400 truncate block">${esc(activeAppt.appointmentDateTime || activeAppt.preferredDate || 'Scheduled')}</span>
+                                    <h4 class="text-xs font-bold text-slate-800 truncate">${esc(activeAppt.category || 'Consultation')} — ${esc(activeAppt.petNameSpecies || 'Pet')}</h4>
+                                    ${activeAppt.googleMeetUrl
+                                        ? `<a href="${esc(activeAppt.googleMeetUrl)}" target="_blank" rel="noopener" class="text-[10px] font-bold text-brand-teal hover:underline"><i class="fa-solid fa-video mr-1"></i>Join Google Meet</a>`
+                                        : `<p class="text-[10px] text-slate-500 truncate">${esc(activeAppt.status || 'Pending')}</p>`}
+                                </div>
+                            </div>`);
+                    }
+                    const nextRem = rems.find(r => String(r.status || '').toLowerCase() !== 'completed');
+                    if (nextRem) {
+                        feedItems.push(`
+                            <a href="repov.html" class="bg-white p-3 rounded-xl border border-slate-100 shadow-sm flex items-center gap-3 hover:border-purple-200 transition">
+                                <div class="w-10 h-10 rounded-full bg-purple-50 text-brand-teal flex items-center justify-center flex-shrink-0">
+                                    <i class="fa-regular fa-bell text-xs"></i>
+                                </div>
+                                <div class="flex-1 min-w-0">
+                                    <span class="text-[10px] font-semibold text-slate-400">${esc(nextRem.dueDate || 'Upcoming')}</span>
+                                    <h4 class="text-xs font-bold text-slate-800 truncate">${esc(nextRem.title || 'Care Reminder')}</h4>
+                                    <p class="text-[10px] text-slate-500 truncate">${esc(nextRem.petName || '')}</p>
+                                </div>
+                            </a>`);
+                    }
+                    const recentLab = labs[0];
+                    if (recentLab) {
+                        feedItems.push(`
+                            <a href="lapov.html" class="bg-white p-3 rounded-xl border border-slate-100 shadow-sm flex items-center gap-3 hover:border-purple-200 transition">
+                                <div class="w-10 h-10 rounded-full bg-purple-50 text-brand-teal flex items-center justify-center flex-shrink-0">
+                                    <i class="fa-solid fa-file-medical text-xs"></i>
+                                </div>
+                                <div class="flex-1 min-w-0">
+                                    <span class="text-[10px] font-semibold text-slate-400">${esc(recentLab.preferredDate || '')}</span>
+                                    <h4 class="text-xs font-bold text-slate-800 truncate">${esc(recentLab.diagnosticTestModality || 'Lab Request')}</h4>
+                                    <p class="text-[10px] text-slate-500 truncate">${esc(recentLab.petNameSpecies || '')} • ${esc(recentLab.status || 'Pending')}</p>
+                                </div>
+                            </a>`);
+                    }
+                    if (upcomingEl && feedItems.length > 0) {
+                        upcomingEl.innerHTML = feedItems.join('');
+                    }
+                } catch (_) {
+                    // Leave preview mockup gracefully intact if backend isn't updated yet
+                }
+            }
+
+            const refreshDashBtn = document.getElementById('refresh-dashboard-btn');
+            if (refreshDashBtn) refreshDashBtn.addEventListener('click', loadLiveDashboard);
+
+            // Forgot Password Flow
+            const forgotForm = document.getElementById('forgot-form');
+            const toggleForgotBtn = document.getElementById('toggle-forgot-btn');
+            const backToLoginBtn = document.getElementById('back-to-login-btn');
+            const sendResetCodeBtn = document.getElementById('send-reset-code-btn');
+            const forgotStatus = document.getElementById('forgot-status');
+
+            if (toggleForgotBtn && forgotForm) {
+                toggleForgotBtn.addEventListener('click', () => {
+                    loginForm.classList.add('hidden');
+                    registerForm.classList.add('hidden');
+                    forgotForm.classList.remove('hidden');
+                    document.getElementById('auth-modal-title').textContent = 'Reset Password';
+                    document.getElementById('auth-modal-subtitle').textContent = 'We will email you a 6-digit code';
+                });
+            }
+            if (backToLoginBtn && forgotForm) {
+                backToLoginBtn.addEventListener('click', () => {
+                    forgotForm.classList.add('hidden');
+                    setAuthMode('login');
+                });
+            }
+            if (sendResetCodeBtn) {
+                sendResetCodeBtn.addEventListener('click', async () => {
+                    const idVal = (document.getElementById('forgot-identifier')?.value || '').trim();
+                    if (!idVal) {
+                        forgotStatus.textContent = 'Please enter your username or email first.';
+                        forgotStatus.className = 'rounded-xl p-3 text-xs font-medium bg-rose-50 text-rose-700 border border-rose-200';
+                        return;
+                    }
+                    sendResetCodeBtn.disabled = true;
+                    sendResetCodeBtn.textContent = 'Sending...';
+                    try {
+                        const res = await postToPortAPI({ action: 'request_password_reset', loginId: idVal });
+                        forgotStatus.textContent = res.message || 'Reset code sent if account exists.';
+                        forgotStatus.className = 'rounded-xl p-3 text-xs font-medium bg-emerald-50 text-emerald-700 border border-emerald-200';
+                    } catch (err) {
+                        forgotStatus.textContent = err.message || 'Could not send reset code.';
+                        forgotStatus.className = 'rounded-xl p-3 text-xs font-medium bg-rose-50 text-rose-700 border border-rose-200';
+                    } finally {
+                        sendResetCodeBtn.disabled = false;
+                        sendResetCodeBtn.textContent = 'Send 6-Digit Reset Code';
+                    }
+                });
+            }
+            if (forgotForm) {
+                forgotForm.addEventListener('submit', async (e) => {
+                    e.preventDefault();
+                    const loginId = (document.getElementById('forgot-identifier')?.value || '').trim();
+                    const code = (document.getElementById('reset-code')?.value || '').trim();
+                    const newPassword = (document.getElementById('reset-new-password')?.value || '').toString();
+                    try {
+                        const res = await postToPortAPI({ action: 'reset_password', loginId, code, newPassword });
+                        forgotStatus.textContent = res.message || 'Password updated! Sign in with your new password.';
+                        forgotStatus.className = 'rounded-xl p-3 text-xs font-medium bg-emerald-50 text-emerald-700 border border-emerald-200';
+                        setTimeout(() => { forgotForm.classList.add('hidden'); setAuthMode('login'); }, 1200);
+                    } catch (err) {
+                        forgotStatus.textContent = err.message || 'Invalid or expired reset code.';
+                        forgotStatus.className = 'rounded-xl p-3 text-xs font-medium bg-rose-50 text-rose-700 border border-rose-200';
+                    }
+                });
+            }
+
+            // Account Settings Panel (Profile Update & Change Password)
+            const settingsSection = document.getElementById('account-settings-section');
+            const toggleSettingsBtn = document.getElementById('toggle-settings-btn');
+            const settingsPanel = document.getElementById('account-settings-panel');
+            const settingsStatus = document.getElementById('settings-status');
+            const profileUpdateForm = document.getElementById('profile-update-form');
+            const passwordChangeForm = document.getElementById('password-change-form');
+
+            function syncSettingsVisibility() {
+                const sess = PearlvetsAuth.getSession();
+                if (!settingsSection) return;
+                settingsSection.classList.toggle('hidden', !sess);
+                if (sess) {
+                    const fn = document.getElementById('prof-fullName');
+                    const em = document.getElementById('prof-email');
+                    const ph = document.getElementById('prof-phone');
+                    if (fn) fn.value = sess.fullName || '';
+                    if (em) em.value = sess.email || '';
+                    if (ph) ph.value = sess.phone || '';
+                }
+            }
+            if (toggleSettingsBtn && settingsPanel) {
+                toggleSettingsBtn.addEventListener('click', () => {
+                    syncSettingsVisibility();
+                    settingsPanel.classList.toggle('hidden');
+                });
+            }
+            if (profileUpdateForm) {
+                profileUpdateForm.addEventListener('submit', async (e) => {
+                    e.preventDefault();
+                    const sess = PearlvetsAuth.getSession();
+                    if (!sess) return;
+                    try {
+                        const res = await postToPortAPI({
+                            action: 'update_profile',
+                            username: sess.username,
+                            passwordHash: sess.passwordHash || '',
+                            fullName: document.getElementById('prof-fullName').value.trim(),
+                            email: document.getElementById('prof-email').value.trim(),
+                            phone: document.getElementById('prof-phone').value.trim()
+                        });
+                        PearlvetsAuth.saveSession(Object.assign({}, sess, { fullName: res.fullName, email: res.email, phone: res.phone }));
+                        syncSessionUI();
+                        settingsStatus.textContent = res.message || 'Profile saved!';
+                        settingsStatus.className = 'rounded-xl p-2.5 text-xs font-medium bg-emerald-50 text-emerald-700 border border-emerald-200';
+                    } catch (err) {
+                        settingsStatus.textContent = err.message || 'Could not update profile.';
+                        settingsStatus.className = 'rounded-xl p-2.5 text-xs font-medium bg-rose-50 text-rose-700 border border-rose-200';
+                    }
+                });
+            }
+            if (passwordChangeForm) {
+                passwordChangeForm.addEventListener('submit', async (e) => {
+                    e.preventDefault();
+                    const sess = PearlvetsAuth.getSession();
+                    if (!sess) return;
+                    const newPassword = document.getElementById('change-new-pass').value;
+                    try {
+                        const res = await postToPortAPI({
+                            action: 'change_password',
+                            username: sess.username,
+                            passwordHash: sess.passwordHash || '',
+                            newPassword
+                        });
+                        if (res.passwordHash) {
+                            PearlvetsAuth.saveSession(Object.assign({}, sess, { passwordHash: res.passwordHash }));
+                        }
+                        passwordChangeForm.reset();
+                        settingsStatus.textContent = res.message || 'Password updated!';
+                        settingsStatus.className = 'rounded-xl p-2.5 text-xs font-medium bg-emerald-50 text-emerald-700 border border-emerald-200';
+                    } catch (err) {
+                        settingsStatus.textContent = err.message || 'Could not update password.';
+                        settingsStatus.className = 'rounded-xl p-2.5 text-xs font-medium bg-rose-50 text-rose-700 border border-rose-200';
+                    }
+                });
+            }
+
             function enforcePageAccess() {
                 syncSessionUI();
+                syncSettingsVisibility();
                 if (!PearlvetsAuth.getSession()) {
                     openAuthModal('login', null, true);
+                } else {
+                    loadLiveDashboard();
                 }
             }
 

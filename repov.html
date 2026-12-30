@@ -169,10 +169,7 @@
             <i class="fa-regular fa-calendar-check"></i> Book Appointment
         </a>
 
-        <!-- Floating Back-to-Top Button (#8f1eae) -->
-        <button id="back-to-top-btn" type="button" aria-label="Back to top" title="Back to top" class="fixed bottom-6 left-6 z-40 w-11 h-11 sm:w-12 sm:h-12 rounded-full bg-[#8f1eae] hover:bg-[#6f1488] text-white shadow-lg flex items-center justify-center cursor-pointer focus:outline-none focus:ring-4 focus:ring-purple-300">
-            <i class="fa-solid fa-arrow-up text-base sm:text-lg"></i>
-        </button>
+
 
         <!-- Main Content Container -->
         <main class="flex-grow px-4 sm:px-6 py-6 sm:py-8">
@@ -191,6 +188,10 @@
                     </div>
 
                     <div class="flex flex-wrap items-center gap-2.5">
+                        <button id="sync-rem-btn" type="button" class="bg-white border border-slate-200 text-slate-700 hover:bg-slate-50 font-medium text-sm px-4 py-2.5 rounded-xl transition shadow-sm flex items-center space-x-2 cursor-pointer">
+                            <i id="sync-rem-icon" class="fa-solid fa-rotate text-brand-teal"></i>
+                            <span>Sync</span>
+                        </button>
                         <button id="open-prefs-btn" type="button" class="bg-white border border-slate-200 text-slate-700 hover:bg-slate-50 font-medium text-sm px-4 py-2.5 rounded-xl transition shadow-sm flex items-center space-x-2 cursor-pointer">
                             <i class="fa-solid fa-sliders text-slate-500"></i>
                             <span>Alert Preferences</span>
@@ -203,10 +204,10 @@
                 </div>
 
                 <!-- Sample Preview & Sync Notice -->
-                <div class="rounded-2xl bg-purple-50/80 border border-purple-200 px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs text-purple-900">
+                <div id="sync-notice-banner" class="rounded-2xl bg-purple-50/80 border border-purple-200 px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs text-purple-900">
                     <div class="flex items-start sm:items-center gap-2.5">
-                        <i class="fa-solid fa-circle-info text-brand-teal mt-0.5 sm:mt-0 shrink-0"></i>
-                        <span><strong>Sample preview:</strong> Changes to reminder statuses stay active for this tab session. You can also send any custom reminder to our clinic team or save it straight to <strong>Google Calendar</strong> for phone alerts.</span>
+                        <i id="sync-notice-icon" class="fa-solid fa-circle-info text-brand-teal mt-0.5 sm:mt-0 shrink-0"></i>
+                        <span id="sync-notice-text"><strong>Sample preview:</strong> Add your first custom reminder to start syncing directly with Google Sheets, or add any reminder straight to <strong>Google Calendar</strong> for phone alerts.</span>
                     </div>
                     <span id="signed-in-pill" class="hidden inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white text-emerald-700 border border-emerald-200 font-semibold whitespace-nowrap shrink-0">
                         <i class="fa-solid fa-circle-check"></i>
@@ -390,6 +391,11 @@
         </footer>
 
     </div><!-- /#protected-page-shell -->
+
+    <!-- Floating Back-to-Top Button (#8f1eae) -->
+    <button id="back-to-top-btn" type="button" aria-label="Back to top" title="Back to top" class="fixed bottom-6 left-6 z-40 w-11 h-11 sm:w-12 sm:h-12 rounded-full bg-[#8f1eae] hover:bg-[#6f1488] text-white shadow-lg flex items-center justify-center cursor-pointer focus:outline-none focus:ring-4 focus:ring-purple-300">
+        <i class="fa-solid fa-arrow-up text-base sm:text-lg"></i>
+    </button>
 
     <!-- Add Custom Reminder Modal -->
     <div id="add-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden opacity-0 transition-opacity duration-300 flex items-center justify-center p-4">
@@ -842,8 +848,110 @@
 
         document.addEventListener('DOMContentLoaded', () => {
             let reminders = loadReminders();
+            let hasCloudReminders = false;
             let activeFilter = 'All';
             let searchQuery = '';
+
+            const CATEGORY_ICONS = {
+                Medication: 'fa-pills',
+                Vaccination: 'fa-syringe',
+                Checkup: 'fa-user-doctor',
+                Preventive: 'fa-shield-dog',
+                Grooming: 'fa-scissors'
+            };
+
+            function formatDateInput(val) {
+                if (!val) return '';
+                const s = String(val);
+                if (/^\d{4}-\d{2}-\d{2}$/.test(s)) return s;
+                const d = new Date(s);
+                if (isNaN(d.getTime())) return s;
+                return d.toISOString().split('T')[0];
+            }
+
+            function computeReminderBucket(dueDateStr, rawStatus) {
+                const st = String(rawStatus || '').trim().toLowerCase();
+                if (st === 'completed' || st === 'done') return 'Done';
+                const d = new Date(dueDateStr || '');
+                if (!isNaN(d.getTime())) {
+                    const today = new Date();
+                    today.setHours(0, 0, 0, 0);
+                    d.setHours(0, 0, 0, 0);
+                    const diffDays = Math.round((d.getTime() - today.getTime()) / 86400000);
+                    if (diffDays < 0) return 'Overdue';
+                    if (diffDays <= 7) return 'Due Soon';
+                }
+                return 'Scheduled';
+            }
+
+            function updateSyncBanner(state, message) {
+                const banner = document.getElementById('sync-notice-banner');
+                const iconEl = document.getElementById('sync-notice-icon');
+                const textEl = document.getElementById('sync-notice-text');
+                if (!banner || !iconEl || !textEl) return;
+
+                if (state === 'live') {
+                    banner.className = 'rounded-2xl bg-emerald-50 border border-emerald-200 px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs text-emerald-900';
+                    iconEl.className = 'fa-solid fa-circle-check text-emerald-600 mt-0.5 sm:mt-0 shrink-0';
+                    textEl.innerHTML = message || 'Synced with your <strong>live Pearlvets Reminders sheet</strong>. Add, snooze, complete, or delete reminders anytime.';
+                } else {
+                    banner.className = 'rounded-2xl bg-purple-50/80 border border-purple-200 px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs text-purple-900';
+                    iconEl.className = 'fa-solid fa-circle-info text-brand-teal mt-0.5 sm:mt-0 shrink-0';
+                    textEl.innerHTML = message || '<strong>Sample preview:</strong> Add your first custom reminder to start syncing directly with Google Sheets, or add any reminder straight to <strong>Google Calendar</strong> for phone alerts.';
+                }
+            }
+
+            async function loadRemindersFromBackend() {
+                const session = PearlvetsAuth.getSession();
+                if (!session || !session.username) return;
+
+                const syncIcon = document.getElementById('sync-rem-icon');
+                const syncBtn = document.getElementById('sync-rem-btn');
+                if (syncIcon) syncIcon.classList.add('fa-spin');
+                if (syncBtn) syncBtn.disabled = true;
+
+                try {
+                    const res = await postToPortAPI({
+                        action: 'get_reminders',
+                        username: session.username,
+                        passwordHash: session.passwordHash || ''
+                    });
+                    const rawList = Array.isArray(res.reminders) ? res.reminders : [];
+                    if (rawList.length > 0) {
+                        hasCloudReminders = true;
+                        reminders = rawList.map((r, idx) => {
+                            const due = formatDateInput(r.dueDate);
+                            const cat = r.category || 'General';
+                            return {
+                                id: r.reminderId || ('REM-' + (idx + 1)),
+                                title: r.title || 'Care Reminder',
+                                pet: r.petName || 'Pet',
+                                category: cat,
+                                status: computeReminderBucket(due, r.status),
+                                dueDate: due || 'TBD',
+                                recurrence: r.channel || 'Email & Portal',
+                                notes: r.notes || '',
+                                icon: CATEGORY_ICONS[cat] || 'fa-bell',
+                                cloudSynced: true,
+                                clinicNotified: true
+                            };
+                        });
+                        saveReminders(reminders);
+                        updateSyncBanner('live', `Synced with Google Sheets (${reminders.length} reminder${reminders.length === 1 ? '' : 's'}). Changes save straight to your account.`);
+                    } else {
+                        hasCloudReminders = false;
+                        reminders = loadReminders();
+                        updateSyncBanner('preview');
+                    }
+                    renderAll();
+                } catch (err) {
+                    console.warn('Reminders sync failed:', err);
+                    updateSyncBanner('preview', `<strong>Sample preview:</strong> Could not reach live Reminders sync (${escapeHtml(err.message || 'network error')}). Click <strong>Sync</strong> to retry.`);
+                } finally {
+                    if (syncIcon) syncIcon.classList.remove('fa-spin');
+                    if (syncBtn) syncBtn.disabled = false;
+                }
+            }
 
             // Menu Toggle
             const menuBtn = document.getElementById('mobile-menu-btn');
@@ -1013,7 +1121,7 @@
                                 <span class="hidden sm:inline">Calendar</span>
                             </a>
                             ${r.status !== 'Done' ? `
-                                <button type="button" data-snooze="${escapeHtml(r.id)}" class="bg-white border border-slate-200 text-slate-700 hover:bg-slate-50 px-3 py-2 rounded-xl transition text-xs font-medium shadow-sm cursor-pointer">
+                                <button type="button" data-snooze="${escapeHtml(r.id)}" class="bg-white border border-slate-200 text-slate-700 hover:bg-slate-50 px-3 py-2 rounded-xl transition text-xs font-medium shadow-sm cursor-pointer" title="Snooze 7 days">
                                     +7d
                                 </button>
                                 <button type="button" data-done="${escapeHtml(r.id)}" class="bg-brand-teal hover:bg-brand-tealhover text-white px-3.5 py-2 rounded-xl transition text-xs font-semibold shadow-sm cursor-pointer flex items-center gap-1">
@@ -1025,34 +1133,108 @@
                                     Reopen
                                 </button>
                             `}
+                            <button type="button" data-delete="${escapeHtml(r.id)}" class="bg-white border border-slate-200 text-rose-500 hover:bg-rose-50 px-2.5 py-2 rounded-xl transition text-xs shadow-sm cursor-pointer" title="Delete reminder" aria-label="Delete reminder">
+                                <i class="fa-regular fa-trash-can"></i>
+                            </button>
                         </div>
                     </div>
                 `).join('');
 
                 container.querySelectorAll('[data-done]').forEach(btn => {
-                    btn.addEventListener('click', () => {
+                    btn.addEventListener('click', async () => {
                         const target = reminders.find(r => r.id === btn.getAttribute('data-done'));
-                        if (target) { target.status = 'Done'; saveReminders(reminders); renderAll(); }
+                        if (!target) return;
+                        target.status = 'Done';
+                        saveReminders(reminders);
+                        renderAll();
+                        const session = PearlvetsAuth.getSession();
+                        if (target.cloudSynced && session) {
+                            try {
+                                await postToPortAPI({
+                                    action: 'complete_reminder',
+                                    reminderId: target.id,
+                                    username: session.username,
+                                    passwordHash: session.passwordHash || ''
+                                });
+                            } catch (err) {
+                                console.warn('Could not sync completion:', err);
+                            }
+                        }
                     });
                 });
                 container.querySelectorAll('[data-reopen]').forEach(btn => {
-                    btn.addEventListener('click', () => {
+                    btn.addEventListener('click', async () => {
                         const target = reminders.find(r => r.id === btn.getAttribute('data-reopen'));
-                        if (target) { target.status = 'Scheduled'; saveReminders(reminders); renderAll(); }
+                        if (!target) return;
+                        target.status = computeReminderBucket(target.dueDate, 'Upcoming');
+                        saveReminders(reminders);
+                        renderAll();
+                        const session = PearlvetsAuth.getSession();
+                        if (target.cloudSynced && session) {
+                            try {
+                                await postToPortAPI({
+                                    action: 'update_reminder',
+                                    reminderId: target.id,
+                                    status: 'Upcoming',
+                                    username: session.username,
+                                    passwordHash: session.passwordHash || ''
+                                });
+                            } catch (err) {
+                                console.warn('Could not reopen reminder:', err);
+                            }
+                        }
                     });
                 });
                 container.querySelectorAll('[data-snooze]').forEach(btn => {
-                    btn.addEventListener('click', () => {
+                    btn.addEventListener('click', async () => {
                         const target = reminders.find(r => r.id === btn.getAttribute('data-snooze'));
-                        if (target) {
-                            const d = new Date(target.dueDate || Date.now());
-                            if (!isNaN(d.getTime())) {
-                                d.setDate(d.getDate() + 7);
-                                target.dueDate = d.toISOString().split('T')[0];
+                        if (!target) return;
+                        const d = new Date(target.dueDate || Date.now());
+                        if (!isNaN(d.getTime())) {
+                            d.setDate(d.getDate() + 7);
+                            target.dueDate = d.toISOString().split('T')[0];
+                        }
+                        target.status = computeReminderBucket(target.dueDate, 'Upcoming');
+                        saveReminders(reminders);
+                        renderAll();
+                        const session = PearlvetsAuth.getSession();
+                        if (target.cloudSynced && session) {
+                            try {
+                                await postToPortAPI({
+                                    action: 'update_reminder',
+                                    reminderId: target.id,
+                                    dueDate: target.dueDate,
+                                    status: 'Upcoming',
+                                    username: session.username,
+                                    passwordHash: session.passwordHash || ''
+                                });
+                            } catch (err) {
+                                console.warn('Could not snooze reminder:', err);
                             }
-                            if (target.status === 'Overdue') target.status = 'Due Soon';
-                            saveReminders(reminders);
-                            renderAll();
+                        }
+                    });
+                });
+                container.querySelectorAll('[data-delete]').forEach(btn => {
+                    btn.addEventListener('click', async () => {
+                        const id = btn.getAttribute('data-delete');
+                        const target = reminders.find(r => r.id === id);
+                        if (!target) return;
+                        if (!confirm(`Delete reminder "${target.title}"?`)) return;
+                        reminders = reminders.filter(r => r.id !== id);
+                        saveReminders(reminders);
+                        renderAll();
+                        const session = PearlvetsAuth.getSession();
+                        if (target.cloudSynced && session) {
+                            try {
+                                await postToPortAPI({
+                                    action: 'delete_reminder',
+                                    reminderId: target.id,
+                                    username: session.username,
+                                    passwordHash: session.passwordHash || ''
+                                });
+                            } catch (err) {
+                                console.warn('Could not delete reminder on backend:', err);
+                            }
                         }
                     });
                 });
@@ -1068,6 +1250,8 @@
                 searchQuery = e.target.value;
                 renderAll();
             });
+            const syncRemBtn = document.getElementById('sync-rem-btn');
+            if (syncRemBtn) syncRemBtn.addEventListener('click', () => loadRemindersFromBackend());
 
             // Add Custom Reminder Modal
             const addModal = document.getElementById('add-modal');
@@ -1144,33 +1328,41 @@
                 addStatus.className = 'hidden rounded-xl p-3.5 text-xs font-medium';
 
                 try {
-                    if (notifyClinic) {
-                        await postToPortAPI({
-                            type: 'inquiry',
-                            sourcePage: 'repov.html',
-                            clientName: session.fullName || session.username || '',
-                            petName: pet,
-                            phone: session.phone || '',
-                            email: session.email || '',
-                            appointmentDate: dueDate,
-                            serviceFocus: 'Care Reminder / Alert Request',
-                            notes: `Reminder: ${title} (${category}) • Recurrence: ${recurrence}${notes ? ` • ${notes}` : ''}`,
-                            username: session.username || '',
-                            passwordHash: session.passwordHash || ''
-                        });
-                        newRem.clinicNotified = true;
-                    }
+                    const prefs = loadPrefs();
+                    const res = await postToPortAPI({
+                        action: 'add_reminder',
+                        sourcePage: 'repov.html',
+                        title,
+                        petName: pet,
+                        category,
+                        dueDate,
+                        channel: prefs.channel || 'WhatsApp & Email',
+                        notes: [recurrence ? `Recurrence: ${recurrence}` : '', notes].filter(Boolean).join(' • '),
+                        username: session.username || '',
+                        passwordHash: session.passwordHash || ''
+                    });
 
-                    reminders.unshift(newRem);
+                    newRem.id = res.reminderId || newRem.id;
+                    newRem.cloudSynced = true;
+                    newRem.clinicNotified = true;
+                    newRem.status = computeReminderBucket(dueDate, 'Upcoming');
+
+                    if (!hasCloudReminders) {
+                        hasCloudReminders = true;
+                        reminders = [newRem];
+                    } else {
+                        reminders.unshift(newRem);
+                    }
                     saveReminders(reminders);
+                    updateSyncBanner('live', `Synced with Google Sheets (${reminders.length} reminder${reminders.length === 1 ? '' : 's'}). Changes save straight to your account.`);
                     renderAll();
 
                     addCalBtn.href = buildGoogleCalUrl(newRem);
                     addCalBtn.classList.remove('hidden');
 
                     addStatus.textContent = notifyClinic
-                        ? 'Reminder saved and sent to the Pearlvets team! Click Google Calendar to add a phone alert.'
-                        : 'Reminder saved to your schedule for this session! Click Google Calendar to add a phone alert.';
+                        ? 'Reminder saved to Google Sheets! Click Google Calendar to add a phone alert.'
+                        : 'Reminder saved to your account! Click Google Calendar to add a phone alert.';
                     addStatus.className = 'rounded-xl p-3.5 text-xs font-medium bg-emerald-50 text-emerald-800 border border-emerald-200';
                     addForm.reset();
                 } catch (err) {
@@ -1333,6 +1525,10 @@
 
             logoutBtn.addEventListener('click', () => {
                 PearlvetsAuth.clearSession();
+                hasCloudReminders = false;
+                reminders = JSON.parse(JSON.stringify(DEFAULT_REMINDERS));
+                updateSyncBanner('preview');
+                renderAll();
                 syncSessionUI();
                 openAuthModal('login', true);
                 loginStatus.textContent = 'You have signed out. Please sign in to view Reminders.';
@@ -1350,6 +1546,7 @@
                     const session = await PearlvetsAuth.login(data.get('username'), data.get('password'));
                     loginForm.reset();
                     syncSessionUI();
+                    loadRemindersFromBackend();
                     loginStatus.textContent = `Welcome, ${session.fullName || session.username}!`;
                     loginStatus.className = 'rounded-xl p-3 text-xs font-medium bg-emerald-50 text-emerald-700 border border-emerald-200';
                     setTimeout(closeAuthModal, 600);
@@ -1379,6 +1576,7 @@
                     });
                     registerForm.reset();
                     syncSessionUI();
+                    loadRemindersFromBackend();
                     registerStatus.textContent = `Welcome, ${session.fullName || session.username}!`;
                     registerStatus.className = 'rounded-xl p-3 text-xs font-medium bg-emerald-50 text-emerald-700 border border-emerald-200';
                     setTimeout(closeAuthModal, 600);
@@ -1403,6 +1601,8 @@
                 syncSessionUI();
                 if (!PearlvetsAuth.getSession()) {
                     openAuthModal('login', true);
+                } else {
+                    loadRemindersFromBackend();
                 }
             }
 

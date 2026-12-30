@@ -189,10 +189,7 @@
             <i class="fa-regular fa-calendar-check"></i> Book Appointment
         </a>
 
-        <!-- Floating Back-to-Top Button (#8f1eae) -->
-        <button id="back-to-top-btn" type="button" aria-label="Back to top" title="Back to top" class="no-print fixed bottom-6 left-6 z-40 w-11 h-11 sm:w-12 sm:h-12 rounded-full bg-[#8f1eae] hover:bg-[#6f1488] text-white shadow-lg flex items-center justify-center cursor-pointer focus:outline-none focus:ring-4 focus:ring-purple-300">
-            <i class="fa-solid fa-arrow-up text-base sm:text-lg"></i>
-        </button>
+
 
         <!-- Main Content Container -->
         <main class="flex-grow p-4 sm:p-6">
@@ -211,6 +208,10 @@
                     </div>
 
                     <div class="no-print flex flex-wrap items-center gap-2.5">
+                        <button id="sync-rx-btn" type="button" class="bg-white border border-slate-200 text-slate-700 hover:bg-slate-50 font-medium text-xs sm:text-sm px-4 py-2.5 rounded-xl transition shadow-sm flex items-center gap-2 cursor-pointer">
+                            <i id="sync-rx-icon" class="fa-solid fa-rotate text-brand-teal"></i>
+                            <span>Sync</span>
+                        </button>
                         <button id="export-rx-btn" type="button" class="bg-white border border-slate-200 text-slate-700 hover:bg-slate-50 font-medium text-xs sm:text-sm px-4 py-2.5 rounded-xl transition shadow-sm flex items-center gap-2 cursor-pointer">
                             <i class="fa-solid fa-print text-slate-500"></i>
                             <span>Print Summary</span>
@@ -233,11 +234,11 @@
                     <button id="inline-logout-btn" type="button" class="text-xs font-semibold text-rose-600 hover:text-rose-700 shrink-0 cursor-pointer">Sign Out</button>
                 </div>
 
-                <!-- Preview Notice -->
-                <div class="no-print rounded-2xl bg-amber-50 border border-amber-200 px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs text-amber-900">
+                <!-- Preview / Live Sync Notice -->
+                <div id="sync-notice-banner" class="no-print rounded-2xl bg-amber-50 border border-amber-200 px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs text-amber-900">
                     <div class="flex items-start sm:items-center gap-2">
-                        <i class="fa-solid fa-circle-info text-amber-600 mt-0.5 sm:mt-0 shrink-0"></i>
-                        <span>Showing <strong>sample preview prescriptions</strong> below while live pharmacy sync is being finalized. Refill requests you submit are sent straight to the Pearlvets team.</span>
+                        <i id="sync-notice-icon" class="fa-solid fa-circle-info text-amber-600 mt-0.5 sm:mt-0 shrink-0"></i>
+                        <span id="sync-notice-text">Showing <strong>sample preview prescriptions</strong> below until your clinic prescriptions are added. Refill requests you submit sync straight to Google Sheets.</span>
                     </div>
                     <button id="banner-refill-btn" type="button" class="font-bold text-amber-900 underline hover:text-brand-teal shrink-0 cursor-pointer text-left sm:text-right">Request Refill →</button>
                 </div>
@@ -249,7 +250,7 @@
                     <div class="custom-card p-5 space-y-4">
                         <div class="flex items-center justify-between">
                             <h2 class="text-xs font-bold uppercase tracking-wider text-slate-400">Select Pet Profile</h2>
-                            <span class="text-[10px] font-semibold bg-slate-100 text-slate-500 px-2 py-0.5 rounded-full">Preview</span>
+                            <span id="pet-sync-badge" class="text-[10px] font-semibold bg-slate-100 text-slate-500 px-2 py-0.5 rounded-full">Preview</span>
                         </div>
                         <div id="pet-selector-list" class="space-y-3"></div>
                         <div id="pet-quick-details" class="pt-4 border-t border-slate-100 text-xs space-y-2 text-slate-600"></div>
@@ -450,6 +451,11 @@
         </footer>
 
     </div><!-- /#protected-page-shell -->
+
+    <!-- Floating Back-to-Top Button (#8f1eae) -->
+    <button id="back-to-top-btn" type="button" aria-label="Back to top" title="Back to top" class="no-print fixed bottom-6 left-6 z-40 w-11 h-11 sm:w-12 sm:h-12 rounded-full bg-[#8f1eae] hover:bg-[#6f1488] text-white shadow-lg flex items-center justify-center cursor-pointer focus:outline-none focus:ring-4 focus:ring-purple-300">
+        <i class="fa-solid fa-arrow-up text-base sm:text-lg"></i>
+    </button>
 
     <!-- Request Refill / New Prescription Modal (Posts to PearlvetsAPI.txt -> General Inquiries) -->
     <div id="refill-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden opacity-0 transition-opacity duration-300 flex items-center justify-center p-4">
@@ -796,7 +802,10 @@
                 icon.classList.toggle('fa-bars', menu.classList.contains('hidden'));
             });
 
-            let activePetId = SAMPLE_PETS[0].id;
+            let petsState = SAMPLE_PETS.slice();
+            let backendPrescriptions = [];
+            let hasRealPets = false;
+            let activePetId = petsState[0].id;
             let activeFilter = 'All';
             let searchQuery = '';
 
@@ -809,15 +818,180 @@
                 try { sessionStorage.setItem(PEARLVETS_CONFIG.sessionRefillsKey, JSON.stringify(list)); } catch (_) {}
             }
 
+            function formatShortDate(val) {
+                if (!val) return '';
+                const d = new Date(val);
+                if (isNaN(d.getTime())) return String(val);
+                return d.toLocaleDateString('en-US', { month: 'short', day: '2-digit', year: 'numeric' });
+            }
+
+            function updateSyncBanner(state, message) {
+                const banner = document.getElementById('sync-notice-banner');
+                const iconEl = document.getElementById('sync-notice-icon');
+                const textEl = document.getElementById('sync-notice-text');
+                const ctaBtn = document.getElementById('banner-refill-btn');
+                const petBadge = document.getElementById('pet-sync-badge');
+                if (!banner || !iconEl || !textEl) return;
+
+                if (state === 'live') {
+                    banner.className = 'no-print rounded-2xl bg-emerald-50 border border-emerald-200 px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs text-emerald-900';
+                    iconEl.className = 'fa-solid fa-circle-check text-emerald-600 mt-0.5 sm:mt-0 shrink-0';
+                    textEl.innerHTML = message || 'Synced with your <strong>live Pearlvets Google Sheets prescriptions</strong>.';
+                    if (ctaBtn) ctaBtn.className = 'font-bold text-emerald-900 underline hover:text-brand-teal shrink-0 cursor-pointer text-left sm:text-right';
+                } else {
+                    banner.className = 'no-print rounded-2xl bg-amber-50 border border-amber-200 px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs text-amber-900';
+                    iconEl.className = 'fa-solid fa-circle-info text-amber-600 mt-0.5 sm:mt-0 shrink-0';
+                    textEl.innerHTML = message || 'Showing <strong>sample preview prescriptions</strong> below until your clinic prescriptions are added. Refill requests you submit sync straight to Google Sheets.';
+                    if (ctaBtn) ctaBtn.className = 'font-bold text-amber-900 underline hover:text-brand-teal shrink-0 cursor-pointer text-left sm:text-right';
+                }
+                if (petBadge) {
+                    petBadge.textContent = hasRealPets ? 'Live Sync' : 'Preview';
+                    petBadge.className = hasRealPets
+                        ? 'text-[10px] font-semibold bg-emerald-100 text-emerald-700 px-2 py-0.5 rounded-full'
+                        : 'text-[10px] font-semibold bg-slate-100 text-slate-500 px-2 py-0.5 rounded-full';
+                }
+            }
+
+            function mapBackendPrescription(rx, idx) {
+                const statusRaw = String(rx.status || '').trim();
+                const refillRaw = String(rx.refillStatus || '').trim();
+                const combined = `${statusRaw} ${refillRaw}`.toLowerCase();
+
+                let bucket = 'Active';
+                let badge = statusRaw || 'Active';
+                let icon = 'fa-tablets';
+                let color = 'bg-amber-50 text-amber-600 border-amber-100';
+                let canRefill = true;
+
+                if (combined.includes('complet') || combined.includes('expired') || combined.includes('discontinu')) {
+                    bucket = 'Completed';
+                    badge = statusRaw || 'Completed';
+                    icon = 'fa-file-medical';
+                    color = 'bg-slate-100 text-slate-500 border-slate-200';
+                    canRefill = false;
+                } else if (combined.includes('request') || combined.includes('pending')) {
+                    bucket = 'Pending';
+                    badge = refillRaw || statusRaw || 'Refill Requested';
+                    icon = 'fa-prescription-bottle';
+                    color = 'bg-blue-50 text-blue-600 border-blue-100';
+                    canRefill = false;
+                } else {
+                    const rem = rx.refillsRemaining;
+                    if (rem !== undefined && rem !== '' && Number(rem) <= 0) {
+                        canRefill = false;
+                    }
+                    icon = 'fa-capsules';
+                    color = 'bg-purple-50 text-brand-teal border-purple-100';
+                }
+
+                const refillsLabel = bucket === 'Pending'
+                    ? (refillRaw || 'Pending Vet Review')
+                    : (rx.refillsRemaining !== undefined && rx.refillsRemaining !== ''
+                        ? `${rx.refillsRemaining} Refill${Number(rx.refillsRemaining) === 1 ? '' : 's'} Remaining`
+                        : (rx.refillsTotal ? `${rx.refillsTotal} Total` : 'Check with Vet'));
+
+                const metaParts = [];
+                if (rx.prescribingVet) metaParts.push(`Prescribed by ${rx.prescribingVet}`);
+                if (rx.prescribedDate) metaParts.push(`Issued: ${formatShortDate(rx.prescribedDate)}`);
+                if (rx.rxId) metaParts.push(`Rx #${rx.rxId}`);
+                if (rx.pharmacyNotes) metaParts.push(rx.pharmacyNotes);
+
+                return {
+                    id: rx.rxId || ('cloud-rx-' + idx),
+                    rxNumber: rx.rxId || '',
+                    petName: String(rx.petName || '').trim(),
+                    status: bucket,
+                    badge,
+                    refills: refillsLabel,
+                    icon,
+                    color,
+                    name: rx.medication || 'Prescription',
+                    dosage: rx.dosageInstructions || 'Follow veterinarian instructions.',
+                    meta: metaParts.join(' • ') || 'Synced from Pearlvets Pharmacy',
+                    canRefill,
+                    isCloud: true
+                };
+            }
+
+            async function loadPrescriptionsFromBackend() {
+                const session = PearlvetsAuth.getSession();
+                if (!session || !session.username) return;
+
+                const syncIcon = document.getElementById('sync-rx-icon');
+                const syncBtn = document.getElementById('sync-rx-btn');
+                if (syncIcon) syncIcon.classList.add('fa-spin');
+                if (syncBtn) syncBtn.disabled = true;
+
+                try {
+                    const res = await postToPortAPI({
+                        action: 'get_user_data',
+                        username: session.username,
+                        passwordHash: session.passwordHash || ''
+                    });
+
+                    const rawPets = Array.isArray(res.pets) ? res.pets : [];
+                    const rawRx = Array.isArray(res.prescriptions) ? res.prescriptions : [];
+                    backendPrescriptions = rawRx.map(mapBackendPrescription);
+
+                    if (rawPets.length > 0) {
+                        hasRealPets = true;
+                        petsState = rawPets.map((p, idx) => {
+                            const sp = String(p.species || '').toLowerCase();
+                            const icon = sp.includes('cat') ? 'fa-cat' : (sp.includes('bird') ? 'fa-dove' : 'fa-dog');
+                            return {
+                                id: p.petId || ('pet-' + idx),
+                                name: p.petName || 'Unnamed Pet',
+                                breed: p.breed || p.species || 'Mixed',
+                                age: p.dateOfBirthAge || 'Age not set',
+                                icon,
+                                microchip: p.microchipId || 'Not recorded',
+                                allergies: p.allergiesConditions || 'None Recorded',
+                                vet: p.primaryVet || 'Pearlvets Team',
+                                dueTitle: 'No Active Refill Due',
+                                dueDesc: 'Your clinic prescriptions will appear here once prescribed by Dr. Chris.',
+                                dueLeft: '—',
+                                dueRx: '',
+                                prescriptions: []
+                            };
+                        });
+                    } else {
+                        hasRealPets = false;
+                        petsState = SAMPLE_PETS.slice();
+                    }
+
+                    if (!petsState.some(p => p.id === activePetId)) {
+                        activePetId = petsState[0].id;
+                    }
+
+                    if (hasRealPets || backendPrescriptions.length > 0) {
+                        const parts = [];
+                        if (hasRealPets) parts.push(`${petsState.length} pet${petsState.length === 1 ? '' : 's'}`);
+                        if (backendPrescriptions.length) parts.push(`${backendPrescriptions.length} prescription${backendPrescriptions.length === 1 ? '' : 's'}`);
+                        updateSyncBanner('live', `Synced with Google Sheets (${parts.join(' • ')}). Refill requests update your prescription queue immediately.`);
+                    } else {
+                        updateSyncBanner('preview');
+                    }
+
+                    renderPets();
+                    renderList();
+                } catch (err) {
+                    console.warn('Prescriptions sync failed:', err);
+                    updateSyncBanner('preview', `Showing sample preview prescriptions (could not reach live sync: ${escapeHtml(err.message || 'network error')}). Click <strong>Sync</strong> to retry.`);
+                } finally {
+                    if (syncIcon) syncIcon.classList.remove('fa-spin');
+                    if (syncBtn) syncBtn.disabled = false;
+                }
+            }
+
             function renderPets() {
                 const listEl = document.getElementById('pet-selector-list');
                 const detailsEl = document.getElementById('pet-quick-details');
-                const pet = SAMPLE_PETS.find(p => p.id === activePetId) || SAMPLE_PETS[0];
+                const pet = petsState.find(p => p.id === activePetId) || petsState[0];
 
-                listEl.innerHTML = SAMPLE_PETS.map(p => {
+                listEl.innerHTML = petsState.map(p => {
                     const sel = p.id === pet.id;
                     return `
-                        <button type="button" data-pet-id="${p.id}" class="w-full p-3.5 rounded-xl border-2 ${sel ? 'border-brand-teal bg-brand-mint' : 'border-slate-200 hover:border-slate-300 bg-white'} flex items-center justify-between cursor-pointer transition text-left">
+                        <button type="button" data-pet-id="${escapeHtml(p.id)}" class="w-full p-3.5 rounded-xl border-2 ${sel ? 'border-brand-teal bg-brand-mint' : 'border-slate-200 hover:border-slate-300 bg-white'} flex items-center justify-between cursor-pointer transition text-left">
                             <div class="flex items-center space-x-3">
                                 <div class="w-10 h-10 rounded-full ${sel ? 'bg-white text-brand-teal shadow-sm' : 'bg-slate-100 text-slate-400'} flex items-center justify-center font-bold">
                                     <i class="fa-solid ${p.icon} text-lg"></i>
@@ -842,15 +1016,37 @@
                     <div class="flex justify-between"><span class="text-slate-400">Primary Vet:</span><span class="font-medium text-slate-700">${escapeHtml(pet.vet)}</span></div>
                 `;
 
-                document.getElementById('summary-due-title').textContent = pet.dueTitle;
-                document.getElementById('summary-due-desc').textContent = pet.dueDesc;
-                document.getElementById('summary-due-left').innerHTML = `Refills Left: <strong>${escapeHtml(pet.dueLeft)}</strong>`;
+                const activeNameLow = String(pet.name || '').trim().toLowerCase();
+                const petCloudRx = backendPrescriptions.filter(rx => {
+                    const rn = String(rx.petName || '').trim().toLowerCase();
+                    return !hasRealPets || !rn || rn === activeNameLow;
+                });
+                const featured = petCloudRx.find(x => x.status === 'Active') || petCloudRx.find(x => x.status === 'Pending');
+                if (featured) {
+                    document.getElementById('summary-due-badge').textContent = featured.status === 'Pending' ? 'Refill Pending' : 'Active Rx';
+                    document.getElementById('summary-due-title').textContent = featured.name;
+                    document.getElementById('summary-due-desc').textContent = featured.dosage;
+                    document.getElementById('summary-due-left').innerHTML = `Status: <strong>${escapeHtml(featured.refills)}</strong>`;
+                    pet.dueTitle = featured.name;
+                    pet.dueRx = featured.rxNumber;
+                } else {
+                    document.getElementById('summary-due-badge').textContent = hasRealPets ? 'All Clear' : 'Refill Due Soon';
+                    document.getElementById('summary-due-title').textContent = pet.dueTitle;
+                    document.getElementById('summary-due-desc').textContent = pet.dueDesc;
+                    document.getElementById('summary-due-left').innerHTML = `Refills Left: <strong>${escapeHtml(pet.dueLeft)}</strong>`;
+                }
             }
 
             function renderList() {
-                const pet = SAMPLE_PETS.find(p => p.id === activePetId) || SAMPLE_PETS[0];
+                const pet = petsState.find(p => p.id === activePetId) || petsState[0];
+                const activeNameLow = String(pet.name || '').trim().toLowerCase();
+                const matchingCloud = backendPrescriptions.filter(rx => {
+                    const rn = String(rx.petName || '').trim().toLowerCase();
+                    return !hasRealPets || !rn || rn === activeNameLow;
+                });
                 const submitted = getSessionRefills();
-                const all = [...submitted, ...pet.prescriptions];
+                const baseList = hasRealPets ? [] : pet.prescriptions;
+                const all = [...matchingCloud, ...submitted, ...baseList];
 
                 const counts = {
                     All: all.length,
@@ -939,6 +1135,8 @@
 
             document.getElementById('rx-search').addEventListener('input', (e) => { searchQuery = e.target.value; renderList(); });
             document.getElementById('export-rx-btn').addEventListener('click', () => window.print());
+            const syncRxBtn = document.getElementById('sync-rx-btn');
+            if (syncRxBtn) syncRxBtn.addEventListener('click', () => loadPrescriptionsFromBackend());
 
             // Modal Helpers
             function showOverlay(overlay, panel) {
@@ -973,7 +1171,7 @@
             document.getElementById('rx-detail-print-btn').addEventListener('click', () => window.print());
             document.getElementById('rx-detail-refill-btn').addEventListener('click', () => {
                 hideOverlay(detailModal, detailPanel);
-                const pet = SAMPLE_PETS.find(p => p.id === activePetId) || SAMPLE_PETS[0];
+                const pet = petsState.find(p => p.id === activePetId) || petsState[0];
                 if (currentDetailRx) openRefillModal(pet.name, currentDetailRx.name, currentDetailRx.rxNumber);
             });
 
@@ -996,7 +1194,7 @@
 
             function openRefillModal(petName = '', medName = '', rxNumber = '') {
                 if (!PearlvetsAuth.getSession()) { openAuthModal('login', true); return; }
-                const pet = SAMPLE_PETS.find(p => p.id === activePetId) || SAMPLE_PETS[0];
+                const pet = petsState.find(p => p.id === activePetId) || petsState[0];
                 document.getElementById('rf-petName').value = petName || pet.name;
                 document.getElementById('rf-medication').value = medName;
                 document.getElementById('rf-rxNumber').value = rxNumber;
@@ -1008,7 +1206,7 @@
             document.getElementById('open-refill-btn').addEventListener('click', () => openRefillModal('', '', ''));
             document.getElementById('banner-refill-btn').addEventListener('click', () => openRefillModal('', '', ''));
             document.getElementById('summary-reorder-btn').addEventListener('click', () => {
-                const pet = SAMPLE_PETS.find(p => p.id === activePetId) || SAMPLE_PETS[0];
+                const pet = petsState.find(p => p.id === activePetId) || petsState[0];
                 openRefillModal(pet.name, pet.dueTitle, pet.dueRx);
             });
             document.getElementById('refill-modal-close').addEventListener('click', () => hideOverlay(refillModal, refillPanel));
@@ -1040,33 +1238,36 @@
 
                 try {
                     const result = await postToPortAPI({
-                        type: 'inquiry',
+                        action: 'request_refill',
                         sourcePage: PEARLVETS_CONFIG.sourcePage,
-                        serviceFocus: 'Prescription Refill Request',
-                        clientName: session.fullName || session.username,
-                        phone: session.phone || '',
-                        email: session.email || '',
+                        rxId: rxNumber,
+                        medication,
                         petName,
-                        appointmentDate: new Date().toISOString().split('T')[0],
+                        deliveryNotes: composedNotes,
                         notes: composedNotes,
                         username: session.username,
                         passwordHash: session.passwordHash || ''
                     });
 
-                    saveSessionRefill({
-                        id: 'rf-' + Date.now(),
-                        status: 'Pending',
-                        badge: 'Refill Requested',
-                        refills: 'Submitted This Session',
-                        icon: 'fa-clock',
-                        color: 'bg-blue-50 text-blue-600 border-blue-100',
-                        name: medication,
-                        dosage: `${fulfillment}${address ? ` • ${address}` : ''}`,
-                        meta: `Pet: ${petName}${rxNumber ? ` • Rx #${rxNumber}` : ''} • Pending Dr. Chris review`,
-                        rxNumber: rxNumber || 'NEW',
-                        canRefill: false
-                    });
-                    renderList();
+                    const matchedCloudRx = rxNumber && backendPrescriptions.some(x => x.rxNumber === rxNumber);
+                    if (matchedCloudRx) {
+                        await loadPrescriptionsFromBackend();
+                    } else {
+                        saveSessionRefill({
+                            id: 'rf-' + Date.now(),
+                            status: 'Pending',
+                            badge: 'Refill Requested',
+                            refills: 'Submitted This Session',
+                            icon: 'fa-clock',
+                            color: 'bg-blue-50 text-blue-600 border-blue-100',
+                            name: medication,
+                            dosage: `${fulfillment}${address ? ` • ${address}` : ''}`,
+                            meta: `Pet: ${petName}${rxNumber ? ` • Rx #${rxNumber}` : ''} • Pending Dr. Chris review`,
+                            rxNumber: rxNumber || 'NEW',
+                            canRefill: false
+                        });
+                        renderList();
+                    }
 
                     const waMsg = encodeURIComponent(
                         `Hello Pearlvets! I just requested a prescription refill:\n• Pet: ${petName}\n• Medication: ${medication}` +
@@ -1197,6 +1398,12 @@
 
             function handleLogout() {
                 PearlvetsAuth.clearSession();
+                petsState = SAMPLE_PETS.slice();
+                backendPrescriptions = [];
+                hasRealPets = false;
+                activePetId = petsState[0].id;
+                updateSyncBanner('preview');
+                renderPets();
                 renderList();
                 syncSessionUI();
                 openAuthModal('login', true);
@@ -1217,6 +1424,7 @@
                     const session = await PearlvetsAuth.login(data.get('username'), data.get('password'));
                     loginForm.reset();
                     syncSessionUI();
+                    loadPrescriptionsFromBackend();
                     loginStatus.textContent = `Welcome, ${session.fullName || session.username}! Credentials matched for this tab.`;
                     loginStatus.className = 'rounded-xl p-3 text-xs font-medium bg-emerald-50 text-emerald-700 border border-emerald-200';
                     setTimeout(closeAuthModal, 700);
@@ -1246,6 +1454,7 @@
                     });
                     registerForm.reset();
                     syncSessionUI();
+                    loadPrescriptionsFromBackend();
                     registerStatus.textContent = `Welcome, ${session.fullName || session.username}! Account created for this tab.`;
                     registerStatus.className = 'rounded-xl p-3 text-xs font-medium bg-emerald-50 text-emerald-700 border border-emerald-200';
                     setTimeout(closeAuthModal, 700);
@@ -1269,6 +1478,7 @@
             function enforcePageAccess() {
                 syncSessionUI();
                 if (!PearlvetsAuth.getSession()) openAuthModal('login', true);
+                else loadPrescriptionsFromBackend();
             }
 
             renderPets();

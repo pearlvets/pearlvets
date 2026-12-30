@@ -202,9 +202,9 @@
                             <i class="fa-solid fa-circle-info text-sm"></i>
                         </div>
                         <div class="text-xs leading-relaxed">
-                            <p class="font-bold text-slate-900">Sample Preview &amp; Session-Synced Pet Profiles</p>
-                            <p class="text-slate-600 mt-0.5">
-                                Preloaded profiles (<strong>Luna</strong>, <strong>Buddy</strong>, <strong>Max</strong>) are sample previews. New pets and edits are saved for this browser tab session and can be sent straight to Pearlvets via <strong>General Inquiries</strong>.
+                            <p id="pets-sync-title" class="font-bold text-slate-900">Sample Preview &amp; Live-Synced Pet Profiles</p>
+                            <p id="pets-sync-subtitle" class="text-slate-600 mt-0.5">
+                                Preloaded profiles (<strong>Luna</strong>, <strong>Buddy</strong>, <strong>Max</strong>) are sample previews until you add your first real pet. All new pets, edits, and removals sync live with the <strong>Pets</strong> tab in Google Sheets.
                             </p>
                         </div>
                     </div>
@@ -238,6 +238,11 @@
                         <button type="button" onclick="openManagePetsModal()" class="bg-slate-100 hover:bg-slate-200 text-slate-700 font-medium text-xs px-3.5 py-2 rounded-xl transition flex items-center gap-1.5 cursor-pointer">
                             <i class="fa-solid fa-sliders text-slate-500 text-xs"></i>
                             <span>Manage</span>
+                        </button>
+
+                        <button id="refresh-pets-btn" type="button" class="bg-white hover:bg-slate-50 text-slate-600 border border-slate-200 font-medium text-xs px-3 py-2 rounded-xl transition flex items-center gap-1.5 cursor-pointer" title="Sync pets from Pearlvets">
+                            <i class="fa-solid fa-rotate text-xs"></i>
+                            <span>Sync</span>
                         </button>
                     </div>
                 </div>
@@ -1246,7 +1251,7 @@
                                         <i class="fa-solid fa-id-card text-amber-500"></i>
                                         <span>Rabies Tag: <strong>${escapeHtml(pet.rabiesTag || 'Pending')}</strong></span>
                                     </span>
-                                    ${pet.sessionAdded ? `<span class="bg-emerald-50 text-emerald-700 border border-emerald-200 text-[11px] font-semibold px-2.5 py-1 rounded-lg">Added This Session</span>` : `<span class="bg-purple-50 text-brand-teal border border-purple-200 text-[11px] font-semibold px-2.5 py-1 rounded-lg">Sample Preview</span>`}
+                                    ${pet.sessionAdded ? `<span class="bg-emerald-50 text-emerald-700 border border-emerald-200 text-[11px] font-semibold px-2.5 py-1 rounded-lg">Synced</span>` : `<span class="bg-purple-50 text-brand-teal border border-purple-200 text-[11px] font-semibold px-2.5 py-1 rounded-lg">Sample Preview</span>`}
                                 </div>
                             </div>
                         </div>
@@ -1499,7 +1504,20 @@
                     const id = btn.getAttribute('data-manage-remove');
                     const target = pets.find(p => p.id === id);
                     if (!target) return;
-                    if (confirm(`Remove ${target.name} from this session's active pets list?`)) {
+                    if (confirm(`Remove ${target.name} from your active pets list?`)) {
+                        const isCloud = String(id).startsWith('PET-') || target.cloudSynced;
+                        if (isCloud) {
+                            const sess = PearlvetsAuth.getSession();
+                            if (sess) {
+                                postToPortAPI({
+                                    action: 'delete_pet',
+                                    sourcePage: 'petpov.html',
+                                    username: sess.username,
+                                    passwordHash: sess.passwordHash || '',
+                                    petId: id
+                                }).catch(() => {});
+                            }
+                        }
                         pets = pets.filter(p => p.id !== id);
                         savePets(pets);
                         if (activePetId === id) {
@@ -1568,7 +1586,7 @@
             document.getElementById('edit-pet-status').value = pet.healthStatus || 'Healthy';
             document.getElementById('edit-pet-allergy').value = pet.allergyTitle || '';
             document.getElementById('edit-pet-diet').value = pet.dietNotes || '';
-            document.getElementById('edit-pet-sync').checked = false;
+            document.getElementById('edit-pet-sync').checked = true;
             document.getElementById('edit-pet-feedback').className = 'hidden rounded-xl p-3 text-xs font-medium';
             openModal('edit-pet-modal');
         }
@@ -1690,20 +1708,27 @@
                                 diet ? `Diet/Notes: ${diet}` : ''
                             ].filter(Boolean).join(' | ');
 
-                            await postToPortAPI({
-                                type: 'inquiry',
+                            const addRes = await postToPortAPI({
+                                action: 'add_pet',
                                 sourcePage: 'petpov.html',
-                                serviceFocus: 'Pet Profile Registration',
-                                clientName: session.fullName || session.username || '',
-                                email: session.email || '',
-                                phone: session.phone || '',
                                 username: session.username || '',
                                 passwordHash: session.passwordHash || '',
-                                petName: name,
-                                petSpecies: `${species} - ${breed}`,
-                                appointmentDate: new Date().toISOString().slice(0, 10),
-                                notes
+                                name,
+                                species,
+                                breed,
+                                gender,
+                                dob,
+                                weightKg: weightKg || '',
+                                color,
+                                microchip,
+                                allergyTitle: allergy.toLowerCase() === 'none' ? '' : allergy,
+                                allergyNotes: allergy && allergy.toLowerCase() !== 'none' ? 'Reported by owner during registration.' : '',
+                                dietNotes: diet
                             });
+                            if (addRes && addRes.petId) {
+                                newPet.id = addRes.petId;
+                                newPet.cloudSynced = true;
+                            }
 
                             submissions.unshift({
                                 petName: name,
@@ -1778,20 +1803,44 @@
                                 pet.dietNotes ? `Diet: ${pet.dietNotes}` : ''
                             ].filter(Boolean).join(' | ');
 
-                            await postToPortAPI({
-                                type: 'inquiry',
-                                sourcePage: 'petpov.html',
-                                serviceFocus: 'Pet Profile Update',
-                                clientName: session.fullName || session.username || '',
-                                email: session.email || '',
-                                phone: session.phone || '',
-                                username: session.username || '',
-                                passwordHash: session.passwordHash || '',
-                                petName: pet.name,
-                                petSpecies: `${pet.species} - ${pet.breed}`,
-                                appointmentDate: new Date().toISOString().slice(0, 10),
-                                notes
-                            });
+                            const isCloudPet = String(pet.id || '').startsWith('PET-') || pet.cloudSynced;
+                            if (isCloudPet) {
+                                await postToPortAPI({
+                                    action: 'update_pet',
+                                    sourcePage: 'petpov.html',
+                                    username: session.username || '',
+                                    passwordHash: session.passwordHash || '',
+                                    petId: pet.id,
+                                    name: pet.name,
+                                    weightKg: pet.weightKg || '',
+                                    microchip: pet.microchip || '',
+                                    healthStatus: pet.healthStatus || 'Healthy',
+                                    allergyTitle: pet.allergyTitle || '',
+                                    dietNotes: pet.dietNotes || ''
+                                });
+                            } else {
+                                const addRes = await postToPortAPI({
+                                    action: 'add_pet',
+                                    sourcePage: 'petpov.html',
+                                    username: session.username || '',
+                                    passwordHash: session.passwordHash || '',
+                                    name: pet.name,
+                                    species: pet.species,
+                                    breed: pet.breed,
+                                    gender: pet.gender,
+                                    dob: pet.dob || '',
+                                    weightKg: pet.weightKg || '',
+                                    color: pet.color || '',
+                                    microchip: pet.microchip || '',
+                                    healthStatus: pet.healthStatus || 'Healthy',
+                                    allergyTitle: pet.allergyTitle || '',
+                                    dietNotes: pet.dietNotes || ''
+                                });
+                                if (addRes && addRes.petId) {
+                                    pet.id = addRes.petId;
+                                    pet.cloudSynced = true;
+                                }
+                            }
 
                             submissions.unshift({
                                 petName: pet.name,
@@ -1972,6 +2021,7 @@
                         syncSessionUI();
                         loginStatus.textContent = `Welcome, ${session.fullName || session.username}!`;
                         loginStatus.className = 'rounded-xl p-3 text-xs font-medium bg-emerald-50 text-emerald-700 border border-emerald-200';
+                        loadPetsFromBackend();
                         setTimeout(closeAuthModal, 600);
                     } catch (err) {
                         loginStatus.textContent = err.message || 'Invalid username or password.';
@@ -2033,10 +2083,75 @@
                 }
             });
 
+            async function loadPetsFromBackend() {
+                const session = PearlvetsAuth.getSession();
+                if (!session) return;
+                const titleEl = document.getElementById('pets-sync-title');
+                const subEl = document.getElementById('pets-sync-subtitle');
+                try {
+                    const res = await postToPortAPI({
+                        action: 'get_pets',
+                        sourcePage: 'petpov.html',
+                        username: session.username,
+                        passwordHash: session.passwordHash || ''
+                    });
+                    const cloudPets = Array.isArray(res.pets) ? res.pets : [];
+                    if (cloudPets.length > 0) {
+                        pets = cloudPets.map(p => ({
+                            id: p.petId || ('pet_' + Math.random().toString(36).slice(2)),
+                            name: p.petName || 'Pet',
+                            species: p.species || 'Canine (Dog)',
+                            icon: speciesIcon(p.species),
+                            breed: p.breed || '',
+                            dob: p.dateOfBirth || '',
+                            ageLabel: formatAgeFromDob(p.dateOfBirth),
+                            gender: p.gender || 'Unknown',
+                            color: p.color || '',
+                            healthStatus: p.healthStatus || 'Healthy',
+                            weightKg: p.weightKg || '',
+                            weightNote: p.weightKg ? 'Synced from Pearlvets' : 'Update anytime',
+                            microchip: p.microchipId || '',
+                            chipRegistry: p.microchipId ? 'Pearlvets Registry' : 'Not recorded',
+                            rabiesTag: p.rabiesTag || 'Pending',
+                            nextVaccineDate: 'View Vaccines',
+                            nextVaccineName: 'vapov.html',
+                            activeMedsCount: 'View Rx',
+                            activeMedsNote: 'prepov.html',
+                            primaryVet: p.primaryVet || 'Dr. Christopher Ngumu',
+                            allergyTitle: p.allergyTitle || '',
+                            allergyNotes: p.allergyNotes || '',
+                            conditionTitle: p.conditionTitle || 'Pet Profile',
+                            conditionNotes: p.conditionNotes || '',
+                            dietTitle: p.dietTitle || 'Dietary Notes',
+                            dietNotes: p.dietNotes || '',
+                            photo: p.photoUrl || '',
+                            cloudSynced: true,
+                            sessionAdded: true,
+                            activities: [],
+                            docs: []
+                        }));
+                        savePets(pets);
+                        if (!pets.some(p => p.id === activePetId)) {
+                            activePetId = pets[0].id;
+                        }
+                        if (titleEl) titleEl.textContent = 'Live Sync Active — Connected to Google Sheets';
+                        if (subEl) subEl.innerHTML = `Showing <strong>${pets.length}</strong> live pet profile${pets.length === 1 ? '' : 's'} synced from your Pearlvets account.`;
+                        renderAll();
+                    }
+                } catch (_) {
+                    // Keep existing session/sample view gracefully if offline
+                }
+            }
+
+            const refreshPetsBtn = document.getElementById('refresh-pets-btn');
+            if (refreshPetsBtn) refreshPetsBtn.addEventListener('click', loadPetsFromBackend);
+
             function enforcePageAccess() {
                 syncSessionUI();
                 if (!PearlvetsAuth.getSession()) {
                     openAuthModal('login', true);
+                } else {
+                    loadPetsFromBackend();
                 }
             }
 

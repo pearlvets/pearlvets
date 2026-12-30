@@ -236,7 +236,7 @@
                     <div class="w-8 h-8 rounded-lg bg-brand-mint text-brand-teal flex items-center justify-center shrink-0 text-xs font-bold">3</div>
                     <div>
                         <p class="text-xs font-bold text-slate-800">Join via Meet Link</p>
-                        <p class="text-[11px] text-slate-500 mt-0.5">Add to Google Calendar or receive our link by email.</p>
+                        <p class="text-[11px] text-slate-500 mt-0.5">A unique Google Meet link is auto-scheduled and emailed to you.</p>
                     </div>
                 </div>
             </div>
@@ -375,13 +375,14 @@
                                     <option value="3:30 PM - 3:50 PM" data-start="1530" data-end="1550">3:30 PM - 3:50 PM</option>
                                     <option value="5:00 PM - 5:20 PM" data-start="1700" data-end="1720">5:00 PM - 5:20 PM</option>
                                 </select>
+                                <p id="slot-availability-msg" class="text-[11px] text-slate-400 mt-1 hidden"></p>
                             </div>
                         </div>
 
                         <!-- Optional Google Meet Link Provided by Client -->
                         <div id="meet-link-wrapper">
                             <label for="meetLink" class="block text-xs font-semibold text-slate-700 mb-1.5">
-                                Your Google Meet Link <span class="text-slate-400 font-normal">(Optional — leave blank if you'd like us to send one)</span>
+                                Custom Google Meet Link <span class="text-slate-400 font-normal">(Optional — leave blank to auto-generate one via Google Calendar)</span>
                             </label>
                             <div class="relative">
                                 <input id="meetLink" name="meetLink" type="url" placeholder="https://meet.google.com/xxx-xxxx-xxx" class="input-field pr-10">
@@ -423,6 +424,28 @@
                     </div>
 
                 </form>
+            </div>
+
+            <!-- My Scheduled Virtual Consultations (Live Sync from Backend v2.0) -->
+            <div class="custom-card p-6 sm:p-8 space-y-4">
+                <div class="flex items-center justify-between gap-3 flex-wrap pb-3 border-b border-slate-100">
+                    <div class="flex items-center gap-3">
+                        <div class="w-10 h-10 rounded-xl bg-brand-mint text-brand-teal flex items-center justify-center shrink-0">
+                            <i class="fa-regular fa-calendar-days text-base"></i>
+                        </div>
+                        <div>
+                            <h2 class="text-base sm:text-lg font-bold text-slate-900">My Scheduled Virtual Consultations</h2>
+                            <p class="text-xs text-slate-500">Live from Pearlvets Google Calendar &amp; spreadsheet</p>
+                        </div>
+                    </div>
+                    <button id="refresh-consults-btn" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold transition cursor-pointer">
+                        <i class="fa-solid fa-rotate text-[11px]"></i>
+                        <span>Refresh</span>
+                    </button>
+                </div>
+                <div id="my-consults-list" class="space-y-3 text-sm text-slate-500">
+                    <p class="text-xs text-slate-400 py-3">Sign in to view your upcoming virtual consultations and Google Meet links.</p>
+                </div>
             </div>
 
             <!-- Urgent / Direct Hotline Notice -->
@@ -931,10 +954,60 @@
                 }
             });
 
-            // Min date = today
+            // Min date = today + live Google Calendar slot availability
             const dateInput = document.getElementById('appointmentDate');
+            const timeSelectGlobal = document.getElementById('appointmentTime');
+            const slotMsgEl = document.getElementById('slot-availability-msg');
+
+            async function refreshSlotAvailability(dateStr) {
+                if (!dateStr || !timeSelectGlobal) return;
+                // Reset all options first
+                Array.from(timeSelectGlobal.options).forEach(opt => {
+                    if (!opt.value) return;
+                    opt.disabled = false;
+                    opt.textContent = opt.value;
+                });
+                if (slotMsgEl) {
+                    slotMsgEl.className = 'text-[11px] text-slate-400 mt-1';
+                    slotMsgEl.innerHTML = '<i class="fa-solid fa-spinner fa-spin mr-1"></i>Checking live calendar availability...';
+                }
+                try {
+                    const url = `${PEARLVETS_CONFIG.apiUrl}?action=availability&date=${encodeURIComponent(dateStr)}`;
+                    const resp = await fetch(url);
+                    const data = await resp.json();
+                    if (data && data.status === 'success' && Array.isArray(data.busy)) {
+                        let bookedCount = 0;
+                        Array.from(timeSelectGlobal.options).forEach(opt => {
+                            const s = opt.getAttribute('data-start');
+                            const e = opt.getAttribute('data-end');
+                            if (!s || !e) return;
+                            const sHHMM = `${s.slice(0,2)}:${s.slice(2,4)}`;
+                            const eHHMM = `${e.slice(0,2)}:${e.slice(2,4)}`;
+                            const overlaps = data.busy.some(b => !(eHHMM <= b.start || sHHMM >= b.end));
+                            if (overlaps) {
+                                opt.disabled = true;
+                                opt.textContent = `${opt.value} (Booked)`;
+                                if (timeSelectGlobal.value === opt.value) timeSelectGlobal.value = '';
+                                bookedCount++;
+                            }
+                        });
+                        if (slotMsgEl) {
+                            slotMsgEl.className = 'text-[11px] text-emerald-700 mt-1';
+                            slotMsgEl.textContent = bookedCount > 0
+                                ? `Live availability updated — ${bookedCount} slot${bookedCount === 1 ? '' : 's'} already booked.`
+                                : 'All time slots appear open for this date (EAT).';
+                        }
+                    } else if (slotMsgEl) {
+                        slotMsgEl.className = 'hidden';
+                    }
+                } catch (_) {
+                    if (slotMsgEl) slotMsgEl.className = 'hidden';
+                }
+            }
+
             if (dateInput) {
                 dateInput.min = new Date().toISOString().split('T')[0];
+                dateInput.addEventListener('change', () => refreshSlotAvailability(dateInput.value));
             }
 
             // Species radio sync
@@ -1325,6 +1398,8 @@
                         petSpecies,
                         appointmentDate,
                         appointmentTime,
+                        scheduleMeet: platform === 'Google Meet',
+                        addMeet: platform === 'Google Meet',
                         notes: composedNotes,
                         username: session.username,
                         passwordHash: session.passwordHash || ''
@@ -1336,25 +1411,21 @@
 
                     try {
                         const result = await postToPortAPI(payload);
-
-                        const calStart = selectedSlot?.getAttribute('data-start') || '1000';
-                        const calEnd = selectedSlot?.getAttribute('data-end') || '1020';
-                        const calTitle = `Pearlvets Virtual Consult: ${petName} (${topic})`;
-                        const calDetails = [
-                            `Client: ${clientName} (${phone})`,
-                            `Pet: ${petName}${petSpecies ? ` (${petSpecies})` : ''}`,
-                            `Topic: ${topic}`,
-                            `Platform: ${platform}`,
-                            meetLink ? `Meet Link: ${meetLink}` : 'Tip: Click "Add Google Meet video conferencing" before saving this invite.',
-                            `Notes: ${description}`
-                        ].join('\n');
-                        const calendarUrl = buildGoogleCalendarUrl({
-                            title: calTitle,
+                        const finalMeetUrl = result.meetUrl || meetLink || '';
+                        const finalCalendarUrl = result.calendarLink || buildGoogleCalendarUrl({
+                            title: `Pearlvets Virtual Consult: ${petName} (${topic})`,
                             dateStr: appointmentDate,
-                            startHHMM: calStart,
-                            endHHMM: calEnd,
-                            details: calDetails,
-                            meetLink
+                            startHHMM: selectedSlot?.getAttribute('data-start') || '1000',
+                            endHHMM: selectedSlot?.getAttribute('data-end') || '1020',
+                            details: [
+                                `Client: ${clientName} (${phone})`,
+                                `Pet: ${petName}${petSpecies ? ` (${petSpecies})` : ''}`,
+                                `Topic: ${topic}`,
+                                `Platform: ${platform}`,
+                                finalMeetUrl ? `Meet Link: ${finalMeetUrl}` : 'Tip: Click "Add Google Meet video conferencing" before saving this invite.',
+                                `Notes: ${description}`
+                            ].join('\n'),
+                            meetLink: finalMeetUrl
                         });
 
                         const waMsg = encodeURIComponent(
@@ -1364,7 +1435,7 @@
                             `• Topic: ${topic}\n` +
                             `• When: ${appointmentDate}, ${appointmentTime} (EAT)\n` +
                             `• Platform: ${platform}` +
-                            (meetLink ? `\n• Meet Link: ${meetLink}` : '') +
+                            (finalMeetUrl ? `\n• Meet Link: ${finalMeetUrl}` : '') +
                             (fileSummary ? `\n(Sending pet photos/videos next!)` : '')
                         );
                         const waUrl = `https://wa.me/${PEARLVETS_CONFIG.clinicWhatsApp}?text=${waMsg}`;
@@ -1375,19 +1446,27 @@
                                     <i class="fa-solid fa-circle-check text-emerald-600 mt-0.5 text-base"></i>
                                     <div>
                                         <p class="font-bold text-emerald-900">Virtual consultation scheduled!</p>
-                                        <p class="text-xs text-emerald-800 mt-0.5">${escapeHtml(result.message || 'Saved successfully.')} A confirmation receipt has been sent to <strong>${escapeHtml(email)}</strong>.</p>
+                                        <p class="text-xs text-emerald-800 mt-0.5">${escapeHtml(result.message || 'Saved successfully.')} A confirmation receipt${finalMeetUrl ? ' with your Google Meet link' : ''} has been sent to <strong>${escapeHtml(email)}</strong>.</p>
                                     </div>
                                 </div>
+                                ${finalMeetUrl ? `
+                                <div class="rounded-xl bg-white border border-emerald-200 px-3.5 py-2.5 flex items-center justify-between gap-2 text-xs">
+                                    <div class="truncate">
+                                        <span class="font-bold text-emerald-800 mr-1"><i class="fa-solid fa-video mr-1"></i>Google Meet:</span>
+                                        <a href="${escapeHtml(finalMeetUrl)}" target="_blank" rel="noopener" class="text-brand-teal font-semibold hover:underline">${escapeHtml(finalMeetUrl)}</a>
+                                    </div>
+                                    <button type="button" onclick="navigator.clipboard?.writeText('${escapeHtml(finalMeetUrl)}'); this.textContent='Copied!';" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold shrink-0 cursor-pointer">Copy</button>
+                                </div>` : ''}
                                 <div class="flex flex-wrap gap-2 pt-1">
-                                    <a href="${calendarUrl}" target="_blank" rel="noopener" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-brand-teal hover:bg-brand-tealDark text-white text-xs font-semibold shadow-sm transition">
-                                        <i class="fa-regular fa-calendar-plus"></i>
-                                        <span>${platform === 'Google Meet' ? 'Add to Google Calendar + Meet' : 'Add to Google Calendar'}</span>
-                                    </a>
-                                    ${meetLink ? `
-                                    <a href="${escapeHtml(meetLink)}" target="_blank" rel="noopener" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white border border-emerald-300 text-emerald-800 hover:bg-emerald-100 text-xs font-semibold transition">
+                                    ${finalMeetUrl ? `
+                                    <a href="${escapeHtml(finalMeetUrl)}" target="_blank" rel="noopener" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-brand-teal hover:bg-brand-tealDark text-white text-xs font-semibold shadow-sm transition">
                                         <i class="fa-solid fa-video"></i>
-                                        <span>Open Meet Link</span>
+                                        <span>Join Google Meet</span>
                                     </a>` : ''}
+                                    <a href="${escapeHtml(finalCalendarUrl)}" target="_blank" rel="noopener" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white border border-emerald-300 text-emerald-800 hover:bg-emerald-100 text-xs font-semibold transition">
+                                        <i class="fa-regular fa-calendar-plus"></i>
+                                        <span>${result.calendarLink ? 'View Calendar Event' : 'Add to Google Calendar'}</span>
+                                    </a>
                                     <a href="${waUrl}" target="_blank" rel="noopener" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold shadow-sm transition">
                                         <i class="fa-brands fa-whatsapp text-sm"></i>
                                         <span>${fileSummary ? 'Send Photos / Confirm on WhatsApp' : 'Confirm on WhatsApp'}</span>
@@ -1403,6 +1482,7 @@
                         renderSelectedFiles();
                         syncPlatformUI();
                         syncSessionAndAutofill();
+                        loadMyConsultations();
                     } catch (err) {
                         consultStatus.innerHTML = `
                             <div class="flex items-start gap-2.5">
@@ -1421,10 +1501,107 @@
                 });
             }
 
+            // Live sync: My Scheduled Virtual Consultations (`get_my_appointments`)
+            const myConsultsList = document.getElementById('my-consults-list');
+            const refreshConsultsBtn = document.getElementById('refresh-consults-btn');
+
+            async function loadMyConsultations() {
+                const session = PearlvetsAuth.getSession();
+                if (!myConsultsList) return;
+                if (!session) {
+                    myConsultsList.innerHTML = '<p class="text-xs text-slate-400 py-2">Sign in to view your upcoming virtual consultations.</p>';
+                    return;
+                }
+                myConsultsList.innerHTML = '<p class="text-xs text-slate-400 py-2"><i class="fa-solid fa-spinner fa-spin mr-1.5"></i>Loading your virtual consultations...</p>';
+                try {
+                    const res = await postToPortAPI({
+                        action: 'get_my_appointments',
+                        username: session.username,
+                        passwordHash: session.passwordHash || ''
+                    });
+                    const consults = (res.appointments || []).filter(a => a.tabKey === 'consultations');
+                    if (!consults.length) {
+                        myConsultsList.innerHTML = '<p class="text-xs text-slate-400 py-3">No virtual consultations booked under your account yet. Schedule one above to auto-generate a Google Meet link!</p>';
+                        return;
+                    }
+                    myConsultsList.innerHTML = consults.slice(0, 8).map(c => {
+                        const status = String(c.status || 'Pending');
+                        const isCancelled = status.toLowerCase() === 'cancelled';
+                        const badgeClass = isCancelled
+                            ? 'bg-rose-50 text-rose-700 border-rose-200'
+                            : (status.toLowerCase() === 'scheduled' ? 'bg-emerald-50 text-emerald-700 border-emerald-200' : 'bg-amber-50 text-amber-700 border-amber-200');
+                        const meetUrl = c.googleMeetUrl || '';
+                        const calUrl = c.calendarLink || '';
+                        const evId = c.calendarEventId || '';
+                        return `
+                            <div class="rounded-2xl border border-slate-100 bg-slate-50/70 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                                <div class="min-w-0 space-y-1">
+                                    <div class="flex items-center gap-2 flex-wrap">
+                                        <p class="font-bold text-slate-900 text-sm">${escapeHtml(c.petNameSpecies || 'Pet Consultation')}</p>
+                                        <span class="text-[10px] font-bold px-2 py-0.5 rounded-full border ${badgeClass}">${escapeHtml(status)}</span>
+                                    </div>
+                                    <p class="text-xs text-slate-600"><i class="fa-regular fa-clock mr-1 text-brand-teal"></i>${escapeHtml(c.appointmentDateTime || 'Time TBD')}</p>
+                                    ${c.symptomsNotes ? `<p class="text-[11px] text-slate-500 line-clamp-1">${escapeHtml(c.symptomsNotes)}</p>` : ''}
+                                </div>
+                                <div class="flex flex-wrap items-center gap-2 shrink-0">
+                                    ${(meetUrl && !isCancelled) ? `
+                                        <a href="${escapeHtml(meetUrl)}" target="_blank" rel="noopener" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-brand-teal hover:bg-brand-tealDark text-white text-xs font-semibold shadow-sm transition">
+                                            <i class="fa-solid fa-video text-[11px]"></i>
+                                            <span>Join Meet</span>
+                                        </a>` : ''}
+                                    ${calUrl ? `
+                                        <a href="${escapeHtml(calUrl)}" target="_blank" rel="noopener" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white border border-slate-200 text-slate-700 hover:bg-slate-100 text-xs font-semibold transition">
+                                            <i class="fa-regular fa-calendar text-[11px]"></i>
+                                            <span>Calendar</span>
+                                        </a>` : ''}
+                                    ${(!isCancelled) ? `
+                                        <button type="button" data-cancel-row="${c.rowNumber || ''}" data-cancel-event="${escapeHtml(evId)}" class="px-3 py-1.5 rounded-xl bg-white border border-rose-200 text-rose-600 hover:bg-rose-50 text-xs font-semibold transition cursor-pointer">
+                                            Cancel
+                                        </button>` : ''}
+                                </div>
+                            </div>`;
+                    }).join('');
+
+                    myConsultsList.querySelectorAll('[data-cancel-row]').forEach(btnEl => {
+                        btnEl.addEventListener('click', async () => {
+                            if (!confirm('Cancel this virtual consultation and remove its calendar invite?')) return;
+                            const sess = PearlvetsAuth.getSession();
+                            if (!sess) return;
+                            btnEl.disabled = true;
+                            btnEl.textContent = 'Cancelling...';
+                            try {
+                                await postToPortAPI({
+                                    action: 'cancel_appointment',
+                                    tabKey: 'consultations',
+                                    rowNumber: Number(btnEl.getAttribute('data-cancel-row')) || 0,
+                                    calendarEventId: btnEl.getAttribute('data-cancel-event') || '',
+                                    username: sess.username,
+                                    passwordHash: sess.passwordHash || ''
+                                });
+                                loadMyConsultations();
+                                if (dateInput && dateInput.value) refreshSlotAvailability(dateInput.value);
+                            } catch (err) {
+                                alert(err.message || 'Could not cancel appointment.');
+                                btnEl.disabled = false;
+                                btnEl.textContent = 'Cancel';
+                            }
+                        });
+                    });
+                } catch (err) {
+                    myConsultsList.innerHTML = `<p class="text-xs text-rose-600 py-2">Could not load consultations yet: ${escapeHtml(err.message || 'Check backend v2.0 deployment.')}</p>`;
+                }
+            }
+
+            if (refreshConsultsBtn) {
+                refreshConsultsBtn.addEventListener('click', loadMyConsultations);
+            }
+
             function enforcePageAccess() {
                 syncSessionAndAutofill();
                 if (!PearlvetsAuth.getSession()) {
                     openAuthModal('login', true);
+                } else {
+                    loadMyConsultations();
                 }
             }
 

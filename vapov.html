@@ -214,6 +214,10 @@
                     </div>
 
                     <div class="flex flex-wrap items-center gap-2.5 no-print">
+                        <button id="sync-vax-btn" type="button" class="bg-white border border-slate-200 text-slate-700 hover:bg-slate-50 font-medium text-sm px-4 py-2.5 rounded-xl transition shadow-sm flex items-center space-x-2 cursor-pointer">
+                            <i id="sync-vax-icon" class="fa-solid fa-rotate text-brand-teal"></i>
+                            <span>Sync</span>
+                        </button>
                         <button id="print-cert-btn" type="button" class="bg-white border border-slate-200 text-slate-700 hover:bg-slate-50 font-medium text-sm px-4 py-2.5 rounded-xl transition shadow-sm flex items-center space-x-2 cursor-pointer">
                             <i class="fa-solid fa-certificate text-slate-500"></i>
                             <span>Download / Print Cert</span>
@@ -226,10 +230,10 @@
                 </div>
 
                 <!-- Sample Preview & Live Sync Banner -->
-                <div class="rounded-2xl bg-purple-50/80 border border-purple-200 px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs text-purple-900 no-print">
+                <div id="sync-notice-banner" class="rounded-2xl bg-purple-50/80 border border-purple-200 px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs text-purple-900 no-print">
                     <div class="flex items-start sm:items-center gap-2.5">
-                        <i class="fa-solid fa-circle-info text-brand-teal mt-0.5 sm:mt-0 shrink-0"></i>
-                        <span><strong>Sample preview:</strong> Displaying example immunization records while live spreadsheet read sync is pending. New bookings submitted through <strong>Schedule Vaccine</strong> go directly to our <strong>Preventive Care</strong> team.</span>
+                        <i id="sync-notice-icon" class="fa-solid fa-circle-info text-brand-teal mt-0.5 sm:mt-0 shrink-0"></i>
+                        <span id="sync-notice-text"><strong>Sample preview:</strong> Displaying example immunization records until your live vaccine or Preventive Care entries are logged. New bookings submitted through <strong>Schedule Vaccine</strong> sync straight to Google Sheets.</span>
                     </div>
                     <span id="signed-in-pill" class="hidden inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white text-emerald-700 border border-emerald-200 font-semibold whitespace-nowrap shrink-0">
                         <i class="fa-solid fa-circle-check"></i>
@@ -993,7 +997,10 @@
         }
 
         document.addEventListener('DOMContentLoaded', () => {
-            let activePetId = 'buddy';
+            let petsState = PET_PROFILES.slice();
+            let backendVaccines = [];
+            let hasRealPets = false;
+            let activePetId = petsState[0].id;
             let activeFilter = 'All';
             let searchQuery = '';
 
@@ -1011,19 +1018,177 @@
                 menuIcon.classList.toggle('fa-xmark', !menu.classList.contains('hidden'));
             });
 
+            function formatShortDate(val) {
+                if (!val) return '';
+                const d = new Date(val);
+                if (isNaN(d.getTime())) return String(val);
+                return d.toLocaleDateString('en-US', { month: 'short', day: '2-digit', year: 'numeric' });
+            }
+
+            function updateSyncBanner(state, message) {
+                const banner = document.getElementById('sync-notice-banner');
+                const iconEl = document.getElementById('sync-notice-icon');
+                const textEl = document.getElementById('sync-notice-text');
+                if (!banner || !iconEl || !textEl) return;
+
+                if (state === 'live') {
+                    banner.className = 'rounded-2xl bg-emerald-50 border border-emerald-200 px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs text-emerald-900 no-print';
+                    iconEl.className = 'fa-solid fa-circle-check text-emerald-600 mt-0.5 sm:mt-0 shrink-0';
+                    textEl.innerHTML = message || 'Synced with your <strong>live Pearlvets Vaccinations & Preventive Care sheets</strong>.';
+                } else {
+                    banner.className = 'rounded-2xl bg-purple-50/80 border border-purple-200 px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs text-purple-900 no-print';
+                    iconEl.className = 'fa-solid fa-circle-info text-brand-teal mt-0.5 sm:mt-0 shrink-0';
+                    textEl.innerHTML = message || '<strong>Sample preview:</strong> Displaying example immunization records until your live vaccine or Preventive Care entries are logged. New bookings submitted through <strong>Schedule Vaccine</strong> sync straight to Google Sheets.';
+                }
+            }
+
+            function inferVaxCategory(name) {
+                const n = String(name || '').toLowerCase();
+                if (n.includes('rabies') || n.includes('dhpp') || n.includes('fvrcp') || n.includes('core') || n.includes('distemper') || n.includes('parvo')) return 'Core';
+                return 'Non-Core';
+            }
+
+            async function loadVaccinationsFromBackend() {
+                const session = PearlvetsAuth.getSession();
+                if (!session || !session.username) return;
+
+                const syncIcon = document.getElementById('sync-vax-icon');
+                const syncBtn = document.getElementById('sync-vax-btn');
+                if (syncIcon) syncIcon.classList.add('fa-spin');
+                if (syncBtn) syncBtn.disabled = true;
+
+                try {
+                    const creds = { username: session.username, passwordHash: session.passwordHash || '' };
+                    const [petsRes, vaxRes] = await Promise.all([
+                        postToPortAPI(Object.assign({ action: 'get_pets' }, creds)),
+                        postToPortAPI(Object.assign({ action: 'get_vaccinations' }, creds))
+                    ]);
+
+                    const rawPets = Array.isArray(petsRes.pets) ? petsRes.pets : [];
+                    const rawVax = Array.isArray(vaxRes.vaccinations) ? vaxRes.vaccinations : [];
+                    const rawReqs = Array.isArray(vaxRes.requests) ? vaxRes.requests : [];
+
+                    const mappedVax = rawVax.map((v, idx) => {
+                        const title = v.vaccineName || 'Vaccination';
+                        const statusRaw = String(v.status || 'Active').trim();
+                        const isDue = statusRaw.toLowerCase().includes('due') || statusRaw.toLowerCase().includes('overdue');
+                        return {
+                            id: v.vaxId || ('VAX-' + (idx + 1)),
+                            petName: String(v.petName || '').trim(),
+                            title,
+                            category: inferVaxCategory(title),
+                            status: isDue ? 'Booster Due' : 'Active',
+                            statusLabel: isDue ? statusRaw : (statusRaw || 'Active / Up-To-Date'),
+                            statusTone: isDue ? 'amber' : 'emerald',
+                            icon: isDue ? 'fa-triangle-exclamation' : 'fa-shield-dog',
+                            iconWrap: isDue ? 'bg-amber-50 text-amber-600 border-amber-100' : 'bg-purple-50 text-brand-teal border-purple-100',
+                            manufacturer: '',
+                            lot: v.batchLot || '',
+                            administered: formatShortDate(v.dateGiven) || 'Recorded',
+                            nextDue: formatShortDate(v.nextDueDate) || '—',
+                            vet: v.veterinarian || 'Pearlvets Team',
+                            presetOption: title,
+                            notes: v.certificateUrlRef ? `Certificate ref: ${v.certificateUrlRef}` : 'Synced from Pearlvets Vaccinations sheet.',
+                            isCloud: true
+                        };
+                    });
+
+                    const mappedReqs = rawReqs.map((r, idx) => {
+                        const title = r.wellnessPlanService || 'Preventive Care Request';
+                        const statusRaw = String(r.status || 'Pending').trim();
+                        return {
+                            id: `PREV-${r.rowNumber || (idx + 1)}`,
+                            petName: String(r.petNameSpecies || '').trim(),
+                            title,
+                            category: inferVaxCategory(title),
+                            status: 'Scheduled',
+                            statusLabel: statusRaw || 'Requested / Pending',
+                            statusTone: 'blue',
+                            icon: 'fa-calendar-check',
+                            iconWrap: 'bg-blue-50 text-blue-600 border-blue-100',
+                            manufacturer: '',
+                            lot: '',
+                            administered: 'Pending visit',
+                            nextDue: formatShortDate(r.preferredDate) || 'TBD',
+                            vet: 'Pearlvets Preventive Care Team',
+                            presetOption: title,
+                            notes: r.vaccineParasiteNotes || 'Submitted via Preventive Care schedule form.',
+                            isCloud: true
+                        };
+                    });
+
+                    backendVaccines = [...mappedReqs, ...mappedVax];
+
+                    if (rawPets.length > 0) {
+                        hasRealPets = true;
+                        petsState = rawPets.map((p, idx) => {
+                            const sp = String(p.species || '').toLowerCase();
+                            const icon = sp.includes('cat') ? 'fa-cat' : (sp.includes('bird') ? 'fa-dove' : 'fa-dog');
+                            const petNameLow = String(p.petName || '').trim().toLowerCase();
+                            const rabies = mappedVax.find(mv => (!mv.petName || mv.petName.toLowerCase().includes(petNameLow)) && mv.title.toLowerCase().includes('rabies'));
+                            const nextAny = mappedVax.find(mv => !mv.petName || mv.petName.toLowerCase().includes(petNameLow));
+                            return {
+                                id: p.petId || ('pet-' + idx),
+                                name: p.petName || 'Unnamed Pet',
+                                species: p.species || 'Pet',
+                                breed: p.breed || p.species || 'Mixed',
+                                age: p.dateOfBirthAge || 'Age not set',
+                                icon,
+                                rabiesTag: rabies && rabies.lot ? rabies.lot : 'Not recorded',
+                                compliance: rabies ? 'Synced' : 'Check Schedule',
+                                nextBooster: nextAny ? nextAny.nextDue : '—',
+                                rabiesExpires: rabies ? rabies.nextDue : '—',
+                                vaccines: []
+                            };
+                        });
+                    } else {
+                        hasRealPets = false;
+                        petsState = PET_PROFILES.slice();
+                    }
+
+                    if (!petsState.some(p => p.id === activePetId)) {
+                        activePetId = petsState[0].id;
+                    }
+
+                    if (hasRealPets || backendVaccines.length > 0) {
+                        const parts = [];
+                        if (hasRealPets) parts.push(`${petsState.length} pet${petsState.length === 1 ? '' : 's'}`);
+                        if (rawVax.length) parts.push(`${rawVax.length} vaccine${rawVax.length === 1 ? '' : 's'}`);
+                        if (rawReqs.length) parts.push(`${rawReqs.length} request${rawReqs.length === 1 ? '' : 's'}`);
+                        updateSyncBanner('live', `Synced with Google Sheets (${parts.join(' • ')}). New bookings save straight to Preventive Care.`);
+                    } else {
+                        updateSyncBanner('preview');
+                    }
+
+                    renderAll();
+                } catch (err) {
+                    console.warn('Vaccinations sync failed:', err);
+                    updateSyncBanner('preview', `<strong>Sample preview:</strong> Could not reach live Vaccinations sync (${escapeHtml(err.message || 'network error')}). Click <strong>Sync</strong> to retry.`);
+                } finally {
+                    if (syncIcon) syncIcon.classList.remove('fa-spin');
+                    if (syncBtn) syncBtn.disabled = false;
+                }
+            }
+
             function getVaccinesForPet(pet) {
+                const petNameLow = String(pet.name || '').trim().toLowerCase();
+                const cloudMatches = backendVaccines.filter(v => {
+                    const vn = String(v.petName || '').trim().toLowerCase();
+                    return !hasRealPets || !vn || vn.includes(petNameLow);
+                });
                 const submitted = loadSessionVaxRequests().filter(v =>
-                    !v.petId || v.petId === pet.id || (v.petName || '').toLowerCase().includes(pet.name.toLowerCase())
+                    !v.petId || v.petId === pet.id || (v.petName || '').toLowerCase().includes(petNameLow)
                 );
-                return [...submitted, ...pet.vaccines];
+                const base = hasRealPets ? [] : pet.vaccines;
+                return [...cloudMatches, ...submitted, ...base];
             }
 
             function renderPetSelector() {
                 const container = document.getElementById('pet-selector-list');
                 const metaContainer = document.getElementById('pet-summary-meta');
-                const activePet = PET_PROFILES.find(p => p.id === activePetId) || PET_PROFILES[0];
+                const activePet = petsState.find(p => p.id === activePetId) || petsState[0];
 
-                container.innerHTML = PET_PROFILES.map(pet => {
+                container.innerHTML = petsState.map(pet => {
                     const isActive = pet.id === activePet.id;
                     return `
                         <button type="button" data-pet-id="${pet.id}" class="w-full text-left p-3.5 rounded-xl flex items-center justify-between cursor-pointer transition ${isActive ? 'border-2 border-brand-teal bg-brand-mint' : 'border border-slate-200 hover:border-slate-300 bg-white'}">
@@ -1271,7 +1436,7 @@
             }
 
             function renderAll() {
-                const activePet = PET_PROFILES.find(p => p.id === activePetId) || PET_PROFILES[0];
+                const activePet = petsState.find(p => p.id === activePetId) || petsState[0];
                 const vaccines = getVaccinesForPet(activePet);
                 renderPetSelector();
                 renderOverviewCards(activePet, vaccines);
@@ -1284,6 +1449,8 @@
                 renderAll();
             });
             document.getElementById('print-cert-btn').addEventListener('click', () => window.print());
+            const syncVaxBtn = document.getElementById('sync-vax-btn');
+            if (syncVaxBtn) syncVaxBtn.addEventListener('click', () => loadVaccinationsFromBackend());
 
             // Detail Modal
             const detailModal = document.getElementById('detail-modal');
@@ -1356,7 +1523,7 @@
 
             function openVaxModal(presetService = '') {
                 const session = PearlvetsAuth.getSession() || {};
-                const activePet = PET_PROFILES.find(p => p.id === activePetId) || PET_PROFILES[0];
+                const activePet = petsState.find(p => p.id === activePetId) || petsState[0];
                 document.getElementById('vax-client-name').value = session.fullName || session.username || '';
                 document.getElementById('vax-phone').value = session.phone || '';
                 document.getElementById('vax-email').value = session.email || '';
@@ -1441,25 +1608,7 @@
                     });
 
                     const reqId = `VAX-${String(Date.now()).slice(-5)}`;
-                    saveSessionVaxRequest({
-                        id: reqId,
-                        petId: activePetId,
-                        petName,
-                        title: serviceFocus,
-                        category: serviceFocus.toLowerCase().includes('rabies') || serviceFocus.toLowerCase().includes('dhpp') || serviceFocus.toLowerCase().includes('fvrcp') ? 'Core' : 'Non-Core',
-                        status: 'Scheduled',
-                        statusLabel: 'Requested / Pending',
-                        statusTone: 'blue',
-                        icon: 'fa-calendar-check',
-                        iconWrap: 'bg-blue-50 text-blue-600 border-blue-100',
-                        manufacturer: '',
-                        lot: '',
-                        administered: 'Pending visit',
-                        nextDue: appointmentDate,
-                        vet: 'Pearlvets Preventive Care Team',
-                        presetOption: serviceFocus,
-                        notes: vaccineNotes || 'Vaccination appointment requested via client portal.'
-                    });
+                    await loadVaccinationsFromBackend();
 
                     const waMsg = encodeURIComponent(
                         `Hello Pearlvets, I just scheduled a vaccine request (#${reqId}) for ${petName}: ${serviceFocus} (Preferred date: ${appointmentDate}).`
@@ -1469,7 +1618,6 @@
 
                     vaxStatus.textContent = result.message || 'Vaccine appointment request submitted! Our team will confirm timing shortly.';
                     vaxStatus.className = 'rounded-xl p-3.5 text-xs font-medium bg-emerald-50 text-emerald-800 border border-emerald-200';
-                    renderAll();
                 } catch (err) {
                     vaxStatus.textContent = err.message || 'Could not submit your request. Please try again or call 0714802661.';
                     vaxStatus.className = 'rounded-xl p-3.5 text-xs font-medium bg-rose-50 text-rose-700 border border-rose-200';
@@ -1588,6 +1736,12 @@
 
             logoutBtn.addEventListener('click', () => {
                 PearlvetsAuth.clearSession();
+                petsState = PET_PROFILES.slice();
+                backendVaccines = [];
+                hasRealPets = false;
+                activePetId = petsState[0].id;
+                updateSyncBanner('preview');
+                renderAll();
                 syncSessionUI();
                 openAuthModal('login', true);
                 loginStatus.textContent = 'You have signed out. Please sign in to view Vaccinations.';
@@ -1605,6 +1759,7 @@
                     const session = await PearlvetsAuth.login(data.get('username'), data.get('password'));
                     loginForm.reset();
                     syncSessionUI();
+                    loadVaccinationsFromBackend();
                     loginStatus.textContent = `Welcome, ${session.fullName || session.username}!`;
                     loginStatus.className = 'rounded-xl p-3 text-xs font-medium bg-emerald-50 text-emerald-700 border border-emerald-200';
                     setTimeout(closeAuthModal, 600);
@@ -1634,6 +1789,7 @@
                     });
                     registerForm.reset();
                     syncSessionUI();
+                    loadVaccinationsFromBackend();
                     registerStatus.textContent = `Welcome, ${session.fullName || session.username}!`;
                     registerStatus.className = 'rounded-xl p-3 text-xs font-medium bg-emerald-50 text-emerald-700 border border-emerald-200';
                     setTimeout(closeAuthModal, 600);
@@ -1660,6 +1816,8 @@
                 syncSessionUI();
                 if (!PearlvetsAuth.getSession()) {
                     openAuthModal('login', true);
+                } else {
+                    loadVaccinationsFromBackend();
                 }
             }
 
